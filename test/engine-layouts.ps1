@@ -1419,6 +1419,33 @@ try {
     Check 'held after a reload, a containing title: Notes, which no hold names, is left as fill is off (control)' ((LeftWhy $r 9601) -ceq 'fill is off') (Desc $r 9601)
   }
 
+  # ---- Held windows with a stale handle (the reload after a restart) ----------------------------------------------------------
+  # A hold saved with a handle that no open window has now (the app restarted, or the reboot gave every window a new handle) takes its
+  # window by title, as a hold with no handle does. The ids below are not open windows, so no window has them.
+  function StaleHold([int64]$id, [string]$app, [string]$title, [int]$slot) { [pscustomobject]@{ id = $id; app = $app; title = $title; mon = 'wide'; slots = @($slot) } }
+
+  Case 'held with dead ids, live windows with the same titles: each window keeps its held cell, none is left as fill is off' {
+    $r = HeldRun 'st-same' @((StaleHold 7001 'claude' 'Refactor the grid solver' 0), (StaleHold 7002 'claude' 'Pin parser edge cases' 1), (StaleHold 7003 'claude' 'Draft release notes' 2)) @((FgWin 9701 'claude' 'Refactor the grid solver' 0), (FgWin 9702 'claude' 'Pin parser edge cases' 900), (FgWin 9703 'claude' 'Draft release notes' 1800))
+    Check 'scope: the three claude windows are each placed or left' ((@($r.placed).Count + @($r.left).Count) -eq 3) "placed $(@($r.placed).Count), left $(@($r.left).Count)"
+    $a = PlacedOf $r 9701; $b = PlacedOf $r 9702; $c = PlacedOf $r 9703
+    Check 'held with dead ids: Refactor the grid solver keeps slot 1' ([bool]($a -and (SlotKey $a) -ceq '1')) (Desc $r 9701)
+    Check 'held with dead ids: Pin parser edge cases keeps slot 2' ([bool]($b -and (SlotKey $b) -ceq '2')) (Desc $r 9702)
+    Check 'held with dead ids: Draft release notes keeps slot 3' ([bool]($c -and (SlotKey $c) -ceq '3')) (Desc $r 9703)
+  }
+  Case 'held with a dead id, a title that matches a live window only by containing it: that window keeps its held cell' {
+    $r = HeldRun 'st-contain' @((StaleHold 7004 'claude' 'Pin parser edge cases' 1)) @((FgWin 9801 'claude' 'Pin parser edge cases - draft' 0), (FgWin 9802 'claude' 'Notes' 900))
+    Check 'scope: the two claude windows are each placed or left' ((@($r.placed).Count + @($r.left).Count) -eq 2) "placed $(@($r.placed).Count), left $(@($r.left).Count)"
+    $a = PlacedOf $r 9801
+    Check 'held with a dead id, containing title: Pin parser edge cases - draft keeps slot 2' ([bool]($a -and (SlotKey $a) -ceq '2')) (Desc $r 9801)
+    Check 'held with a dead id, containing title: Notes, which no hold names, is left as fill is off (control)' ((LeftWhy $r 9802) -ceq 'fill is off') (Desc $r 9802)
+  }
+  Case 'held with a dead id and no open window of its app (control): the hold takes no cell' {
+    $r = HeldRun 'st-none' @((StaleHold 7005 'notepad' 'todo.txt - Notepad' 0)) @((FgWin 9901 'claude' 'Chat' 0))
+    $taken = @($r.placed | ? { @($_.slots) -contains 1 })
+    Check 'held with a dead id, no open window of its app (control): slot 1 stays empty' ($taken.Count -eq 0) "placed on slot 1: $(@($taken | % { $_.id }) -join ', ')"
+    Check 'held with a dead id, no open window of its app (control): the claude window no hold names is left as fill is off' ((LeftWhy $r 9901) -ceq 'fill is off') (Desc $r 9901)
+  }
+
 } finally {
   foreach ($k in $saved.Keys) { if ($null -eq $saved[$k]) { Remove-Item "env:$k" -ErrorAction SilentlyContinue } else { Set-Item "env:$k" $saved[$k] } }
   Remove-Item -LiteralPath $run -Recurse -Force -ErrorAction SilentlyContinue
