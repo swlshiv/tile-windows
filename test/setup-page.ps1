@@ -152,7 +152,7 @@ $fixture = Join-Path $PSScriptRoot 'fixture.json'; $scenesFile = Join-Path $root
 $utf8 = New-Object Text.UTF8Encoding $false
 $script:fail = 0
 . (Join-Path $PSScriptRoot 'shard.ps1')
-Shard-Init $Shard $Of @($shardCuts | Select-Object -First ($Of - 1)) 195
+Shard-Init $Shard $Of @($shardCuts | Select-Object -First ($Of - 1)) 198
 function Check($name, $ok, $detail = '') { if ($ok) { "PASS  $name" } else { $script:fail++; "FAIL  $name  $detail" } }
 # One case. An error inside it is one FAIL line, and the run goes on. A case outside this shard's range is not run; it is counted, so
 # every shard counts the same cases.
@@ -4282,6 +4282,50 @@ return true;
     Check 'fill off holds after a reload, no open window: cells 1 to 3 stay empty (control)' (@($taken | ? { $_ -le 3 }).Count -eq 0) "cells taken: $($taken -join ',')"
     $listed = @(@($after.left) | ? { $_ -and ($ids -contains [int]$_.id) })
     Check 'fill off holds after a reload, no open window: none of the three is listed in Windows That Stay Put (control)' ($listed.Count -eq 0) "listed: $(@($listed | % { $_.id }) -join ', ')"
+  }
+
+  # Held windows with a stale handle: a saved hold whose id is not an open window now (the app restarted) takes its window by title.
+  Case 'held with dead ids, live windows with the same titles: each window keeps its held cell after a restart, none is listed in Windows That Stay Put' {
+    $held = @(
+      [pscustomobject]@{ mon = 'U1'; slots = @(0); id = 7001; app = 'claude'; title = 'Refactor the grid solver' },
+      [pscustomobject]@{ mon = 'U1'; slots = @(1); id = 7002; app = 'claude'; title = 'Pin parser edge cases' },
+      [pscustomobject]@{ mon = 'U1'; slots = @(2); id = 7003; app = 'claude'; title = 'Draft release notes' })
+    Put-Split (Split-Json 4 2 @() $null $null @() @{ off = $true; held = $held })
+    $opened = Open-Page $ws $url 'focus'
+    Check 'held with dead ids: the page opens on Focus (control)' $opened 'the page did not open on Focus in time'
+    if (-not $opened) { return }
+    $after = Fill-State $ws
+    Check 'held with dead ids: window 1001 keeps cell 1' ((Fill-Cells $after 1001) -eq '1') "cell: $(Fill-Cells $after 1001)"
+    Check 'held with dead ids: window 1002 keeps cell 2' ((Fill-Cells $after 1002) -eq '2') "cell: $(Fill-Cells $after 1002)"
+    Check 'held with dead ids: window 1003 keeps cell 3' ((Fill-Cells $after 1003) -eq '3') "cell: $(Fill-Cells $after 1003)"
+    $listed = @(@($after.left) | ? { $_ -and ([int]$_.id -in 1001, 1002, 1003) })
+    Check 'held with dead ids: none of the three is listed in Windows That Stay Put' ($listed.Count -eq 0) "listed: $(@($listed | % { $_.id }) -join ', ')"
+  }
+  # The window's title holds the entry's title only as a part of it (a tab or chat title with a suffix). The id is still dead.
+  Case 'held with a dead id, a title that matches a live window only by containing it: that window keeps its held cell' {
+    $held = @(
+      [pscustomobject]@{ mon = 'U1'; slots = @(0); id = 7011; app = 'claude'; title = 'Refactor the grid solver' },
+      [pscustomobject]@{ mon = 'U1'; slots = @(1); id = 7012; app = 'claude'; title = 'Pin parser edge cases' },
+      [pscustomobject]@{ mon = 'U1'; slots = @(2); id = 7013; app = 'claude'; title = 'Draft release notes' })
+    Put-Split (Split-Json 4 2 @() $null $null @() @{ off = $true; held = $held })
+    $opened = Open-Page $ws $url 'focus' (Snap-With @{ 1002 = 'Pin parser edge cases - draft' })
+    Check 'held with a dead id, containing title: the page opens on Focus (control)' $opened 'the page did not open on Focus in time'
+    if (-not $opened) { return }
+    $after = Fill-State $ws
+    Check 'held with a dead id, containing title: window 1002, now Pin parser edge cases - draft, keeps cell 2' ((Fill-Cells $after 1002) -eq '2') "cell: $(Fill-Cells $after 1002)"
+    Check 'held with a dead id, containing title: window 1001, an exact title with a dead id, keeps cell 1' ((Fill-Cells $after 1001) -eq '1') "cell: $(Fill-Cells $after 1001)"
+    Check 'held with a dead id, containing title: window 1003, an exact title with a dead id, keeps cell 3' ((Fill-Cells $after 1003) -eq '3') "cell: $(Fill-Cells $after 1003)"
+  }
+  Case 'held with a dead id and no open window of its app (control): the hold takes no cell' {
+    # The fixture has no slack window, so the dead-id hold for slack has no window of its app to take.
+    $held = @([pscustomobject]@{ mon = 'U1'; slots = @(4); id = 7021; app = 'slack'; title = 'Huddle' })
+    Put-Split (Split-Json 4 2 @() $null $null @() @{ off = $true; held = $held })
+    $opened = Open-Page $ws $url 'focus'
+    Check 'held with a dead id, no open window: the page opens on Focus (control)' $opened 'the page did not open on Focus in time'
+    if (-not $opened) { return }
+    $after = Fill-State $ws
+    $taken = @(foreach ($p in @($after.placed | ? { $_ })) { Split-Ints $p.slots })
+    Check 'held with a dead id, no open window: cell 5 stays empty (control)' (@($taken | ? { $_ -eq 5 }).Count -eq 0) "cells taken: $($taken -join ',')"
   }
 
   Case 'split open: Tab reaches each empty cell after the windows, one stop per empty cell (S13)' {
