@@ -149,7 +149,7 @@ $fixture = Join-Path $PSScriptRoot 'fixture.json'; $scenesFile = Join-Path $root
 $utf8 = New-Object Text.UTF8Encoding $false
 $script:fail = 0
 . (Join-Path $PSScriptRoot 'shard.ps1')
-Shard-Init $Shard $Of @($shardCuts | Select-Object -First ($Of - 1)) 186
+Shard-Init $Shard $Of @($shardCuts | Select-Object -First ($Of - 1)) 191
 function Check($name, $ok, $detail = '') { if ($ok) { "PASS  $name" } else { $script:fail++; "FAIL  $name  $detail" } }
 # One case. An error inside it is one FAIL line, and the run goes on. A case outside this shard's range is not run; it is counted, so
 # every shard counts the same cases.
@@ -4002,6 +4002,162 @@ return true;
     $lon = (ConvertFrom-Json $on[0].body).layout
     $keOn = @(@($lon.fill.keepEmpty) | ? { $_ })
     Check 'split open: Fill Empty Cells on again keeps fill.keepEmpty on slot 9' ($lon.fill.off -ne $true -and $keOn.Count -eq 1 -and ((Split-Ints $keOn[0].slots) -join ',') -eq '9') "fill.off: $($lon.fill.off), fill.keepEmpty: $(Kept-Text $keOn)"
+  }
+
+  # ---- Fill Empty Cells off holds every placed window (decision fill-controls, owner 2026-11-12 12:05 CST) --------------------------
+  # Each case opens a realistic scene: a layout on the plugged setup with fill on, and the windows the fill placed. Off must keep each
+  # placed window in its cell and must not list it in Windows That Stay Put. These are guards: green on main, so each one's red is
+  # a mutant of the code under test (red-run --replace), recorded in the commit. The cells are the board's own, 1-based as the page shows them.
+  function Fill-Wide($sock) {
+    [void](Js $sock 'const i = snap.monitors.findIndex(q => q.role === "wide"); const b = document.querySelector("[role=group][aria-label=Monitor] button[data-mon=\"" + i + "\"]"); if (b) b.click(); return true;')
+  }
+  # The board after the newest preview: the placed windows (id, pin, slots) and the Windows That Stay Put list (id, why).
+  function Fill-State($sock) {
+    Js $sock 'await preview(selId); await window.__h.settle(); return { placed: prevs[selId].placed.map(p => ({ id: p.id, pin: p.pin, slots: p.slots })), left: prevs[selId].left.map(l => ({ id: l.id, why: l.why })) };'
+  }
+  # The ids of the unpinned windows on the board.
+  function Fill-Open($state) { @(foreach ($p in @($state.placed | ? { $_ })) { if ([int]$p.pin -lt 0) { [int]$p.id } }) }
+  # The cells a window holds on the board, or a word for why it has none.
+  function Fill-Cells($state, [int]$id) {
+    $p = @(@($state.placed) | ? { $_ -and [int]$_.id -eq $id })
+    if ($p.Count -ne 1) { return 'not on the board' }
+    (Split-Ints $p[0].slots | Sort-Object) -join ','
+  }
+  # One check per window that the hold keeps its cell, and one for the list: none of them is in Windows That Stay Put.
+  function Fill-Keeps([string]$label, $before, $after, $ids) {
+    foreach ($id in $ids) {
+      $was = Fill-Cells $before $id; $now = Fill-Cells $after $id
+      Check "${label}: window $id keeps its cell $was" ($now -eq $was) "cell before: $was, after: $now"
+    }
+    $listed = @(foreach ($id in $ids) { if (@(@($after.left) | ? { $_ -and [int]$_.id -eq $id }).Count) { $id } })
+    Check "${label}: no held window is listed in Windows That Stay Put" ($listed.Count -eq 0) "listed: $($listed -join ', ')"
+  }
+  # The layout POSTs since $before, once the page has settled, as parsed layouts. The comma keeps an empty, one-item or longer list a list.
+  function Fill-Layouts($sock, [int]$before) {
+    $posts = Layout-Posts-After $sock $before
+    , @(foreach ($p in @($posts | ? { $_ })) { (ConvertFrom-Json $p.body).layout })
+  }
+
+  Case 'fill off holds, fresh load: the three windows the fill placed keep their cells when Fill Empty Cells goes off (guard: green on main)' {
+    Put-Split (Split-Json 4 2 @() $null $null @() @{ apps = @('claude') })
+    $opened = Open-Page $ws $url 'focus'
+    Check 'fill off holds, fresh load: the page opens on Focus (control)' $opened 'the page did not open on Focus in time'
+    if (-not $opened) { return }
+    Fill-Wide $ws
+    $before = Fill-State $ws
+    $ids = @(Fill-Open $before)
+    Check 'fill off holds, fresh load: three unpinned windows are on the board before the switch (scope)' ($ids.Count -eq 3) "unpinned on the board: $($ids.Count)"
+    if ($ids.Count -ne 3) { return }
+    $n = [int](Js $ws 'return window.__h.posts("layout").length')
+    [void](Js $ws 'document.getElementById("fillSw").click(); return true;')
+    [void](WaitFor $ws ('window.__h.posts("layout").length > ' + $n) 10)
+    $lays = Fill-Layouts $ws $n
+    Check 'fill off holds, fresh load: the switch sends one POST /layout (scope)' ($lays.Count -eq 1) "POST /layout count: $($lays.Count)"
+    if ($lays.Count -ne 1) { return }
+    Check 'fill off holds, fresh load: the POST sets fill.off and holds the three windows' ($lays[0].fill.off -eq $true -and @(@($lays[0].fill.held) | ? { $_ }).Count -eq 3) "fill.off: $($lays[0].fill.off), held: $(@(@($lays[0].fill.held) | ? { $_ }).Count)"
+    Fill-Keeps 'fill off holds, fresh load' $before (Fill-State $ws) $ids
+  }
+
+  Case 'fill off holds, after a drag: a switch pressed while the drag is still previewed holds each window in the cell the drag left it (guard: green on main)' {
+    Put-Split (Split-Json 4 2 @() $null $null @() @{ apps = @('claude') })
+    $opened = Open-Page $ws $url 'focus'
+    Check 'fill off holds, after a drag: the page opens on Focus (control)' $opened 'the page did not open on Focus in time'
+    if (-not $opened) { return }
+    Fill-Wide $ws
+    $before = Fill-State $ws
+    Check 'fill off holds, after a drag: three unpinned windows are on the board before the drag (scope)' (@(Fill-Open $before).Count -eq 3) "unpinned on the board: $(@(Fill-Open $before).Count)"
+    if (@(Fill-Open $before).Count -ne 3) { return }
+    $n = [int](Js $ws 'return window.__h.posts("layout").length')
+    # Pin 1001 to cell 7, then press the switch with no wait between them. The first free cells after the drag are 1 and 2 (the fill takes
+    # the first empty space in reading order), so 1002 and 1003 are the windows that take them.
+    $flying = Js $ws 'pinWin(1001, snap.monitors.find(m => m.role === "wide"), 6); const flying = !!inflight[selId]; document.getElementById("fillSw").click(); return flying;'
+    Check 'fill off holds, after a drag: the drag''s preview is still in flight when the switch goes off (scope)' ($flying -eq $true) "in flight: $flying"
+    [void](WaitFor $ws ('window.__h.posts("layout").length > ' + $n) 10)
+    $lays = Fill-Layouts $ws $n
+    # The drag saves its pin, then the switch saves: the second POST is the switch's.
+    Check 'fill off holds, after a drag: the drag saves its pin, and then the switch saves (scope)' ($lays.Count -eq 2) "POST /layout count: $($lays.Count)"
+    if ($lays.Count -ne 2) { return }
+    Check 'fill off holds, after a drag: the switch save sets fill.off (scope)' ($lays[1].fill.off -eq $true) "fill.off: $($lays[1].fill.off)"
+    $held = @(@($lays[1].fill.held) | ? { $_ })
+    $cellOf = { param($title) (@($held | ? { $_.title -ceq $title } | % { Split-Ints $_.slots }) -join ',') }
+    Check 'fill off holds, after a drag: Pin parser edge cases is held in cell 1, the first free cell after the drag' ((& $cellOf 'Pin parser edge cases') -eq '0') "held slots: $(& $cellOf 'Pin parser edge cases')"
+    Check 'fill off holds, after a drag: Draft release notes is held in cell 2, the next free cell' ((& $cellOf 'Draft release notes') -eq '1') "held slots: $(& $cellOf 'Draft release notes')"
+    $after = Fill-State $ws
+    Check 'fill off holds, after a drag: window 1001 stays pinned in cell 7' ((Fill-Cells $after 1001) -eq '7') "cell: $(Fill-Cells $after 1001)"
+    Check 'fill off holds, after a drag: window 1002 keeps cell 1, where the drag left it' ((Fill-Cells $after 1002) -eq '1') "cell: $(Fill-Cells $after 1002)"
+    Check 'fill off holds, after a drag: window 1003 keeps cell 2, where the drag left it' ((Fill-Cells $after 1003) -eq '2') "cell: $(Fill-Cells $after 1003)"
+    $listedAfterDrag = @(@($after.left) | ? { $_ -and ([int]$_.id -eq 1002 -or [int]$_.id -eq 1003) }).Count
+    Check 'fill off holds, after a drag: no held window is listed in Windows That Stay Put' ($listedAfterDrag -eq 0) "listed: $listedAfterDrag"
+  }
+
+  Case 'fill off holds, several apps: each of the eight windows the Default fill placed keeps its cell when Fill Empty Cells goes off (guard: green on main)' {
+    $cfg = New-Config
+    Add-Layout $cfg 'default' $plugKey (Split-Json 4 2 @() $null $null @() @{ apps = @('claude', 'chrome', '*'); skip = @('outlook', 'olk', 'ms-teams') })
+    Put-Config $cfg
+    $opened = Open-Page $ws $url 'default'
+    Check 'fill off holds, several apps: the page opens on Default (control)' $opened 'the page did not open on Default in time'
+    if (-not $opened) { return }
+    Fill-Wide $ws
+    $before = Fill-State $ws
+    $ids = @(Fill-Open $before)
+    Check 'fill off holds, several apps: eight unpinned windows are on the board before the switch (scope)' ($ids.Count -eq 8) "unpinned on the board: $($ids.Count)"
+    if ($ids.Count -ne 8) { return }
+    $n = [int](Js $ws 'return window.__h.posts("layout").length')
+    [void](Js $ws 'document.getElementById("fillSw").click(); return true;')
+    [void](WaitFor $ws ('window.__h.posts("layout").length > ' + $n) 10)
+    $lays = Fill-Layouts $ws $n
+    Check 'fill off holds, several apps: the switch sends one POST /layout (scope)' ($lays.Count -eq 1) "POST /layout count: $($lays.Count)"
+    if ($lays.Count -ne 1) { return }
+    Check 'fill off holds, several apps: the POST holds all eight windows' ($lays[0].fill.off -eq $true -and @(@($lays[0].fill.held) | ? { $_ }).Count -eq 8) "fill.off: $($lays[0].fill.off), held: $(@(@($lays[0].fill.held) | ? { $_ }).Count)"
+    Fill-Keeps 'fill off holds, several apps' $before (Fill-State $ws) $ids
+  }
+
+  Case 'fill on after off: the switch clears the held layout, and the fill puts each window back in its cell (guard: green on main)' {
+    Put-Split (Split-Json 4 2 @() $null $null @() @{ apps = @('claude') })
+    $opened = Open-Page $ws $url 'focus'
+    Check 'fill on after off: the page opens on Focus (control)' $opened 'the page did not open on Focus in time'
+    if (-not $opened) { return }
+    Fill-Wide $ws
+    $before = Fill-State $ws
+    $ids = @(Fill-Open $before)
+    Check 'fill on after off: three unpinned windows are on the board before the switch (scope)' ($ids.Count -eq 3) "unpinned on the board: $($ids.Count)"
+    if ($ids.Count -ne 3) { return }
+    $n = [int](Js $ws 'return window.__h.posts("layout").length')
+    [void](Js $ws 'document.getElementById("fillSw").click(); return true;')
+    [void](WaitFor $ws ('window.__h.posts("layout").length > ' + $n) 10)
+    $off = Fill-State $ws
+    Fill-Keeps 'fill on after off, while off' $before $off $ids
+    $m = [int](Js $ws 'return window.__h.posts("layout").length')
+    [void](Js $ws 'document.getElementById("fillSw").click(); return true;')
+    [void](WaitFor $ws ('window.__h.posts("layout").length > ' + $m) 10)
+    $lays = Fill-Layouts $ws $m
+    Check 'fill on after off: the switch sends one POST /layout (scope)' ($lays.Count -eq 1) "POST /layout count: $($lays.Count)"
+    if ($lays.Count -ne 1) { return }
+    Check 'fill on after off: the POST clears fill.off and the held layout' ($lays[0].fill.off -ne $true -and @(@($lays[0].fill.held) | ? { $_ }).Count -eq 0) "fill.off: $($lays[0].fill.off), held: $(@(@($lays[0].fill.held) | ? { $_ }).Count)"
+    Fill-Keeps 'fill on after off, refilled' $before (Fill-State $ws) $ids
+  }
+
+  Case 'fill off holds, followed layout: the three windows of a scene that follows another setup keep their cells (guard: green on main)' {
+    $cfg = New-Config
+    Add-Member -InputObject $cfg.setups -NotePropertyName 'L1|U1' -NotePropertyValue ([pscustomobject]@{ name = 'Laptop + Ultrawide'; ids = @('L1', 'U1'); lastUsed = '2026-11-16T09:00:00' })
+    Add-Layout $cfg 'focus' 'L1|U1' (Split-Json 4 2 @() $null $null @() @{ apps = @('claude') })
+    Put-Config $cfg
+    $opened = Open-Page $ws $url 'focus'
+    Check 'fill off holds, followed layout: the page opens on Focus (control)' $opened 'the page did not open on Focus in time'
+    if (-not $opened) { return }
+    Fill-Wide $ws
+    $before = Fill-State $ws
+    $ids = @(Fill-Open $before)
+    Check 'fill off holds, followed layout: three unpinned windows are on the board before the switch (scope)' ($ids.Count -eq 3) "unpinned on the board: $($ids.Count)"
+    if ($ids.Count -ne 3) { return }
+    $n = [int](Js $ws 'return window.__h.posts("layout").length')
+    [void](Js $ws 'document.getElementById("fillSw").click(); return true;')
+    [void](WaitFor $ws ('window.__h.posts("layout").length > ' + $n) 10)
+    $lays = Fill-Layouts $ws $n
+    Check 'fill off holds, followed layout: the switch sends one POST /layout (scope)' ($lays.Count -eq 1) "POST /layout count: $($lays.Count)"
+    if ($lays.Count -ne 1) { return }
+    Check 'fill off holds, followed layout: the POST sets fill.off and holds the three windows' ($lays[0].fill.off -eq $true -and @(@($lays[0].fill.held) | ? { $_ }).Count -eq 3) "fill.off: $($lays[0].fill.off), held: $(@(@($lays[0].fill.held) | ? { $_ }).Count)"
+    Fill-Keeps 'fill off holds, followed layout' $before (Fill-State $ws) $ids
   }
 
   Case 'split open: Tab reaches each empty cell after the windows, one stop per empty cell (S13)' {
