@@ -1592,11 +1592,22 @@ function holding(x,P){if(!P)return 0;const h=[];
     h.push({id:w.id,app:w.app,title:w.title,mon:p.mon,slots:b.cells})}
   x.fill=x.fill||{};if(h.length)x.fill.held=h;else delete x.fill.held;
   return h.length}
-// The window a held entry holds, matched as a pin matches: by its handle while it has one (a stale handle holds no window), else by its app, and by its title (exact, else containing) only when the app has several windows, open or held. The engine reads an entry the same way.
-function heldWin(h,list){const ws=snap.windows.filter(w=>w.app===h.app);
-  if(h.id!=null)return ws.find(w=>w.id===h.id)||null;
-  if(ws.length<2&&list.filter(q=>q.app===h.app).length<2)return ws[0]||null;
-  const t=(h.title||"").toLowerCase();return ws.find(w=>w.title===h.title)||(t&&ws.find(w=>w.title.toLowerCase().includes(t)))||null}
+// The window each entry of a held list holds (null for none), the rule of tile.ps1's Assign-Held, in the same order. A live handle holds its window (a pinned or minimized one too, so a pin that takes it drops the entry).
+// A missing or stale handle goes on. Among the open windows of its app that no pin and no other entry has (a saved layout keeps the title, never the handle, so a reload lands here): its exact title for every entry, then a title that contains it,
+// then the app's first window in fill order, when the app has one window and one entry, or when HELD_APP_FALLBACK is set (the window the engine's newest answer has in the entry's cells, else the first by position, as the page does not compute the fill order). HELD_APP_FALLBACK sends a new window of a held app to a held cell with no window, which the ruling (Fill Empty Cells off holds every window where it is) sends to Windows That Stay Put: off until the owner answers.
+// The pins are the engine's newest answer (prev), so the engine's own claims are the ones read.
+const HELD_APP_FALLBACK=false;
+function heldWins(list){const P=prev(),pinned=new Set(P?P.placed.filter(p=>p.pin>=0).map(p=>p.id):[]),got=list.map(()=>null),settled=list.map(()=>false),taken=new Set();
+  const free=a=>snap.windows.filter(w=>w.app===a&&!w.min&&!pinned.has(w.id)&&!taken.has(w.id)).sort((p,q)=>p.x-q.x||p.y-q.y),take=(i,w)=>{got[i]=w;taken.add(w.id)};
+  list.forEach((h,i)=>{if(h.id==null)return;const w=snap.windows.find(w=>w.app===h.app&&w.id===h.id);if(w){settled[i]=true;take(i,w)}});
+  for(const mode of ["exact","contain","app"])list.forEach((h,i)=>{if(got[i]||settled[i])return;let c=free(h.app);
+    if(mode==="exact")c=c.filter(w=>w.title===h.title);
+    else if(mode==="contain"){const t=(h.title||"").toLowerCase();c=t?c.filter(w=>w.title.toLowerCase().includes(t)):[]}
+    else if(!HELD_APP_FALLBACK&&(snap.windows.filter(w=>w.app===h.app).length>1||list.filter(q=>q.app===h.app).length>1))c=[];
+    else{const sl=new Set(h.slots.map(v=>v+1)),pl=P&&P.placed.find(p=>p.pin<0&&!p.behind&&p.mon===h.mon&&p.slots.length===sl.size&&p.slots.every(v=>sl.has(v))),w=pl&&c.find(q=>q.id===pl.id);if(w)c=[w]}
+    if(c.length)take(i,c[0])});
+  return got}
+function heldWin(h,list){const i=list.indexOf(h);return i<0?null:heldWins(list)[i]}
 // A window leaves the held layout (it went to Windows That Stay Put, or a pin took it or its cells), so its cell stays empty. Only that window's own hold goes: another window with the same title keeps its hold.
 function heldOff(x,w,mon,cells){const f=x.fill;if(!f||!f.held)return;
   f.held=f.held.filter(h=>!(w&&(heldWin(h,f.held)||{}).id===w.id)&&!(cells&&h.mon===mon&&h.slots.some(c=>cells.has(c))));if(!f.held.length)delete f.held}
