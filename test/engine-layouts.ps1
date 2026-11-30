@@ -1366,6 +1366,59 @@ try {
     Check 'L5a off: text output is byte-identical to today' ($t -ceq $gfOffText) "got $(($t -split "`n") -join ' / ')"
   }
 
+  # ---- Held windows after a reload (decision fill-controls) ------------------------------------------------------------------
+  # A saved hold has no handle: the page saves its app, title, mon and slots (forSaveLayout in app.html). So after a reload the engine
+  # matches each hold by app and title. The rule these cases hold: a hold with no handle takes one open window of its app that no other
+  # hold has taken. It is the window whose title is the hold's title, else the one whose title contains it, else any window of its app
+  # that no hold names, in fill order. Every hold first takes its exact-title window, then its containing-title window, then the rest,
+  # so a window never takes the cell of a hold whose title it matches. A window no hold takes is left as fill is off.
+  $hm = FgMon 1365 1001
+  function HoldOf([string]$app, [string]$title, [int]$slot) { [pscustomobject]@{ app = $app; title = $title; mon = 'wide'; slots = @($slot) } }
+  function HeldRun([string]$name, $holds, $wins) {
+    $fill = [pscustomobject]@{ mon = 'wide'; apps = @(); skip = @(); sort = 'app'; off = $true; held = @($holds) }
+    Invoke-SceneFrom (FgScene "$name-scene.json" (FgGrid 1 1) @() $fill) (Write-Snap "$name-snap.json" @($hm) @($wins))
+  }
+
+  Case 'held after a reload, one title changed: the window with the new title takes its held cell, and the other two keep theirs' {
+    $r = HeldRun 'rl-one' @((HoldOf 'claude' 'Refactor the grid solver' 0), (HoldOf 'claude' 'Pin parser edge cases' 1), (HoldOf 'claude' 'Draft release notes' 2)) @((FgWin 9101 'claude' 'Refactor the grid solver' 0), (FgWin 9102 'claude' 'Chat with Ana' 900), (FgWin 9103 'claude' 'Draft release notes' 1800))
+    Check 'scope: the three claude windows are each placed or left' ((@($r.placed).Count + @($r.left).Count) -eq 3) "placed $(@($r.placed).Count), left $(@($r.left).Count)"
+    $a = PlacedOf $r 9101; $b = PlacedOf $r 9102; $c = PlacedOf $r 9103
+    Check 'held after a reload, one title changed: Refactor the grid solver keeps slot 1 (control)' ([bool]($a -and (SlotKey $a) -ceq '1')) (Desc $r 9101)
+    Check 'held after a reload, one title changed: Draft release notes keeps slot 3 (control)' ([bool]($c -and (SlotKey $c) -ceq '3')) (Desc $r 9103)
+    Check 'held after a reload, one title changed: Chat with Ana takes the held slot 2 of Pin parser edge cases' ([bool]($b -and (SlotKey $b) -ceq '2')) (Desc $r 9102)
+  }
+  Case 'held after a reload, every title changed: the three windows of one app take the three held slots, one each' {
+    $r = HeldRun 'rl-all' @((HoldOf 'claude' 'Refactor the grid solver' 0), (HoldOf 'claude' 'Pin parser edge cases' 1), (HoldOf 'claude' 'Draft release notes' 2)) @((FgWin 9201 'claude' 'Chat one' 0), (FgWin 9202 'claude' 'Chat two' 900), (FgWin 9203 'claude' 'Chat three' 1800))
+    Check 'scope: the three claude windows are each placed or left' ((@($r.placed).Count + @($r.left).Count) -eq 3) "placed $(@($r.placed).Count), left $(@($r.left).Count)"
+    $taken = @(9201, 9202, 9203 | % { $p = PlacedOf $r $_; if ($p) { SlotKey $p } })
+    Check 'held after a reload, every title changed: the three windows take held slots 1, 2 and 3, one each' ((@($taken | Sort-Object) -join ',') -ceq '1,2,3') "slots taken: $($taken -join ','); left: $(@($r.left | % { "$($_.id) $($_.why)" }) -join '; ')"
+  }
+  Case 'held after a reload, a new window and a hold with no open window (controls): the new window is left as fill is off, and no cell is taken for the hold' {
+    $r = HeldRun 'rl-new' @((HoldOf 'claude' 'Pin parser edge cases' 0), (HoldOf 'notepad' 'todo.txt - Notepad' 1)) @((FgWin 9301 'claude' 'Pin parser edge cases' 0), (FgWin 9302 'claude' 'Chat new' 900))
+    $a = PlacedOf $r 9301
+    Check 'held after a reload, a new window: the claude window with the held title takes slot 1 (control)' ([bool]($a -and (SlotKey $a) -ceq '1')) (Desc $r 9301)
+    Check 'held after a reload, a new window: the new claude window is left as fill is off (control)' ((LeftWhy $r 9302) -ceq 'fill is off') (Desc $r 9302)
+    $slot2 = @($r.placed | ? { @($_.slots) -contains 2 })
+    Check 'held after a reload, a hold whose app has no open window: slot 2 stays empty (control)' ($slot2.Count -eq 0) "placed on slot 2: $(@($slot2 | % { $_.id }) -join ', ')"
+  }
+  Case 'held after a reload, one window of its app: a changed title still takes the held cell (control)' {
+    $r = HeldRun 'rl-single' @((HoldOf 'claude' 'Old title' 0)) @((FgWin 9401 'claude' 'Brand new title' 0))
+    $a = PlacedOf $r 9401
+    Check 'held after a reload, one window of its app: Brand new title takes slot 1 (control)' ([bool]($a -and (SlotKey $a) -ceq '1')) (Desc $r 9401)
+  }
+  Case 'held after a reload, an exact title first: a window that comes first in fill order does not take a hold it does not name' {
+    $r = HeldRun 'rl-exact' @((HoldOf 'claude' 'Pin parser edge cases' 0), (HoldOf 'claude' 'Draft release notes' 1)) @((FgWin 9501 'claude' 'Draft release notes' 0), (FgWin 9502 'claude' 'New chat' 900))
+    $a = PlacedOf $r 9501; $b = PlacedOf $r 9502
+    Check 'held after a reload, an exact title first: Draft release notes keeps slot 2 (control)' ([bool]($a -and (SlotKey $a) -ceq '2')) (Desc $r 9501)
+    Check 'held after a reload, an exact title first: New chat, the retitled Pin parser edge cases window, takes slot 1' ([bool]($b -and (SlotKey $b) -ceq '1')) (Desc $r 9502)
+  }
+  Case 'held after a reload, a containing title (control): Pin parser edge cases (2) takes its held slot before a window no hold names' {
+    $r = HeldRun 'rl-contain' @((HoldOf 'claude' 'Pin parser edge cases' 0)) @((FgWin 9601 'claude' 'Notes' 0), (FgWin 9602 'claude' 'Pin parser edge cases (2)' 900))
+    $a = PlacedOf $r 9602
+    Check 'held after a reload, a containing title: Pin parser edge cases (2) takes slot 1 (control)' ([bool]($a -and (SlotKey $a) -ceq '1')) (Desc $r 9602)
+    Check 'held after a reload, a containing title: Notes, which no hold names, is left as fill is off (control)' ((LeftWhy $r 9601) -ceq 'fill is off') (Desc $r 9601)
+  }
+
 } finally {
   foreach ($k in $saved.Keys) { if ($null -eq $saved[$k]) { Remove-Item "env:$k" -ErrorAction SilentlyContinue } else { Set-Item "env:$k" $saved[$k] } }
   Remove-Item -LiteralPath $run -Recurse -Force -ErrorAction SilentlyContinue
