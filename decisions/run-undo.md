@@ -50,3 +50,4 @@ Row 3: autosave saves the user's own edits, and the header Undo covers them. Bas
 - Not built: a run or gap fill with no Start shortcut, or whose toast throws, still shows a balloon with no Undo (debt `balloon-fallback-no-undo`).
 - Row 5 (setup switch turned off on a config read): needs no Undo. No code acts on the retired switch, so an Undo would restore a dead field (coordinator pick, 2026-11-23 15:11 CST).
 - Open owner review: the Tile Windows Choices page
+- Picks Claude took under this decision that await owner review are listed in `claude-picks` (Picks Claude took for the owner), under Undo notices.
