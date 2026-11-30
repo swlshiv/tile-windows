@@ -4072,7 +4072,8 @@ return true;
     # the first empty space in reading order), so 1002 and 1003 are the windows that take them.
     $flying = Js $ws 'pinWin(1001, snap.monitors.find(m => m.role === "wide"), 6); const flying = !!inflight[selId]; document.getElementById("fillSw").click(); return flying;'
     Check 'fill off holds, after a drag: the drag''s preview is still in flight when the switch goes off (scope)' ($flying -eq $true) "in flight: $flying"
-    [void](WaitFor $ws ('window.__h.posts("layout").length > ' + $n) 10)
+    # The drag's own save and the switch's save are both layout POSTs, so wait for two, not one: the switch's may land after the drag's.
+    [void](WaitFor $ws ('window.__h.posts("layout").length > ' + ($n + 1)) 10)
     $lays = Fill-Layouts $ws $n
     # The drag saves its pin, then the switch saves: the second POST is the switch's.
     Check 'fill off holds, after a drag: the drag saves its pin, and then the switch saves (scope)' ($lays.Count -eq 2) "POST /layout count: $($lays.Count)"
@@ -4080,8 +4081,12 @@ return true;
     Check 'fill off holds, after a drag: the switch save sets fill.off (scope)' ($lays[1].fill.off -eq $true) "fill.off: $($lays[1].fill.off)"
     $held = @(@($lays[1].fill.held) | ? { $_ })
     $cellOf = { param($title) (@($held | ? { $_.title -ceq $title } | % { Split-Ints $_.slots }) -join ',') }
-    Check 'fill off holds, after a drag: Pin parser edge cases is held in cell 1, the first free cell after the drag' ((& $cellOf 'Pin parser edge cases') -eq '0') "held slots: $(& $cellOf 'Pin parser edge cases')"
-    Check 'fill off holds, after a drag: Draft release notes is held in cell 2, the next free cell' ((& $cellOf 'Draft release notes') -eq '1') "held slots: $(& $cellOf 'Draft release notes')"
+    # The saved layout holds 0-based slots: slot 0 is cell 1 on the board, slot 1 is cell 2.
+    Check 'fill off holds, after a drag: Pin parser edge cases is held in slot 0 (cell 1), the first free cell after the drag' ((& $cellOf 'Pin parser edge cases') -eq '0') "held slots: $(& $cellOf 'Pin parser edge cases')"
+    Check 'fill off holds, after a drag: Draft release notes is held in slot 1 (cell 2), the next free cell' ((& $cellOf 'Draft release notes') -eq '1') "held slots: $(& $cellOf 'Draft release notes')"
+    # The pinned window is apart from the holds: fill.held names only the windows the fill placed (decision fill-controls, "apart from its pins").
+    $pinnedHeld = @($held | ? { $_.title -ceq 'Refactor the grid solver' }).Count
+    Check 'fill off holds, after a drag: pinned window 1001 is not in fill.held (apart from its pins)' ($pinnedHeld -eq 0) "held entries for 1001: $pinnedHeld"
     $after = Fill-State $ws
     Check 'fill off holds, after a drag: window 1001 stays pinned in cell 7' ((Fill-Cells $after 1001) -eq '7') "cell: $(Fill-Cells $after 1001)"
     Check 'fill off holds, after a drag: window 1002 keeps cell 1, where the drag left it' ((Fill-Cells $after 1002) -eq '1') "cell: $(Fill-Cells $after 1002)"
