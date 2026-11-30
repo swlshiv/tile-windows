@@ -152,7 +152,7 @@ $fixture = Join-Path $PSScriptRoot 'fixture.json'; $scenesFile = Join-Path $root
 $utf8 = New-Object Text.UTF8Encoding $false
 $script:fail = 0
 . (Join-Path $PSScriptRoot 'shard.ps1')
-Shard-Init $Shard $Of @($shardCuts | Select-Object -First ($Of - 1)) 198
+Shard-Init $Shard $Of @($shardCuts | Select-Object -First ($Of - 1)) 202
 function Check($name, $ok, $detail = '') { if ($ok) { "PASS  $name" } else { $script:fail++; "FAIL  $name  $detail" } }
 # One case. An error inside it is one FAIL line, and the run goes on. A case outside this shard's range is not run; it is counted, so
 # every shard counts the same cases.
@@ -4326,6 +4326,82 @@ return true;
     $after = Fill-State $ws
     $taken = @(foreach ($p in @($after.placed | ? { $_ })) { Split-Ints $p.slots })
     Check 'held with a dead id, no open window: cell 5 stays empty (control)' (@($taken | ? { $_ -eq 5 }).Count -eq 0) "cells taken: $($taken -join ',')"
+  }
+
+  # The page and the engine pick the same window for each held entry (round 2). The page names an entry by the window it matches, and an autosave
+  # saves that window's title. One board edit (window 1005 pinned to cell 8) sends the autosave; the layout it sends is parsed and returned.
+  # The cells the placed windows of a board state hold, as a list.
+  function Cells-Taken($state) { @(foreach ($p in @($state.placed | ? { $_ })) { Split-Ints $p.slots }) }
+  function Held-Autosave($sock) {
+    $n = [int](Js $sock 'return window.__h.posts("layout").length')
+    [void](Board-Edit $sock 1005 7)
+    $lays = Fill-Layouts $sock $n
+    if ($lays.Count -eq 1) { $lays[0] } else { $null }
+  }
+  Case 'held entry, pin on an unplugged screen: the autosave keeps the held entry under its own title, not the title of the pinned window the engine does not give it' {
+    $cfg = New-Config
+    Add-Layout $cfg 'focus' $plugKey '{"grids":{"U1":{"c":4,"r":2}},"pins":[{"app":"claude","match":"Refactor the grid solver","mon":"GONE","slots":[0]}],"zones":[],"fill":{"mon":"U1","apps":[],"skip":[],"sort":"app","off":true,"held":[{"app":"claude","title":"Refactor","mon":"U1","slots":[1]}]},"bay":[]}'
+    Put-Config $cfg
+    $opened = Open-Page $ws $url 'focus'
+    Check 'held entry, unplugged pin: the page opens on Focus (control)' $opened 'the page did not open on Focus in time'
+    if (-not $opened) { return }
+    $state = Fill-State $ws
+    Check 'held entry, unplugged pin: window 1001 is listed as unplugged, not placed (control)' (@(@($state.left) | ? { $_ -and [int]$_.id -eq 1001 -and [string]$_.why -match 'unplugged' }).Count -eq 1) "left: $(@(@($state.left) | % { "$($_.id) $($_.why)" }) -join '; ')"
+    Check 'held entry, unplugged pin: the held cell 2 stays empty (control)' (@(Cells-Taken $state | ? { $_ -eq 2 }).Count -eq 0) "cells taken: $(@(Cells-Taken $state) -join ',')"
+    $lay = Held-Autosave $ws
+    Check 'held entry, unplugged pin: the board edit sends one POST /layout (scope)' ($null -ne $lay) 'no single POST /layout after the board edit'
+    if ($null -eq $lay) { return }
+    $held = @(@($lay.fill.held) | ? { $_ })
+    Check 'held entry, unplugged pin: the autosave keeps the held entry under its own title Refactor' ($held.Count -eq 1 -and [string]$held[0].title -ceq 'Refactor') "held sent: $(Canon $lay.fill.held)"
+  }
+  Case 'held entry, window in Windows That Stay Put: the autosave keeps the held entry under its own title, not the title of the window the bay lists' {
+    $cfg = New-Config
+    Add-Layout $cfg 'focus' $plugKey '{"grids":{"U1":{"c":4,"r":2}},"pins":[],"zones":[],"fill":{"mon":"U1","apps":[],"skip":[],"sort":"app","off":true,"held":[{"app":"claude","title":"Pin","mon":"U1","slots":[1]}]},"bay":[{"app":"claude","title":"Pin parser edge cases"}]}'
+    Put-Config $cfg
+    $opened = Open-Page $ws $url 'focus'
+    Check 'held entry, Stay Put: the page opens on Focus (control)' $opened 'the page did not open on Focus in time'
+    if (-not $opened) { return }
+    $state = Fill-State $ws
+    Check 'held entry, Stay Put: window 1002 is listed in Windows That Stay Put (control)' (@(@($state.left) | ? { $_ -and [int]$_.id -eq 1002 -and [string]$_.why -match 'bay' }).Count -eq 1) "left: $(@(@($state.left) | % { "$($_.id) $($_.why)" }) -join '; ')"
+    Check 'held entry, Stay Put: the held cell 2 stays empty (control)' (@(Cells-Taken $state | ? { $_ -eq 2 }).Count -eq 0) "cells taken: $(@(Cells-Taken $state) -join ',')"
+    $lay = Held-Autosave $ws
+    Check 'held entry, Stay Put: the board edit sends one POST /layout (scope)' ($null -ne $lay) 'no single POST /layout after the board edit'
+    if ($null -eq $lay) { return }
+    $held = @(@($lay.fill.held) | ? { $_ })
+    Check 'held entry, Stay Put: the autosave keeps the held entry under its own title Pin' ($held.Count -eq 1 -and [string]$held[0].title -ceq 'Pin') "held sent: $(Canon $lay.fill.held)"
+  }
+  Case 'held entry with a stale id: the autosave keeps its own title, and the window its title contains still takes its cell' {
+    $cfg = New-Config
+    Add-Layout $cfg 'focus' $plugKey '{"grids":{"U1":{"c":4,"r":2}},"pins":[],"zones":[],"fill":{"mon":"U1","apps":[],"skip":[],"sort":"app","off":true,"held":[{"id":7001,"app":"claude","title":"Pin parser","mon":"U1","slots":[1]}]},"bay":[]}'
+    Put-Config $cfg
+    $opened = Open-Page $ws $url 'focus'
+    Check 'held entry with a stale id: the page opens on Focus (control)' $opened 'the page did not open on Focus in time'
+    if (-not $opened) { return }
+    $state = Fill-State $ws
+    Check 'held entry with a stale id: window 1002, whose title contains Pin parser, keeps cell 2 (control)' ((Fill-Cells $state 1002) -eq '2') "cell: $(Fill-Cells $state 1002)"
+    $lay = Held-Autosave $ws
+    Check 'held entry with a stale id: the board edit sends one POST /layout (scope)' ($null -ne $lay) 'no single POST /layout after the board edit'
+    if ($null -eq $lay) { return }
+    $held = @(@($lay.fill.held) | ? { $_ })
+    Check 'held entry with a stale id: the autosave keeps the held entry under its own title Pin parser' ($held.Count -eq 1 -and [string]$held[0].title -ceq 'Pin parser') "held sent: $(Canon $lay.fill.held)"
+  }
+  Case 'save as a copy with no setup key: a held entry whose only window is minimized is kept in the copy' {
+    # The role board: a snapshot whose monitors carry no ids, so the page has no setup key and saves the copy without a layout POST.
+    $raw = ConvertFrom-Json ([IO.File]::ReadAllText($fixture, $utf8))
+    $roleSnap = ConvertTo-Json -Depth 10 -Compress -InputObject ([pscustomobject]@{ monitors = @($raw.monitors); windows = @([pscustomobject]@{ id = 1101; app = 'slack'; title = 'Huddle'; x = -32000; y = -32000; w = 400; h = 300; min = $true }) })
+    $cfg = New-Config
+    $sc = @($cfg.scenes | ? { $_.id -eq 'focus' })[0]
+    $sc.fill | Add-Member -Force -NotePropertyName off -NotePropertyValue $true
+    $sc.fill | Add-Member -Force -NotePropertyName held -NotePropertyValue @([pscustomobject]@{ app = 'slack'; title = 'Huddle'; mon = 'wide'; slots = @(0) })
+    Put-Config $cfg
+    $opened = Open-Page $ws $url 'focus' $roleSnap
+    Check 'save as a copy, no setup key: the page opens on Focus (control)' $opened 'the page did not open on Focus in time'
+    if (-not $opened) { return }
+    $made = Js $ws 'await saveAsNew("Kept minimized"); const s = cfg.scenes.find(x => x.name === "Kept minimized"); return s ? { found: true, held: s.fill && s.fill.held ? s.fill.held : null } : { found: false, held: null };'
+    Check 'save as a copy, no setup key: the copy is saved (scope)' ([bool]$made.found) 'no scene named Kept minimized after Save as new'
+    if (-not $made.found) { return }
+    $held = @(@($made.held) | ? { $_ })
+    Check 'save as a copy, no setup key: the copy keeps the held entry for the minimized Huddle window' ($held.Count -eq 1 -and [string]$held[0].app -ceq 'slack') "held in the copy: $(Canon $made.held)"
   }
 
   Case 'split open: Tab reaches each empty cell after the windows, one stop per empty cell (S13)' {
