@@ -11,3 +11,5 @@ Likelihood: unmeasured.
 Recovery: none in the code.
 
 Fix: write a red fixture for each miss named here, then widen the detection to cover it.
+
+Picks Claude took that this debt holds (browser Teams tabs, the calendar gate and the call hold) are listed in `claude-picks` (Picks Claude took for the owner), under Teams trigger.
