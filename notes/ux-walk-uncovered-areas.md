@@ -1,0 +1,1 @@
+- ux-walk-uncovered-areas: The walk of 2026-11-30 did not cover zones, locks, Fill order changes, or the 1440 dark theme. Decisions for the covered areas: bay and group zones (`bay-and-group-zones`), stack and lock (`stack-and-lock`), fill controls (`fill-controls`). No decision covers the 1440 dark theme. Seen: 2026-11-30 x1
