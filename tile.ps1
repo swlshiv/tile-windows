@@ -762,6 +762,7 @@ function Pass($area, [int]$Cols, [int]$Rows, [int]$Cells, $fill, $pins, $skip, $
       }
       if (-not $it) { continue }
       $hd.Slots | % { $used[$_] = 1 }
+      $hd | Add-Member -Force Got $it
       Put $it $hd.Slots (-1)
     }
   }
@@ -889,7 +890,7 @@ foreach ($role in $passKeys) {
   $hs = @(if ($sceneFillOff -and -not $fr) { for ($i = 0; $i -lt @($sc.fill.held | ? { $_ }).Count; $i++) {
     $h = @($sc.fill.held)[$i]; if ($h.mon -ne $role) { continue }
     $sl = @($h.slots | % { [int]$_ } | ? { $_ -ge 0 -and $_ -lt $gc * $gr })
-    if ($sl.Count) { [pscustomobject]@{ Id = $h.id; App = [string]$h.app; Title = [string]$h.title; Slots = $sl } }
+    if ($sl.Count) { [pscustomobject]@{ Id = $h.id; App = [string]$h.app; Title = [string]$h.title; Slots = $sl; Src = $h } }
   } })
   $isFill = $sc.fill.mon -eq $role -and ($idMode -or -not $phantom)
   if (-not $ps.Count -and -not $isFill -and -not $zs.Count -and -not $hs.Count) { continue }
@@ -933,7 +934,7 @@ if ($GapFill) {
 #   4. the app's first window in fill order, when the app has one window and one entry, or when $HELD_APP_FALLBACK is set. The held phase in Pass does
 #      this one, as the fill order is that monitor's (KeysFor).
 # An entry whose cells a pin has taken is not matched, so it takes no window. Each entry's Pick is a window or $null; Settled marks a live handle.
-# app.html's heldWins reads the same rule.
+# The answer's held list (see $heldAns) gives each entry's window as placed; app.html's heldWins reads it, never a rule of its own for those entries.
 # $HELD_APP_FALLBACK: pass 4 for an app with several windows or entries. It sends a new window of a held app to the first held cell with no window, which the
 # owner's ruling (Fill Empty Cells off holds every window where it is) sends to Windows That Stay Put, so it stays off until he answers.
 $HELD_APP_FALLBACK = $false
@@ -972,4 +973,15 @@ foreach ($phase in 'pins', 'held', 'zones', 'fill') {
 if ($sceneFillOff) {
   $left += @(Ranked @('*') $Skip | ? { $_.Title -ne 'Program Manager' -and $_.X -gt -20000 } | % { $claimed["$($_.H)"] = 1; [pscustomobject]@{ id = [int64]$_.H; app = $_.App; title = $_.Title; why = 'fill is off' } })
 }
-if ($Json) { ConvertTo-Json -Depth 6 -Compress ([pscustomobject]@{ placed = @($out); missing = @($missing); left = @($left) }) }
+# The window each held entry (fill.held) was given, as the held phase placed it (Got), or null: the page reads this in place of matching windows itself,
+# so it never retitles an entry from a window the engine gave to a pin, a pin on an unplugged screen or Windows That Stay Put. An entry no pass built
+# (its monitor or cells are not in this run) is listed with a null window. The entry's own fields are echoed, so the page can find its entry.
+$heldAns = @(foreach ($h in @($sc.fill.held | ? { $_ })) {
+  $hd = @($passes | % { @($_.Held) } | ? { [object]::ReferenceEquals($_.Src, $h) })[0]
+  $got = if ($hd) { $hd.Got }
+  [pscustomobject]@{ app = [string]$h.app; mon = [string]$h.mon; slots = @($h.slots | % { [int]$_ }); title = [string]$h.title; id = $(if ($null -ne $h.id) { [int64]$h.id } else { $null }); win = $(if ($got) { [int64]$got.H } else { $null }) }
+})
+$answer = [pscustomobject]@{ placed = @($out); missing = @($missing); left = @($left) }
+# A scene with no held entries answers as before (the key is left out).
+if ($heldAns.Count) { $answer | Add-Member held $heldAns }
+if ($Json) { ConvertTo-Json -Depth 6 -Compress $answer }
