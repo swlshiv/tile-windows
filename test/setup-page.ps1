@@ -174,7 +174,7 @@ $tileHome = Join-Path $runDir 'tile-home'; New-Item -ItemType Directory $tileHom
 $env:USERPROFILE = $prof; $env:APPDATA = Join-Path $prof 'AppData\Roaming'; $env:TILE_HOME = $null; $env:TILE_SCREENS_FILE = $null
 
 $srv = $null; $ws = $null; $edgeProc = $null
-$edgeLaunches = 0; $edgeDropped = $false; $reviveFailed = $false; $keepDir = $null; $edgeNote = $null; $dropNotes = @()
+$edgeLaunches = 0; $edgeDropped = $false; $reviveFailed = $false; $keepDir = $null; $edgeNote = $null; $dropNotes = @(); $pageUrl = $null
 
 # The plugged-in monitors: the fixture's three screens, with the ids a real snapshot carries. The setup key is the sorted ids.
 $plugKey = 'L1|P1|U1'
@@ -268,6 +268,8 @@ function Start-Child([string]$argLine) {
 # DevTools protocol: one command, and the reply with its id. Events that arrive first are read past.
 $script:cdpId = 0
 function Cdp($sock, [string]$method, $params = @{}) {
+  # The last URL the harness navigated to: the page's last known URL in a drop note, once DevTools no longer lists the page.
+  if ($method -eq 'Page.navigate') { $script:pageUrl = [string]$params.url }
   $script:cdpId++; $id = $script:cdpId
   try {
     $bytes = $utf8.GetBytes((ConvertTo-Json -Depth 10 -Compress -InputObject @{ id = $id; method = $method; params = $params }))
@@ -459,7 +461,7 @@ function Start-Edge {
     if (-not $targets.Count) { Start-Sleep -Milliseconds 250 }
   }
   if (-not $targets.Count) { throw "DevTools listed no page on port $port within 60 s: $lastErr" }
-  $script:devPort = $port; $script:devTargetId = [string]$targets[0].id
+  $script:devPort = $port; $script:devTargetId = [string]$targets[0].id; $script:pageUrl = [string]$targets[0].url
   # The build this launch runs, from DevTools now that Edge answers. Each launch records it for the drop note; the run prints it once.
   # A read that fails is printed as unknown, never as a build.
   try { $ver = (Invoke-WebRequest -UseBasicParsing -TimeoutSec 5 "http://127.0.0.1:$port/json/version").Content | ConvertFrom-Json; $script:edgeBuild = if ($ver.Browser) { [string]$ver.Browser } else { 'unknown (no Browser field)' } }
@@ -484,8 +486,9 @@ function Stop-Edge {
 }
 # The first drop of a launch prints one FAIL line: the socket's state and close status, whether Edge is still running (with its exit code once
 # it has exited), and whether DevTools still lists the page target this run attached to. Nothing is stopped before this reads them. The
-# build, the seconds since the launch and the error text are on the line too. The kept folder for the run's Edge logs is named here, and
-# Keep-EdgeLogs fills it before the run folder is removed.
+# build, the seconds since the launch and the error text are on the line too. Under it: one line per target DevTools lists (id, type, and URL
+# cut to 120 characters), then the page's last known URL. The kept folder for the run's Edge logs is named here, and Keep-EdgeLogs fills it
+# before the run folder is removed.
 function Note-EdgeDrop($sock, [string]$where, [string]$err = '') {
   if ($script:edgeDropped) { return }
   $script:edgeDropped = $true
@@ -494,24 +497,25 @@ function Note-EdgeDrop($sock, [string]$where, [string]$err = '') {
   $exited = 'unknown'; $code = 'n/a'
   try { $script:edgeProc.Refresh(); $exited = $script:edgeProc.HasExited; if ($exited) { $code = $script:edgeProc.ExitCode } } catch { }
   # The page target: listed again means the socket died alone; not listed means the target closed. A read that fails says so.
-  $target = 'target not read'
+  $target = 'target not read'; $targetLines = @()
   if ($script:devPort) {
     try {
       $raw = (Invoke-WebRequest -UseBasicParsing -TimeoutSec 5 "http://127.0.0.1:$($script:devPort)/json/list").Content
       $all = @(($raw | ConvertFrom-Json) | ? { $_ })
       $mine = @($all | ? { $_.id -eq $script:devTargetId })
-      $target = if ($mine.Count) { "target $($script:devTargetId) still listed ($($mine[0].type), $($mine[0].url))" } else { "target $($script:devTargetId) no longer listed, $($all.Count) targets listed" }
+      $target = if ($mine.Count) { "target $($script:devTargetId) still listed" } else { "target $($script:devTargetId) no longer listed, $($all.Count) targets listed" }
+      $targetLines = @($all | % { $u = [string]$_.url; "  drop target $($_.id), type $($_.type), url '$($u.Substring(0, [Math]::Min(120, $u.Length)))'" })
     } catch { $target = "DevTools /json/list did not answer ($($_.Exception.Message -replace '\s+', ' '))" }
   }
   $up = if ($script:launchedAt) { [int]((Get-Date) - $script:launchedAt).TotalSeconds } else { -1 }
   # A sibling of the run folders, named <pid>-<UUID> like one: the sweep removes it by age, and this run's teardown leaves it.
   if (-not $script:keepDir) { $script:keepDir = Join-Path $runRoot ("$PID-" + [guid]::NewGuid().ToString()) }
   $script:fail++
-  $script:edgeNote = "FAIL  Edge DevTools socket not open ($where): socket $state, $close, Edge HasExited $exited, ExitCode $code, $target, $up s after launch, build $($script:edgeBuild), error '$err'. Edge logs kept in $($script:keepDir)"
+  $script:edgeNote = @("FAIL  Edge DevTools socket not open ($where): socket $state, $close, Edge HasExited $exited, ExitCode $code, $target, $up s after launch, build $($script:edgeBuild), error '$err'. Edge logs kept in $($script:keepDir)") + $targetLines + @("  page last known url '$($script:pageUrl)'")
   $script:dropNotes += @($script:edgeNote)
 }
-# Prints the drop's FAIL line, once. Note-EdgeDrop runs inside Cdp, whose output the caller would take instead of printing it, so the line
-# waits here until a case, a relaunch or the outer finally prints it. The finally is the last stop, so no drop goes unprinted.
+# Prints the drop's note, once: its FAIL line, then its target lines. Note-EdgeDrop runs inside Cdp, whose output the caller would take instead of
+# printing it, so the note waits here until a case, a relaunch or the outer finally prints it. The finally is the last stop, so no drop goes unprinted.
 function Show-EdgeNote {
   if ($script:edgeNote) { $script:edgeNote; $script:edgeNote = $null }
 }
