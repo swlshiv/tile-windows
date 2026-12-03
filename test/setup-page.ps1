@@ -1135,7 +1135,11 @@ try {
   }
   # A key press in the page, sent through the DevTools Input domain as the browser takes it. A key that types text is a keyDown with the text.
   # $mods: the held modifier keys (CDP bits: Alt 1, Ctrl 2, Shift 8).
+  # An Esc is cancelled at the window before it is sent. Headless Edge 158 closes the page target when it releases an Esc (virtual key 27)
+  # that the page did not cancel, and the draw-zone Esc branches do not call preventDefault. The press stays a trusted CDP key event, so
+  # the page's own handlers still run on it. The cancel is per page, so a new page gets it on its first Esc.
   function Press-Key($sock, [string]$key, [int]$code, [string]$text = '', [int]$mods = 0) {
+    if ($key -eq 'Escape') { [void](Js $sock 'if (!window.__escCancel) { window.__escCancel = true; window.addEventListener("keydown", e => { if (e.key === "Escape") e.preventDefault() }, true) } return true') }
     $down = @{ type = $(if ($text) { 'keyDown' } else { 'rawKeyDown' }); key = $key; code = $key; windowsVirtualKeyCode = $code; nativeVirtualKeyCode = $code; modifiers = $mods }
     if ($text) { $down.text = $text }
     [void](Cdp $sock 'Input.dispatchKeyEvent' $down)
