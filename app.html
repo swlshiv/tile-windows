@@ -3371,8 +3371,8 @@ addEventListener("keydown",ev=>{if(ev.key==="Escape"&&menuId){closeMenu(true);re
   if(ev.key==="Escape"&&picks&&!rz&&!zdraw&&!drag){picks=null;render();status("Pick cleared.");return}
   if(ev.key==="Escape"&&fdrag){const f=fdrag;fdrag=null;flUIHide();flLive=null;try{f.el.releasePointerCapture(f.pid)}catch(_){}render();status("Line move canceled. Nothing changed.");return}
   if(ev.key==="Escape"&&rz){const r=rz;endResize({type:"cancel"});try{r.grip.releasePointerCapture(r.pid)}catch(_){}status("Resize canceled. Nothing changed.");return}
-  if(ev.key==="Escape"&&(zdraw||zanchor)){ev.preventDefault();zanchor=null;const z=zdraw;if(z){endZone({type:"cancel"});try{stage.releasePointerCapture(z.pid)}catch(_){}}disarmZone();status("Zone drawing canceled. Nothing changed.");return}
-  if(ev.key==="Escape"&&zarmed){ev.preventDefault();disarmZone();status("Draw Zone is off.");return}if(ev.key==="Escape"){if(drag){try{drag.el.releasePointerCapture(drag.pid)}catch(_){}}else $("toast").hidden=true}});
+  if(ev.key==="Escape"&&(zdraw||zanchor)){if(!document.querySelector("dialog[open]"))ev.preventDefault();zanchor=null;const z=zdraw;if(z){endZone({type:"cancel"});try{stage.releasePointerCapture(z.pid)}catch(_){}}disarmZone();status("Zone drawing canceled. Nothing changed.");return}
+  if(ev.key==="Escape"&&zarmed){if(!document.querySelector("dialog[open]"))ev.preventDefault();disarmZone();status("Draw Zone is off.");return}if(ev.key==="Escape"){if(drag){try{drag.el.releasePointerCapture(drag.pid)}catch(_){}}else $("toast").hidden=true}});
 // The board's size depends on the text and list below it, so lay out again when they change height.
 addEventListener("scroll",()=>{if(menuId)closeMenu()},true);addEventListener("resize",()=>{if(menuId)closeMenu()});
 let rlay=0;const relay=()=>{if(snap&&!rlay)rlay=requestAnimationFrame(()=>{rlay=0;layout();render()})};addEventListener("resize",relay);
