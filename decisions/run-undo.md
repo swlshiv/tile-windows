@@ -5,7 +5,7 @@ Plan: docs/design/mockups/run-undo-notes.md#notification (windows)
 
 **Question.** When the app acts on its own and changes what the owner sees or has, should that act's notification offer Undo, and how? First asked for a scheduled or triggered scene run that moves windows. Widened 2026-11-23 to every automated act.
 
-**Ruling (owner, 2026-11-23 13:07 CST).** The owner's words: "ensure for any automated process it's known in this repo that an undo toast/notif is also to be built". Every automated process the app adds that changes what the user sees or has (moves or resizes windows, changes a scene, config or saved layout) ships with a notification that offers Undo, built in the same change.
+**Ruling (owner, 2026-11-23 13:07 CST).** The owner's words: "ensure for any automated process it's known in this repo that an undo toast/notif is also to be built". Every automated process the app adds that changes what the user sees or has (moves or resizes windows, changes a scene, config or saved layout) ships with a notification that offers Undo, built in the same change. Two exceptions, each approved by the owner on 2026-12-03 12:35 CST (decision `notice-picks`): a config upgrade that adds only fields, and the retired setup switch.
 
 **Ruling (owner, 2026-11-12 15:06 CST), scene runs.** Yes. A run that moves windows shows a modern Windows notification with an Undo button, in place of the tray balloon. The button runs a per-user `tilewindows://undo` link, which tells the tray to put the windows back. The notification stays in the notification centre.
 
