@@ -5,7 +5,7 @@ Plan: docs/design/mockups/run-undo-notes.md#notification (windows)
 
 **Question.** When the app acts on its own and changes what the owner sees or has, should that act's notification offer Undo, and how? First asked for a scheduled or triggered scene run that moves windows. Widened 2026-11-23 to every automated act.
 
-**Ruling (owner, 2026-11-23 13:07 CST).** The owner's words: "ensure for any automated process it's known in this repo that an undo toast/notif is also to be built". Every automated process the app adds that changes what the user sees or has (moves or resizes windows, changes a scene, config or saved layout) ships with a notification that offers Undo, built in the same change.
+**Ruling (owner, 2026-11-23 13:07 CST).** The owner's words: "ensure for any automated process it's known in this repo that an undo toast/notif is also to be built". Every automated process the app adds that changes what the user sees or has (moves or resizes windows, changes a scene, config or saved layout) ships with a notification that offers Undo, built in the same change. Two exceptions, each approved by the owner on 2026-12-03 12:35 CST (decision `notice-picks`): a config upgrade that adds only fields, and the retired setup switch.
 
 **Ruling (owner, 2026-11-12 15:06 CST), scene runs.** Yes. A run that moves windows shows a modern Windows notification with an Undo button, in place of the tray balloon. The button runs a per-user `tilewindows://undo` link, which tells the tray to put the windows back. The notification stays in the notification centre.
 
@@ -48,6 +48,6 @@ Row 3: autosave saves the user's own edits, and the header Undo covers them. Bas
 **Open.**
 - Built in PR 118: a run whose toast had fallen back to a balloon gets its Start shortcut's app id repaired, so its toast with Undo shows. A gap fill that moves windows gets a toast with Undo. Its moves join the current run's record, or start their own.
 - Not built: a run or gap fill with no Start shortcut, or whose toast throws, still shows a balloon with no Undo (debt `balloon-fallback-no-undo`).
-- Row 5 (setup switch turned off on a config read): needs no Undo. No code acts on the retired switch, so an Undo would restore a dead field (coordinator pick, 2026-11-23 15:11 CST).
+- Row 5 (setup switch turned off on a config read): needs no Undo. No code acts on the retired switch, so an Undo would restore a dead field (coordinator pick, 2026-11-23 15:11 CST; approved by the owner, 2026-12-03 12:35 CST, decision `notice-picks`).
 - Open owner review: the Tile Windows Choices page
 - Picks Claude took under this decision that await owner review are listed in `claude-picks` (Picks Claude took for the owner), under Undo notices.

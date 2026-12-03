@@ -23,7 +23,6 @@ Areas run newest first, by each area's latest pick. Rows run 1 to 73 across the 
 2. Row 5: a config file that does not parse gets no Undo. This conflicts with the same 13:07 CST ruling.
 3. Row 6: autosave gets no Undo. This conflicts with the same 13:07 CST ruling.
 4. Row 59: fast split K1. The code calls it "the owner's pick", but no record holds an owner ruling.
-5. Row 13: the PR 123 plug-in button. The coordinator pick is "Remove This Setup". The PR 123 branch still draws "Don't Add This Setup".
 
 ## Held windows and Fill Empty Cells
 
@@ -41,13 +40,8 @@ Areas run newest first, by each area's latest pick. Rows run 1 to 73 across the 
 | 4 | 2026-11-23 13:13 | An offer before a meeting, the agenda reads, the morning agenda file, the owner's own Forget, the first run, and install.ps1 get no Undo. | Undo for each. | Decision `run-undo`, audit rows 8-13 | Not approved. Conflicts with the 13:07 CST ruling. |
 | 5 | 2026-11-23 13:15 | A config file that does not parse gets no Undo; Show Old File is offered instead. | Copy the bad file back. | Debt `config-bad-file-no-undo`; PR 123 (plug-in notices) | Not approved. Conflicts with the 13:07 CST ruling. |
 | 6 | 2026-11-23 13:19 | Autosave gets no Undo, since the header Undo covers the user's own edits. | Undo for each autosave. | Decision `run-undo`; PR 117 (autosave) | Not approved. Conflicts with the 13:07 CST ruling. |
-| 7 | 2026-11-23 15:11 | A retired setup switch gets no Undo, since Undo would restore a dead field. | Restore the switch. | PR 121 (retired setup switch); decision `run-undo` | Not approved. |
-| 8 | 2026-11-23, time not recorded | A toast shows when a read adds a setup; none shows for the first setup; it pops up like a run toast. | Centre only. | PR 123, notes `setup-added-notice-notes`, items 1-3 | Not approved. |
 | 9 | 2026-11-23, time not recorded | If the setup changed since, the press does nothing and says so. | Undo anyway. | PR 123, notes `setup-added-notice-notes`, item 6 | Not approved. |
-| 10 | 2026-11-23, time not recorded | "Show Old File" selects the bad file in Explorer; the toast body is plain text with no file name. | File names in the body. | PR 123, notes `config-bad-file-notice-notes`, items 2-4 and 7-8 | Not approved. |
-| 11 | 2026-11-23, time not recorded | A config upgrade that adds only fields, which switch off, gets no toast. | A toast for every upgrade. | PR 123, notes `config-upgrade-notice-notes`, item 1 | Not approved. |
 | 12 | 2026-11-23, time not recorded | The upgrade toast reads "Starter scenes added"; its Undo removes only scenes left unchanged; it has no timer. | Remove all; a timer. | PR 123, notes `config-upgrade-notice-notes`, items 2, 4-6 and 8 | Not approved. |
-| 13 | 2026-11-24 09:39 | The plug-in button reads "Remove This Setup" and removes the setup and remembers the no. | "Don't Add This Setup". | PR 123 (plug-in notices); its branch still draws the old wording and must change | Not approved. |
 
 ## Teams trigger
 
