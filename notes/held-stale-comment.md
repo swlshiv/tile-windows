@@ -1,0 +1,1 @@
+- held-stale-comment: app.html:1604 on branch fill-held-survives-reload has the comment "Main's heldWin rule." It names the branch main, so it goes stale when main's heldWin changes. Seen: 2026-12-03 x1

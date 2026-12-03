@@ -9,12 +9,13 @@ Asked 2026-11-30 11:56 and 11:59 CST. Explore sweep 2026-11-30 12:18 CST, with t
 Owner answers may also sit on the Tile Windows Choices page, which is not in this repo. So "Not approved" can be wrong.
 
 **Names used.**
-- Decisions: `triggers` (scene triggers), `stack-and-lock` (stack and lock), `monitor-setups` (monitor setups), `run-undo` (Undo from an automated act's notification), `bay-list` (bay list), `layout-free` (Layout free), `live-move-guard` (live-move guard).
+- Decisions: `triggers` (scene triggers), `stack-and-lock` (stack and lock), `monitor-setups` (monitor setups), `run-undo` (Undo from an automated act's notification), `bay-list` (bay list), `layout-free` (Layout free), `live-move-guard` (live-move guard), `fill-controls` (Fill Empty Cells).
 - Design notes: each `-notes` id is a design-notes file. "Items N" are its numbered items.
 - Notes and plans: `gap-fill-builder-choices` and `split-cell-fast-k1` (notes), `meeting-hold-clears-on-one-read` (note on a known edge of the call hold), `layout-free-build` (plan).
 - Debts, meaning known gaps: `teams-call-detection-misses` (Teams calls that detection misses), `config-bad-file-no-undo` (a bad config file has no Undo).
+- Deferred items: `open-missing-apps` (apps opened and placed per setup on restart).
 
-Areas run newest first, by each area's latest pick. Rows run 1 to 72 across the file.
+Areas run newest first, by each area's latest pick. Rows run 1 to 73 across the file.
 
 ## Look at these first
 
@@ -23,6 +24,12 @@ Areas run newest first, by each area's latest pick. Rows run 1 to 72 across the 
 3. Row 6: autosave gets no Undo. This conflicts with the same 13:07 CST ruling.
 4. Row 59: fast split K1. The code calls it "the owner's pick", but no record holds an owner ruling.
 5. Row 13: the PR 123 plug-in button. The coordinator pick is "Remove This Setup". The PR 123 branch still draws "Don't Add This Setup".
+
+## Held windows and Fill Empty Cells
+
+| # | Date (CST) | Pick | Alternative | Where | Status |
+|---|---|---|---|---|---|
+| 73 | 2026-12-03 12:17 | PR 127 takes b: a held entry with no title match does not fall back to another window of its app, and goes to Windows That Stay Put. | a, fall back to any unclaimed window of that app. | PR 127 (held-window fallback), tile.ps1 `$HELD_APP_FALLBACK`; decision `fill-controls` (Fill Empty Cells, owner, 2026-11-12 12:05 CST) | Not approved. The owner's 12:14 CST reply, 2026-12-03, asked for apps opened and placed per setup instead; deferred `open-missing-apps`. |
 
 ## Undo notices
 
