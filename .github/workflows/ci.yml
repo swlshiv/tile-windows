@@ -7,7 +7,7 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
   push:
-    branches: [main]
+    branches: [main, ci-actions] # ci-actions: temporary; workflow_dispatch needs the file on main first
   workflow_dispatch:
 
 permissions:
