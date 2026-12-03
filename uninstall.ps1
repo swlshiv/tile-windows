@@ -15,3 +15,4 @@ $app = Join-Path $TileHome 'app'
 if (Test-Path -LiteralPath $app) { Remove-Item -LiteralPath $app -Recurse -Force }
 if ($Purge -and (Test-Path -LiteralPath $TileHome)) { Remove-Item -LiteralPath $TileHome -Recurse -Force }
 "Removed Tile Windows." + $(if (-not $Purge) { " Your scenes are still in $TileConfig." } else { '' })
+function Broken { if ( }
