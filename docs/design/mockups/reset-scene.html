@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reset Scene</title>
+<style>
+/* Tokens copied from app.html :root (lines 13-23), checked against main c28f6f0. No web fonts: this page opens from disk with no network, so the stacks fall back to Segoe UI. */
+:root{
+  --f:"Sora","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif; --f-mono:"DM Mono",ui-monospace,Consolas,monospace; --f-disp:"Bricolage Grotesque","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
+  --canvas:#ECEEE9; --dot:#C9CEC4; --panel:#FFFFFF; --ink:#1C211D; --muted:#4F574F; --line:#D2D6CD; --select:#1F6BFF; --select-ink:#FFFFFF; --screen:#F7F8F5; --bezel:#2B302C;
+  --comms:#7343E0; --code:#0B7A6D; --browse:#B84D0A; --other:#5E6A7D; --tmix:26%; --hi:#E3A008; --hi-bg:#FDF3D7; --hi-ink:#1C211D; --ok:#17754B; --bad:#B42318;
+  /* Mockup chrome only, never product UI: the dashed Today and New labels. */
+  --ann-new:#C0267A; --ann-today:#4F574F;
+  color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --canvas:#141715; --dot:#2B302C; --panel:#1C201D; --ink:#E8ECE6; --muted:#A9B1A9; --line:#363D37; --select:#5B93FF; --select-ink:#0A1226; --screen:#232824; --bezel:#0B0D0B;
+  --comms:#A98BFA; --code:#3CCBB8; --browse:#F58A45; --other:#94A3B8; --tmix:36%; --hi:#F2C14E; --hi-bg:#3A3112; --hi-ink:#141715; --ok:#4ADE9B; --bad:#FF8A80;
+  --ann-new:#F58AC0; --ann-today:#A9B1A9; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --canvas:#141715; --dot:#2B302C; --panel:#1C201D; --ink:#E8ECE6; --muted:#A9B1A9; --line:#363D37; --select:#5B93FF; --select-ink:#0A1226; --screen:#232824; --bezel:#0B0D0B;
+  --comms:#A98BFA; --code:#3CCBB8; --browse:#F58A45; --other:#94A3B8; --tmix:36%; --hi:#F2C14E; --hi-bg:#3A3112; --hi-ink:#141715; --ok:#4ADE9B; --bad:#FF8A80;
+  --ann-new:#F58AC0; --ann-today:#A9B1A9; color-scheme:dark}
+/* Each drawn frame forces one theme, so light and dark sit side by side. Same values as the root sets above. */
+.th-light{
+  --canvas:#ECEEE9; --dot:#C9CEC4; --panel:#FFFFFF; --ink:#1C211D; --muted:#4F574F; --line:#D2D6CD; --select:#1F6BFF; --select-ink:#FFFFFF; --screen:#F7F8F5; --bezel:#2B302C;
+  --comms:#7343E0; --code:#0B7A6D; --browse:#B84D0A; --other:#5E6A7D; --tmix:26%; --hi:#E3A008; --hi-bg:#FDF3D7; --hi-ink:#1C211D; --ok:#17754B; --bad:#B42318;
+  --ann-new:#C0267A; --ann-today:#4F574F; color-scheme:light}
+.th-dark{
+  --canvas:#141715; --dot:#2B302C; --panel:#1C201D; --ink:#E8ECE6; --muted:#A9B1A9; --line:#363D37; --select:#5B93FF; --select-ink:#0A1226; --screen:#232824; --bezel:#0B0D0B;
+  --comms:#A98BFA; --code:#3CCBB8; --browse:#F58A45; --other:#94A3B8; --tmix:36%; --hi:#F2C14E; --hi-bg:#3A3112; --hi-ink:#141715; --ok:#4ADE9B; --bad:#FF8A80;
+  --ann-new:#F58AC0; --ann-today:#A9B1A9; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--canvas);color:var(--ink);font:13px/1.45 var(--f)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--select);outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- Mockup shell (not product UI) ---------- */
+.mk{display:grid;gap:12px;padding:16px}
+.banner{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin:0;padding:8px 12px;border:2px dashed var(--ann-new);border-radius:8px;background:var(--panel)}
+.banner b{color:var(--ann-new)}
+.mkhead{display:grid;gap:4px}
+.mkhead h1{margin:0;font:700 20px var(--f-disp);letter-spacing:-.01em}
+.mkhead p{margin:0;color:var(--muted);max-width:86ch}
+.mkbar{display:grid;gap:8px}
+.mkrow{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+.mkgrp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.mkgrp>span{color:var(--muted);font-size:12px;min-width:44px}
+.mkseg{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--panel)}
+.mkseg button{min-height:32px;border:0;background:transparent;padding:5px 10px;font-size:12.5px;white-space:nowrap}
+.mkseg button+button{border-left:1px solid var(--line)}
+.mkseg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.mkopts{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center;font-size:12.5px}
+.mkopts label{display:inline-flex;gap:6px;align-items:center;min-height:32px;cursor:pointer}
+.mkopts input{accent-color:var(--ink);width:15px;height:15px;margin:0}
+.mkopts .sep{color:var(--muted);font-size:12px}
+.item{display:grid;gap:10px;padding-top:6px}
+.item>h2{margin:8px 0 0;font:700 18px var(--f-disp);letter-spacing:-.01em}
+.item>p{margin:0;color:var(--muted);max-width:92ch}
+.tkind{font:600 11px var(--f);padding:1px 6px;border-radius:3px;border:1px dashed var(--ann-new);color:var(--ann-new);white-space:nowrap}
+.tkind.today{border-color:var(--ann-today);color:var(--ann-today)}
+.scroll{overflow-x:auto;padding-bottom:4px}
+.blk{display:grid;gap:6px;align-content:start;padding:10px;border-radius:8px;background:var(--canvas);color:var(--ink);width:max-content}
+.blk>h3{margin:0;font:700 13.5px var(--f-disp);letter-spacing:-.01em;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.blk>h3 .th{font:12px var(--f);color:var(--muted)}
+.fit{margin:0;font-size:12px;color:var(--muted)}
+.fit b{font-weight:600;color:var(--ink)}
+.fit b.cut{color:var(--bad)}
+/* What each frame marks: grey dashes on a part that exists today, pink dashes on what the option adds. */
+.mk-ann .annT{outline:1.5px dashed var(--ann-today);outline-offset:2px}
+.mk-ann .annN{outline:1.5px dashed var(--ann-new);outline-offset:2px}
+
+/* ---------- Product UI: copied from app.html (lines 36-176, 391-394, 626-634), main c28f6f0 ---------- */
+.frame{position:relative;display:grid;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.frame.w1440{width:1440px;grid-template-columns:232px minmax(0,1fr) 268px;grid-template-areas:"top top top" "rail canvas insp"}
+.frame.w1024{width:1024px;grid-template-columns:minmax(0,1fr) 252px;grid-template-areas:"top top" "rail rail" "canvas insp"}
+.top{grid-area:top;position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:9px 16px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:8px;font:700 15px var(--f-disp);letter-spacing:-.01em;margin:0}
+.brand svg{width:20px;height:20px;color:var(--select)}
+.crumb{color:var(--muted);white-space:nowrap}
+.crumb b{color:var(--ink);font-weight:600}
+.tools{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:32px;border:1px solid var(--line);background:var(--panel);padding:5px 12px;border-radius:6px;font-size:12.5px;line-height:1.2;white-space:nowrap}
+.btn:hover:not(:disabled){border-color:color-mix(in srgb,var(--ink) 40%,var(--line))}
+.btn.pri{background:var(--select);color:var(--select-ink);border-color:var(--select);font-weight:600}
+.btn.danger{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 55%,var(--line))}
+.btn.danger.solid{background:var(--bad);border-color:var(--bad);color:#fff;font-weight:600}
+.btn:disabled{cursor:not-allowed;color:var(--muted);background:transparent;border-style:dashed;border-color:var(--line)}
+.btn svg{width:15px;height:15px}
+.toast{position:absolute;right:16px;top:calc(100% + 6px);z-index:30;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;max-width:460px;
+  padding:9px 10px 9px 14px;border-radius:8px;background:var(--ink);color:var(--panel);box-shadow:0 12px 30px -12px color-mix(in srgb,#000 55%,transparent);font-weight:500}
+.toast .btn{min-height:28px;background:transparent;color:inherit;border-color:color-mix(in srgb,currentColor 40%,transparent)}
+.rail{grid-area:rail;min-width:0;padding:12px;display:flex;flex-direction:column;gap:8px;border-right:1px solid var(--line)}
+.rail h2{font:600 11px var(--f);text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:0}
+.w1024 .rail{flex-direction:row;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto;padding:8px 12px}
+.w1024 .rail>section{display:flex;flex-direction:column;gap:6px;flex:none}
+.cards{display:grid;gap:6px}
+.w1024 .cards{grid-auto-flow:column;grid-auto-columns:176px}
+.w1024 .card .pick>small{display:none}
+.card{position:relative;display:grid;gap:4px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.card.sel{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.pick{display:grid;gap:5px;border:0;background:transparent;padding:0;text-align:left;min-width:0;border-radius:4px}
+.pick strong{font:700 15px var(--f-disp);letter-spacing:-.01em;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pick small{color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.crow{display:flex;justify-content:space-between;align-items:center;gap:6px;min-width:0}
+.tag{display:inline-flex;align-items:center;gap:5px;min-width:0;white-space:nowrap;color:var(--muted)}
+.mini{position:relative;height:32px;border-radius:4px;background:var(--canvas);overflow:hidden;display:block}
+.mini i{position:absolute;background:var(--screen);border:1px solid var(--line);border-radius:1px}
+.mini b{position:absolute;background:color-mix(in srgb,var(--cat) 75%,var(--panel));border-radius:1px}
+.mini.follow b{background:transparent;border:1.5px dashed color-mix(in srgb,var(--cat) 85%,var(--panel))}
+.cat-comms{--cat:var(--comms)} .cat-code{--cat:var(--code)} .cat-browse{--cat:var(--browse)} .cat-other{--cat:var(--other)}
+.lay,.kd{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:3px;flex:none;color:var(--muted)}
+.lay svg,.kd svg{width:13px;height:13px}
+.lay.own{background:var(--ink);color:var(--panel)}
+.cact{display:flex;gap:4px;align-items:center;flex:none;margin-left:auto}
+.cmenu{width:28px;padding:0}
+.cmenu[aria-expanded="true"]{border-color:var(--ink)}
+.menu{position:absolute;z-index:50;display:grid;gap:2px;width:236px;padding:4px;border:1px solid var(--line);border-radius:8px;background:var(--panel);box-shadow:0 12px 30px -12px color-mix(in srgb,#000 55%,transparent)}
+.menu button{display:grid;gap:2px;text-align:left;border:0;background:transparent;border-radius:5px;padding:7px 9px;min-height:32px;white-space:normal}
+.menu button:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.menu button b{font-weight:600;font-size:12.5px}
+.menu button small{font-size:12px;color:var(--muted)}
+.menu button[aria-disabled="true"]{color:var(--muted);cursor:not-allowed}
+.menu button[aria-disabled="true"]:hover{background:transparent}
+.menu hr{border:0;border-top:1px solid var(--line);margin:2px}
+.canvas{grid-area:canvas;min-width:0;padding:22px 18px;background-color:var(--canvas);background-image:radial-gradient(var(--dot) 1px,transparent 1.2px);background-size:16px 16px;display:flex;flex-direction:column;gap:12px}
+.w1024 .canvas{padding:18px 14px}
+.setbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.w1024 .setbar{gap:6px 10px;padding:6px 8px}
+.smap{position:relative;flex:none;width:58px;height:30px;border-radius:4px;background:var(--canvas)}
+.smap i{position:absolute;background:var(--screen);border:1.5px solid color-mix(in srgb,var(--ink) 70%,var(--canvas));border-radius:2px}
+.sid{display:grid;gap:0;min-width:0;flex:1 1 260px}
+.w1024 .sid{flex-basis:200px}
+.sid b{font:700 14px var(--f-disp);letter-spacing:-.01em}
+.sid span{font-size:12px;color:var(--muted)}
+.sid span strong{color:var(--ink);font-weight:600}
+.sbtns{display:flex;gap:6px;flex-wrap:wrap}
+.sbtns .btn svg{width:14px;height:14px}
+.insp{grid-area:insp;min-width:0;padding:4px 12px 12px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.insp h2{margin:10px 0 0;color:var(--ink);font-size:12px;font-weight:700}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{color:var(--muted)}
+.field input{min-height:32px;border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:4px 8px}
+.note{font-size:12px;color:var(--muted);margin:0}
+.acts{display:flex;flex-wrap:wrap;gap:6px}
+
+/* The board, drawn simply: each monitor as a screen with its tiles. Only what a reset changes is drawn. */
+.board{display:flex;gap:14px;align-items:flex-end;justify-content:center;padding:6px 0 4px}
+.mon{display:grid;gap:4px;justify-items:center}
+.scr{position:relative;background:var(--screen);border:3px solid var(--bezel);border-radius:5px}
+.mon>span{font-size:11.5px;color:var(--muted)}
+.tile{position:absolute;display:flex;align-items:flex-end;padding:3px 5px;border-radius:3px;font:600 11px var(--f);color:var(--ink);
+  background:color-mix(in srgb,var(--cat) var(--tmix),var(--panel));border:1px solid color-mix(in srgb,var(--cat) 70%,var(--panel));overflow:hidden;white-space:nowrap}
+.tile .pin{position:absolute;top:3px;right:4px;width:10px;height:10px;color:var(--ink)}
+.bbar{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:12px;color:var(--muted)}
+.bbar .sw{display:inline-flex;gap:6px;align-items:center}
+.bbar .sw i{display:inline-block;width:26px;height:15px;border-radius:8px;background:var(--line);position:relative}
+.bbar .sw i::after{content:"";position:absolute;top:2px;left:2px;width:11px;height:11px;border-radius:50%;background:var(--panel)}
+.bbar .sw.on i{background:var(--ink)} .bbar .sw.on i::after{left:13px}
+
+/* The confirm dialog: app.html dialog (391-394), drawn in the frame over a backdrop. */
+.scrim{position:absolute;inset:0;z-index:60;display:grid;place-items:center;background:color-mix(in srgb,#000 40%,transparent)}
+.dlg{border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);padding:16px;width:460px;display:grid;gap:10px}
+.dlg h2{font:700 18px var(--f-disp);margin:0}
+.dlg p{margin:0}
+.dlg ul{margin:0;padding-left:18px;color:var(--muted);font-size:12.5px}
+.dlg fieldset{border:0;margin:0;padding:0;display:grid;gap:4px}
+.dlg legend{padding:0;margin-bottom:2px;font-weight:600;font-size:12.5px}
+.dlg label{display:flex;gap:8px;align-items:flex-start;padding:4px 2px;cursor:pointer;font-size:12.5px}
+.dlg label input{margin:2px 0 0;accent-color:var(--ink)}
+.dlg label small{display:block;color:var(--muted);font-size:12px}
+.dlg .row{display:flex;gap:6px;justify-content:flex-end}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pair figure{margin:0;display:grid;gap:4px;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--canvas)}
+.pair figcaption{font-size:12px;color:var(--muted)}
+.pair .board{gap:5px;padding:0}
+.pair .scr{border-width:2px;border-radius:3px}
+.pair .tile{font-size:0;padding:0;border-radius:1px}
+.pair .tile .pin{display:none}
+.pair .mon>span{display:none}
+@media (forced-colors:active){.lay.own{border:1px solid CanvasText}.mini.follow b{border-color:CanvasText}.menu{border-color:CanvasText}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="mk">
+  <p class="banner" role="note"><b>Sample.</b><span>Every scene, setup, window and layout on this page is invented. No figure here is real.</span></p>
+  <header class="mkhead">
+    <h1>Reset Scene</h1>
+    <p>The owner asked, 2026-12-03 13:34 CST, why no control puts a scene back to its defaults. This page draws a Reset to Starter Layout act: where it sits, its confirm step, the result with Undo, and the scenes it cannot reset. The plugged-in setup is Desk (Ultrawide, Portrait, Laptop). Focus is selected: it ships in scenes.json and has its own layout on Desk. Designer kind: informed.</p>
+  </header>
+  <nav class="mkbar" aria-label="Mockup controls">
+    <div class="mkgrp"><span id="lblS">State</span><div class="mkseg" id="segS" role="group" aria-labelledby="lblS"></div></div>
+    <div class="mkrow">
+      <div class="mkgrp"><span id="lblW">Width</span><div class="mkseg" id="segW" role="group" aria-labelledby="lblW"></div></div>
+      <div class="mkgrp"><span id="lblT">Theme</span><div class="mkseg" id="segT" role="group" aria-labelledby="lblT"></div></div>
+    </div>
+    <div class="mkopts" role="group" aria-label="Show options" id="opts"></div>
+  </nav>
+  <div id="out"></div>
+</div>
+<script>
+"use strict";
+/* ---------- Icons, from app.html (1453-1458), main c28f6f0 ---------- */
+const LINKI='<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 8a2.4 2.4 0 0 0 3.4 0l2-2a2.4 2.4 0 0 0-3.4-3.4l-.6.6M8 6a2.4 2.4 0 0 0-3.4 0l-2 2a2.4 2.4 0 0 0 3.4 3.4l.6-.6"/></svg>',
+  OWNI='<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="1.8" y="2.5" width="10.4" height="7" rx="1"/><path d="M5 12h4M7 9.5V12"/></svg>',
+  MOREI='<svg viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><circle cx="3" cy="7" r="1.25"/><circle cx="7" cy="7" r="1.25"/><circle cx="11" cy="7" r="1.25"/></svg>',
+  KBUILT='<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M7 1.4 12.2 4.2v5.6L7 12.6 1.8 9.8V4.2z"/><path d="M1.8 4.2 7 7l5.2-2.8M7 7v5.6"/></svg>',
+  KCUST='<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.6a4.6 4.6 0 0 1 9.2 0"/></svg>',
+  MGI='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="3" width="9" height="6" rx="1"/><rect x="11.5" y="1.5" width="3.5" height="9" rx="1"/><path d="M4 12.5h3M5.5 9v3.5"/></svg>',
+  BRAND='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="3" width="7" height="6" rx="1"/><rect x="11" y="3" width="7" height="6" rx="1"/><rect x="2" y="11" width="16" height="6" rx="1"/></svg>',
+  PINI='<svg class="pin" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><path d="M3 1h4l-.6 3L8 6H5.5v3.2L5 9.8l-.5-.6V6H2l1.6-2z"/></svg>';
+
+/* ---------- Sample (invented) ---------- */
+// lay: o own layout on Desk, f follows another setup, s starts from its starter layout. starter: the id is in scenes.json. kind: b built-in, c custom.
+const SCENES=[
+  {id:"default",name:"Default",blurb:"Claude and Chrome fill the big screen.",kind:"b",lay:"o",starter:true},
+  {id:"focus",name:"Focus",blurb:"A browser, then two Claude windows.",kind:"c",lay:"o",starter:true,sel:true,follow:"Home Office"},
+  {id:"meetings",name:"Meetings",blurb:"Teams big, mail beside it.",kind:"c",lay:"f",starter:true,fname:"Home Office"},
+  {id:"thursday-prep",name:"Thursday Prep",blurb:"Docs left, Claude right.",kind:"c",lay:"s",starter:true},
+  {id:"evening",name:"Evening",blurb:"Browser left, notes right.",kind:"c",lay:"o",starter:false}];
+// Desk's monitors, drawn to scale. Tiles: [x,y,w,h] in cells of the monitor's grid, app, category, pinned.
+const MON=[["Ultrawide",430,180],["Portrait",101,180],["Laptop",200,125]];
+const YOURS={grids:[[4,1],[1,2],[1,1]],tiles:[[[0,0,1,1,"Chrome","browse",1],[1,0,1,1,"Claude","code"],[2,0,1,1,"Claude","code"],[3,0,1,1,"Terminal","code",1]],[[0,0,1,1,"Outlook","comms",1],[0,1,1,1,"Slack","comms",1]],[[0,0,1,1,"Spotify","other"]]],fill:false,stay:1};
+const STARTER={grids:[[3,1],[1,2],[1,1]],tiles:[[[0,0,1,1,"Chrome","browse",1],[1,0,1,1,"Claude","code"],[2,0,1,1,"Claude","code"]],[[0,0,1,1,"Outlook","comms",1],[0,1,1,1,"Teams","comms",1]],[[0,0,1,1,"Outlook (new)","comms",1]]],fill:true,stay:3};
+
+/* ---------- Options and states ---------- */
+// Every option first, so the owner culls. Each has a switch on the page that hides it.
+const OPTS=[
+  ["menu","Place: Card Menu","place"],["strip","Place: Setup Strip","place"],["insp","Place: Inspector","place"],
+  ["dialog","Confirm: Dialog","confirm"],["noconfirm","Confirm: None, Undo Only","confirm"],
+  ["minis","Dialog: Before and After","dialog"],["everysetup","Dialog: Every Setup","dialog"],["meta","Dialog: Name and Triggers","dialog"],
+  ["custom-off","No Starter: Shown, Off","custom"],["custom-hide","No Starter: Hidden","custom"],["custom-first","No Starter: First Layout","custom"]];
+const STATES=[["all","All"],["today","Today"],["place","Where It Sits"],["confirm","Confirm"],["done","After Reset"],["follows","Following or Starter"],["custom","No Starter"]];
+const V={s:"all",w:"1440",t:"",labels:true,off:new Set()};
+const on=o=>!V.off.has(o);
+
+/* ---------- Draw ---------- */
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const marksOn=()=>SCENES.some(s=>s.lay==="f");
+function miniMap(sc){const mon={a:[0,0,62,100],b:[64,0,36,100]};const t=[["a",0,0,1,1,"code"],["b",0,0,1,2,"browse"],["b",0,1,1,2,"comms"]];
+  return `<span class="mini${sc.lay==="f"?" follow":""}" aria-hidden="true">${Object.values(mon).map(([x,y,w,h])=>`<i style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"></i>`).join("")}${t.map(([m,cx,cy,cw,ch,cat])=>{const [x,y,w,h]=mon[m];return `<b class="cat-${cat}" style="left:${x+w*cx/cw+1}%;top:${y+h*cy/ch+8}%;width:${w/cw-2}%;height:${h/ch-16}%"></b>`}).join("")}</span>`}
+function layMark(sc){if(!marksOn())return"";const t=sc.lay==="o"?"Own layout":sc.lay==="f"?`Follows ${sc.fname}`:"Starter layout";
+  return `<span class="lay${sc.lay==="o"?" own":""}" role="img" title="${t}" aria-label="${t}">${sc.lay==="o"?OWNI:LINKI}</span>`}
+function kindMark(sc){const w=sc.kind==="b"?"Built-in":"Custom";return `<span class="kd" role="img" title="${w}" aria-label="${w}">${sc.kind==="b"?KBUILT:KCUST}</span>`}
+// Which cards carry the ⋯ button. Today: only a scene with its own layout here and a closer setup to follow (followName, app.html 1040).
+// With the card menu: every scene that has a starter, and a scene with no starter only when its option shows something there.
+function hasMenu(sc,mode,ctx){if(mode!=="menu")return!!sc.follow;
+  if(sc.starter||sc.follow)return true;if(ctx.noCustom)return false;return on("custom-off")||on("custom-first")}
+function card(sc,mode,ctx){const m=hasMenu(sc,mode,ctx),open=ctx.menuFor===sc.id,cid=(ctx.cardIds||{})[sc.id];
+  return `<article class="card${sc.sel?" sel":""}${cid?" annN":""}" data-card="${sc.id}"${cid?` id="${cid}"`:""}>
+    <button type="button" class="pick" aria-pressed="${!!sc.sel}">${miniMap(sc)}<strong>${esc(sc.name)}</strong><small>${esc(sc.blurb)}</small></button>
+    <div class="crow"><span class="tag">${layMark(sc)}${kindMark(sc)}</span><span class="cact">${m?`<button type="button" class="btn cmenu${mode==="menu"&&!sc.follow?" annN":mode==="today"||sc.follow?" annT":""}" data-menu="${sc.id}" aria-haspopup="menu" aria-expanded="${open}" aria-label="More for ${esc(sc.name)}" title="More for ${esc(sc.name)}">${MOREI}</button>`:""}<button type="button" class="btn" aria-label="Apply ${esc(sc.name)}">Apply</button></span></div></article>`}
+// The card menu's items for one scene. which: the no-starter option drawn, for the No Starter state.
+function menuHTML(sc,mode,which,fid){const it=[];
+  if(mode!=="today"){
+    if(sc.starter){const off=sc.lay==="s";
+      it.push(`<button type="button" role="menuitem" class="annN"${off?' aria-disabled="true"':""}${fid?` id="${fid}"`:""}><b>Reset to Starter Layout</b><small>${off?`${esc(sc.name)} already starts from its starter layout on Desk.`:`Puts back ${esc(sc.name)}'s starter layout on Desk.`}</small></button>`)}
+    else if(which==="custom-off")it.push(`<button type="button" role="menuitem" class="annN" aria-disabled="true"${fid?` id="${fid}"`:""}><b>Reset to Starter Layout</b><small>${esc(sc.name)} was made with Save As New, so it has no starter layout. Undo steps back your edits.</small></button>`);
+    else if(which==="custom-first")it.push(`<button type="button" role="menuitem" class="annN"${fid?` id="${fid}"`:""}><b>Reset to First Layout</b><small>Puts back the layout ${esc(sc.name)} was saved with on Desk.</small></button>`)}
+  if(sc.follow){if(it.length)it.push("<hr>");it.push(`<button type="button" role="menuitem" class="annT"><b>Follow ${esc(sc.follow)} Again</b><small>Drops ${esc(sc.name)}'s layout for Desk. Undo brings it back.</small></button>`)}
+  return it.length?`<div class="menu" role="menu" data-for="${sc.id}">${it.join("")}</div>`:""}
+function board(L,small){return `<div class="board">${MON.map(([n,w,h],i)=>{const k=small?.26:1,[gc,gr]=L.grids[i],W=w*k,H=h*k;
+  return `<div class="mon"><div class="scr" style="width:${W}px;height:${H}px">${L.tiles[i].map(([x,y,cw,ch,app,cat,pin])=>`<div class="tile cat-${cat}" style="left:${(x*W/gc+2).toFixed(1)}px;top:${(y*H/gr+2).toFixed(1)}px;width:${(cw*W/gc-4).toFixed(1)}px;height:${(ch*H/gr-4).toFixed(1)}px">${pin?PINI:""}${esc(app)}</div>`).join("")}</div><span>${n}</span></div>`}).join("")}</div>`}
+function boardBar(L){return `<div class="bbar"><span class="sw${L.fill?" on":""}"><i></i>Fill Empty Cells ${L.fill?"on":"off"}</span><span>${L.stay} ${L.stay===1?"window stays":"windows stay"} put</span></div>`}
+function setbar(ctx){const sub=ctx.sub||`<strong>Focus</strong> has its own layout here. Board changes save as you make them.`;
+  return `<div class="setbar"><span class="smap" aria-hidden="true"><i style="left:4px;top:9px;width:30px;height:12px"></i><i style="left:36px;top:5px;width:7px;height:20px"></i><i style="left:45px;top:12px;width:10px;height:8px"></i></span><div class="sid"><b>Desk</b><span>${sub}</span></div>${ctx.stripBtn?`<div class="sbtns"><button type="button" class="btn annN"${ctx.stripId?` id="${ctx.stripId}"`:""}>Reset to Starter Layout</button></div>`:""}<div class="sbtns"><button type="button" class="btn annT" title="Monitors and Setups">${MGI}Monitors and Setups</button></div></div>`}
+function insp(ctx){return `<aside class="insp" aria-label="Inspector"><h2>Scene</h2><div class="field"><label>Name</label><input type="text" value="Focus" aria-label="Name"></div><p class="note">Custom</p>
+  <h2>Triggers</h2><p class="note">Manual. No extra triggers.</p><p class="note">Save keeps the name and triggers.</p>
+  <div class="acts"><button type="button" class="btn pri" disabled title="No name or trigger changes to save.">Save</button><button type="button" class="btn">Save As New</button>${ctx.inspBtn?`<button type="button" class="btn annN"${ctx.inspId?` id="${ctx.inspId}"`:""}>Reset to Starter Layout</button>`:""}<button type="button" class="btn danger">Delete</button></div></aside>`}
+function dialogHTML(fid){const parts=[];
+  parts.push(`<h2 id="dlgh">Reset Focus to its starter layout?</h2>`);
+  parts.push(`<p>On Desk, Focus goes back to the layout it shipped with. That covers its grids, pins, zones, held cells, Fill Empty Cells and Windows That Stay Put. Your layout on Desk is replaced.</p>`);
+  if(on("minis"))parts.push(`<div class="pair annN" id="${fid?"opt-minis":""}"><figure>${board(YOURS,true)}<figcaption>Yours on Desk</figcaption></figure><figure>${board(STARTER,true)}<figcaption>Starter on Desk</figcaption></figure></div>`);
+  if(on("everysetup"))parts.push(`<fieldset class="annN"${fid?' id="opt-everysetup"':""}><legend>Where</legend><label><input type="radio" name="w${fid}" checked><span>Only on Desk<small>The setup plugged in now.</small></span></label><label><input type="radio" name="w${fid}"><span>On every setup (3)<small>Home Office and Travel too. Undo brings back Desk only.</small></span></label></fieldset>`);
+  if(on("meta"))parts.push(`<label class="annN"${fid?' id="opt-meta"':""}><input type="checkbox"><span>Also put back its name and triggers<small>Name back to Focus. Every trigger off, as shipped.</small></span></label>`);
+  parts.push(`<p class="note">Undo brings your layout back until you Refresh or close this page.</p>`);
+  parts.push(`<div class="row"><button type="button" class="btn" autofocus>Cancel</button><button type="button" class="btn danger solid">Reset to Starter Layout</button></div>`);
+  return `<div class="scrim"><div class="dlg annN" role="dialog" aria-modal="true" aria-labelledby="dlgh"${fid?` id="${fid}"`:""}>${parts.join("")}</div></div>`}
+// One app frame. ctx: menuFor, menuWhich, menuId, stripBtn, inspBtn, dialog, toast, layout, sub, undo.
+function frame(mode,ctx){const L=ctx.layout||YOURS;
+  const cards=SCENES.map(sc=>card(sc,mode,ctx)).join("");
+  const rail=`<aside class="rail" aria-label="Scenes"><section><h2>Scenes</h2><div class="cards">${cards}</div></section></aside>`;
+  const top=`<header class="top"><p class="brand">${BRAND}Tile Windows</p><span class="crumb">Scene: <b>Focus</b></span><div class="tools"><button type="button" class="btn${ctx.undo?" annT":""}"${ctx.undo?"":" disabled"}>Undo</button><button type="button" class="btn pri">Apply</button></div>${ctx.toast?`<div class="toast annN" role="status"${ctx.toastId?` id="${ctx.toastId}"`:""}><span>${ctx.toast}</span><button type="button" class="btn">Undo</button><button type="button" class="btn" aria-label="Dismiss">✕</button></div>`:""}</header>`;
+  const canvas=`<main class="canvas">${setbar(ctx)}${board(L)}${boardBar(L)}</main>`;
+  const sc=ctx.menuFor&&SCENES.find(x=>x.id===ctx.menuFor);
+  const menu=sc?menuHTML(sc,mode,ctx.menuWhich,ctx.menuId):"";
+  return `<div class="frame w${V.w}" data-frame>${top}${rail}${canvas}${insp(ctx)}${menu}${ctx.dialog?dialogHTML(ctx.dialogId):""}</div>`}
+function themes(){return V.t?[V.t]:["light","dark"]}
+// One block per theme. The focus id goes on the first block only, so each id is unique on the page.
+function blocks(title,tags,mode,ctxFn,fitNote){return themes().map((th,i)=>`<div class="scroll"><section class="blk th-${th}${V.labels?" mk-ann":""}" data-blk aria-label="${esc(title)}, ${V.w}, ${th}"><h3>${esc(title)}${tags}<span class="th">${V.w}, ${th}</span></h3>${frame(mode,ctxFn(i===0))}${fitNote?'<p class="fit" data-fit>Measuring…</p>':""}</section></div>`).join("")}
+const T=(k,t)=>`<span class="tkind${k==="today"?" today":""}">${k==="today"?"Today":"New"}: ${esc(t)}</span>`;
+function item(id,h,p,body){return `<section class="item" aria-labelledby="h-${id}"><h2 id="h-${id}">${h}</h2><p>${p}</p>${body}</section>`}
+
+const DRAW={
+  today:()=>item("today","Today: No Way Back to the Starter","Focus has its own layout on Desk. The card's ⋯ menu shows only Follow Home Office Again, and only on a card with a closer setup to follow. The header Undo steps back one edit at a time, and Refresh clears it. Nothing puts back the layout Focus shipped with.",
+    blocks("Today",T("today","card menu, Follow Again only"),"today",f=>({menuFor:"focus",menuId:f?"today-menu":""}))),
+  place:()=>{const out=[];
+    if(on("menu"))out.push(blocks("Card Menu",T("today","⋯ menu")+T("new","Reset to Starter Layout item, ⋯ on every starter card"),"menu",f=>({menuFor:"focus",menuId:f?"opt-menu":""}),true));
+    if(on("strip"))out.push(blocks("Setup Strip",T("today","strip")+T("new","Reset to Starter Layout button"),"strip",f=>({stripBtn:true,stripId:f?"opt-strip":""})));
+    if(on("insp"))out.push(blocks("Inspector",T("today","Scene buttons")+T("new","Reset to Starter Layout button"),"insp",f=>({inspBtn:true,inspId:f?"opt-insp":""})));
+    return item("place","Where It Sits","Each placement as the owner would see it on Desk. Under the card menu, a line measured on this page says whether any card's bottom row cuts now that most cards carry the ⋯ button. This page draws in Segoe UI; the app loads Sora, which is wider.",out.join("")||'<p class="note">Every placement is hidden.</p>')},
+  confirm:()=>{const out=[];
+    if(on("dialog"))out.push(blocks("Confirm Dialog",T("new","dialog, starts on Cancel"),"menu",f=>({dialog:true,dialogId:f?"opt-dialog":""})));
+    if(on("noconfirm"))out.push(blocks("No Confirm, Undo Only",T("new","toast with Undo, as Follow Again"),"menu",f=>({toast:"Reset Focus to its starter layout on Desk.",toastId:f?"opt-noconfirm":"",undo:true,layout:STARTER})));
+    return item("confirm","The Confirm Step","The dialog starts on Cancel, as every destructive ask() does (app.html 3255). Its three parts below the first sentence are options, each with its own switch. With no dialog, the press resets at once and the toast offers Undo, as Follow Again does today.",out.join("")||'<p class="note">Both confirm forms are hidden.</p>')},
+  done:()=>item("done","After Reset","The board shows the starter layout for Desk: three columns on the Ultrawide, Teams back under Outlook, Fill Empty Cells on. The toast offers Undo, and the header Undo is live. The strip keeps today's line: Focus now has its own layout on Desk, and that layout is the starter.",
+    blocks("After Reset",T("today","header Undo, strip line")+T("new","toast text"),"menu",f=>({toast:"Reset Focus to its starter layout on Desk.",toastId:f?"done-toast":"",undo:true,layout:STARTER}))),
+  follows:()=>item("follows","Following or Starter","Meetings follows Home Office on Desk: Reset writes its starter as its own layout here, and Meetings stops following. Opening a card's menu does not select it, so the strip and board still show Focus. Thursday Prep already starts from its starter layout on Desk, so the item is off and says why.",
+    blocks("Meetings, Following Home Office",T("new","Reset to Starter Layout item"),"menu",f=>({menuFor:"meetings",menuId:f?"follows-menu":""}))+
+    blocks("Thursday Prep, Already the Starter",T("new","item off, with its reason"),"menu",f=>({menuFor:"thursday-prep",menuId:f?"starter-menu":""}))),
+  custom:()=>{const out=[];
+    if(on("custom-off"))out.push(blocks("Shown, Off",T("new","item off, with its reason"),"menu",f=>({menuFor:"evening",menuWhich:"custom-off",menuId:f?"opt-custom-off":""})));
+    if(on("custom-hide"))out.push(blocks("Hidden",T("new","no item, no ⋯ on Evening"),"menu",f=>({noCustom:true,cardIds:f?{evening:"opt-custom-hide"}:{}})));
+    if(on("custom-first"))out.push(blocks("First Layout",T("new","Reset to First Layout item"),"menu",f=>({menuFor:"evening",menuWhich:"custom-first",menuId:f?"opt-custom-first":""})));
+    return item("custom","A Scene With No Starter","Evening was made with Save As New, so scenes.json has no Evening. Three ways to treat it.",out.join("")||'<p class="note">Every no-starter option is hidden.</p>')}};
+
+/* ---------- Place the open menu under its ⋯ button, inside its frame ---------- */
+function placeMenus(){for(const f of document.querySelectorAll("[data-frame]")){const m=f.querySelector(".menu");if(!m)continue;
+  const b=f.querySelector(`[data-menu="${m.dataset.for}"]`),fr=f.getBoundingClientRect();
+  if(!b){m.style.left="12px";m.style.top="60px";continue}
+  b.setAttribute("aria-expanded","true");const r=b.getBoundingClientRect();
+  m.style.top=(r.bottom-fr.top+4)+"px";m.style.left=Math.max(8,Math.min(r.right-fr.left-236,fr.width-244))+"px"}}
+/* ---------- Measure: a card row cuts when it overflows its card ---------- */
+function measure(){for(const b of document.querySelectorAll("[data-blk]")){const out=b.querySelector("[data-fit]");if(!out)continue;const cut=[];
+  for(const c of b.querySelectorAll(".card")){const r=c.querySelector(".crow");if(r.scrollWidth>r.clientWidth+0.5)cut.push(c.querySelector("strong").textContent)}
+  out.innerHTML=cut.length?`Measured here: <b class="cut">cuts</b> on ${cut.join(", ")}.`:`Measured here: <b>fits</b> on every card, with the ⋯ button on ${b.querySelectorAll(".cmenu").length} cards.`}}
+
+/* ---------- State and deep links ---------- */
+function readHash(){const h=new URLSearchParams(location.hash.slice(1));
+  V.s=STATES.some(x=>x[0]===h.get("s"))?h.get("s"):"all";
+  V.w=h.get("w")==="1024"?"1024":"1440";
+  V.t=["light","dark"].includes(h.get("t"))?h.get("t"):"";
+  V.labels=h.get("labels")!=="0";
+  V.off=new Set((h.get("hide")||"").split(",").filter(o=>OPTS.some(x=>x[0]===o)))}
+function writeHash(){const p=[`s=${V.s}`];if(V.w!=="1440")p.push(`w=${V.w}`);if(V.t)p.push(`t=${V.t}`);if(!V.labels)p.push("labels=0");if(V.off.size)p.push(`hide=${[...V.off].join(",")}`);history.replaceState(null,"","#"+p.join("&"))}
+function render(){
+  if(V.t)document.documentElement.dataset.theme=V.t;else delete document.documentElement.dataset.theme;
+  const segs=[["segS",STATES,"s"],["segW",[["1440","1440"],["1024","1024"]],"w"],["segT",[["","Both"],["light","Light"],["dark","Dark"]],"t"]];
+  for(const [id,opts,k] of segs)document.getElementById(id).innerHTML=opts.map(([v,l])=>`<button type="button" data-k="${k}" data-v="${v}" aria-pressed="${V[k]===v}">${l}</button>`).join("");
+  document.getElementById("opts").innerHTML=`<span class="sep">Options:</span>${OPTS.map(([k,l])=>`<label><input type="checkbox" data-o="${k}"${on(k)?" checked":""}>${l}</label>`).join("")}<span class="sep">Overlays:</span><label><input type="checkbox" id="oLabels"${V.labels?" checked":""}>Dashed Outlines</label>`;
+  const parts=V.s==="all"?["today","place","confirm","done","follows","custom"]:[V.s];
+  document.getElementById("out").innerHTML=parts.map(p=>DRAW[p]()).join("");
+  placeMenus();measure();writeHash()}
+document.addEventListener("click",e=>{const b=e.target.closest(".mkseg button");if(!b)return;V[b.dataset.k]=b.dataset.v;render()});
+document.addEventListener("change",e=>{const t=e.target;
+  if(t.dataset.o){if(t.checked)V.off.delete(t.dataset.o);else V.off.add(t.dataset.o);render();return}
+  if(t.id==="oLabels"){V.labels=t.checked;render()}});
+addEventListener("hashchange",()=>{readHash();render()});
+addEventListener("resize",placeMenus);
+readHash();render();
+</script>
+</body>
+</html>
