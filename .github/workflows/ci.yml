@@ -1,0 +1,152 @@
+name: CI
+
+# The checks that run on the owner's PC through test/run.ps1, run on a hosted Windows runner. The suites run as parallel jobs
+# (the same files and shards as test/run.ps1's queue); `run-ps1` is the whole of test/run.ps1, whose inline checks and shard-count
+# checks no suite job reaches.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # A main or manual run gets its own group, so it is never cancelled and never replaces a pending run. The PR draft state is in
+  # the group: a draft run skips every job and must not cancel a ready run.
+  group: ${{ github.workflow }}-${{ (github.ref == format('refs/heads/{0}', github.event.repository.default_branch) || github.event_name == 'workflow_dispatch') && github.run_id || format('{0}-{1}', github.ref, github.event.pull_request.draft) }}
+  cancel-in-progress: ${{ github.ref != format('refs/heads/{0}', github.event.repository.default_branch) && github.event_name != 'workflow_dispatch' }}
+
+jobs:
+  # Cheap static checks first: a red one stops the suites from starting.
+  static:
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: windows-latest
+    timeout-minutes: 60 # provisional
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with: {persist-credentials: false}
+      - name: Every .ps1 parses
+        shell: powershell
+        run: |
+          $files = @(Get-ChildItem -Recurse -File -Filter *.ps1 | Where-Object { $_.FullName -notmatch '[\\/]\.git[\\/]' })
+          $bad = 0
+          foreach ($f in $files) {
+            $tokens = $null; $errors = $null
+            [void][Management.Automation.Language.Parser]::ParseFile($f.FullName, [ref]$tokens, [ref]$errors)
+            foreach ($e in $errors) { $bad++; "FAIL  $($f.FullName):$($e.Extent.StartLineNumber)  $($e.Message)" }
+          }
+          if ($files.Count -eq 0) { 'FAIL  no .ps1 file found'; exit 1 }
+          if ($bad) { exit 1 }
+          "PASS  $($files.Count) .ps1 files parse"
+
+  audit:
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60 # provisional
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with: {persist-credentials: false}
+      - name: Audit the workflows (zizmor)
+        uses: swlshiv/claude-settings/actions/zizmor@5ea1b325c74d4cc45eb4dd8eaec04024432b8f05 # claude-settings stable 2026-12-03
+        with:
+          paths: .github/
+
+  suite:
+    needs: [static, audit]
+    if: ${{ !github.event.pull_request.draft }}
+    name: suite ${{ matrix.name }}
+    runs-on: windows-latest
+    timeout-minutes: 60 # provisional
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: stack-lock-1, file: stack-lock.ps1, args: '-Shard 1 -Of 3'}
+          - {name: stack-lock-2, file: stack-lock.ps1, args: '-Shard 2 -Of 3'}
+          - {name: stack-lock-3, file: stack-lock.ps1, args: '-Shard 3 -Of 3'}
+          - {name: setup-page-1, file: setup-page.ps1, args: '-Shard 1 -Of 3'}
+          - {name: setup-page-2, file: setup-page.ps1, args: '-Shard 2 -Of 3'}
+          - {name: setup-page-3, file: setup-page.ps1, args: '-Shard 3 -Of 3'}
+          - {name: install-swap, file: install-swap.ps1, args: ''}
+          - {name: safe-moves, file: safe-moves.ps1, args: ''}
+          - {name: fresh-screens, file: fresh-screens.ps1, args: ''}
+          - {name: setup-plumbing, file: setup-plumbing.ps1, args: ''}
+          - {name: suite-kill, file: suite-kill.ps1, args: ''}
+          - {name: direct-run, file: direct-run.ps1, args: ''}
+          - {name: bay, file: bay.ps1, args: ''}
+          - {name: golden-layouts, file: golden-layouts.ps1, args: ''}
+          - {name: engine-layouts, file: engine-layouts.ps1, args: ''}
+          - {name: run-undo, file: run-undo.ps1, args: ''}
+          - {name: setup-config, file: setup-config.ps1, args: ''}
+          - {name: serve-empty, file: serve-empty.ps1, args: ''}
+          - {name: place-dryrun, file: place-dryrun.ps1, args: ''}
+          - {name: teams-call, file: teams-call.ps1, args: ''}
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with: {persist-credentials: false}
+      - name: Run the suite file
+        shell: powershell
+        env:
+          SUITE: ${{ matrix.name }}
+          FILE: ${{ matrix.file }}
+          ARGS: ${{ matrix.args }}
+        # The environment test/run.ps1 gives a child: a temp profile and the suite flag. cmd does the file redirection, as in
+        # Start-Suite there, because a process the child starts can hold a pipe open after the child exits.
+        run: |
+          $prof = Join-Path $env:RUNNER_TEMP "suite-$env:SUITE"
+          New-Item -ItemType Directory -Force (Join-Path $prof 'AppData\Roaming') | Out-Null
+          $env:USERPROFILE = $prof; $env:APPDATA = Join-Path $prof 'AppData\Roaming'
+          $env:TILE_TEST_SUITE = '1'
+          foreach ($k in 'TILE_HOME', 'TILE_SCREENS_FILE', 'TILE_DRY_START', 'TILE_TEST_ALLOW_LIVE', 'TILE_TEST_TITLE', 'TILE_TEST_MAIN', 'TILE_TEST_SWAP_FAIL', 'TILE_SOURCE', 'TILE_NO_REGISTRY', 'TILE_NO_STARTUP', 'TILE_NO_LAUNCH', 'CLAUDECODE') { Remove-Item "env:$k" -ErrorAction SilentlyContinue }
+          $out = Join-Path $env:RUNNER_TEMP "$env:SUITE.out"; $err = Join-Path $env:RUNNER_TEMP "$env:SUITE.err"
+          $started = Get-Date
+          & cmd /d /c "powershell -NoProfile -ExecutionPolicy Bypass -File test\$env:FILE $env:ARGS > `"$out`" 2> `"$err`""
+          $rc = $LASTEXITCODE
+          Get-Content -LiteralPath $out
+          if ((Test-Path $err) -and (Get-Item $err).Length) { '--- stderr ---'; Get-Content -LiteralPath $err }
+          $fails = @(Select-String -LiteralPath $out -Pattern '^FAIL').Count
+          "time  $env:SUITE  $([int]((Get-Date) - $started).TotalSeconds) s  exit $rc  FAIL lines $fails"
+          if ($rc -ne 0 -or $fails) { exit 1 }
+
+  run-ps1:
+    needs: [static, audit]
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: windows-latest
+    timeout-minutes: 60 # provisional
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with: {persist-credentials: false}
+      - name: Run test/run.ps1
+        shell: powershell
+        run: |
+          $out = Join-Path $env:RUNNER_TEMP 'run-ps1.out'
+          & cmd /d /c "powershell -NoProfile -ExecutionPolicy Bypass -File test\run.ps1 > `"$out`" 2>&1"
+          $rc = $LASTEXITCODE
+          Get-Content -LiteralPath $out
+          "exit $rc"
+          if ($rc -ne 0) { exit 1 }
+
+  all-jobs-passed:
+    needs: [static, audit, suite, run-ps1]
+    if: ${{ always() && !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: swlshiv/claude-settings/actions/all-jobs-passed@5ea1b325c74d4cc45eb4dd8eaec04024432b8f05 # claude-settings stable 2026-12-03
+        with:
+          needs: ${{ toJSON(needs) }}
+
+  ci-done:
+    needs: [static, audit, suite, run-ps1, all-jobs-passed]
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - uses: swlshiv/claude-settings/actions/ci-done-comment@5ea1b325c74d4cc45eb4dd8eaec04024432b8f05 # claude-settings stable 2026-12-03
+        with:
+          needs: ${{ toJSON(needs) }}
