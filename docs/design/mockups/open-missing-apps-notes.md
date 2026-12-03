@@ -43,7 +43,8 @@ trigger and the run toast's look.
 2. **A closed pin draws as a ghost in its cell** (`op-pin`, against `op-today`). Today the cell is
    empty and only the line under the board names it ("Not open: ...", app.html `overText`, from
    the engine's `P.missing`, the one source for closed pins). The ghost is a dashed outline in the
-   app's colour; with Open When Closed on, it shows an arrow mark and "Opens when closed". A ghost
+   app's colour; with Open When Closed on, it shows an arrow mark and "Opens with the scene", else
+   "Closed" (the word "Not open" stays only in the line under the board). A ghost
    is selectable, so it has an inspector. Gain: the owner can see and set what will open where.
    Loss: a busy board shows more outlines. Pick: ghost.
    Departs from: app.html's board, which draws placed windows only.
@@ -176,8 +177,10 @@ trigger and the run toast's look.
 
 ## Critique
 
-`impeccable critique` on this mockup, informed kind, before hand-off. Findings and fixes are in the
-lane report.
+`impeccable critique` on this mockup before hand-off: single context (no sub-agent tool), detector
+clean (0 findings), no browser overlay (the pane renders file:// as a static copy). Fixed: the ghost
+said "Opens when closed" on a closed app (now "Opens with the scene"); "Not open" showed on the ghost
+and the line under the board (the ghost now says "Closed"); the switch hint ran four lines (now one).
 
 ## Open questions for the owner
 

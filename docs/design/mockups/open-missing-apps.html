@@ -361,7 +361,7 @@ const START=[
 const OPTS=["list","withsetup","keep"];
 const STATES=[
   ["op-today",1,"today","Today: a Closed Pin Leaves Its Cell Empty","Morning pins Outlook (new) and Teams to the portrait and Spotify to the laptop. None of them is running, so their cells are empty and the line under the board lists them. Nothing can start them."],
-  ["op-pin",1,"","A Closed Pin Shows in Its Cell, With Open When Closed","Each pin whose app is not running draws as a dashed outline in its cell. Select it and the Window section shows Open When Closed and the program it starts. Outlook (new) and Teams have it on (the arrow mark); Spotify does not. The line under the board gains Open 2 Apps."],
+  ["op-pin",1,"","A Closed Pin Shows in Its Cell, With Open When Closed","Each pin whose app is not running draws as a dashed outline in its cell. Select it and the Window section shows Open When Closed and the program it starts. Outlook (new) and Teams have it on (the arrow mark, “Opens with the scene”); Spotify does not, so it reads Closed. The line under the board gains Open 2 Apps."],
   ["op-list",1,"list","Option: the Scene Lists Its Apps to Open","The same switch as a checklist in the Scene section, one row per pin. It shows every app at once, but it sits away from the cells it fills."],
   ["pg-pick",2,"","Choose the Program, When the Start Menu Has Two","Change on the program row, or a first switch-on that finds two Start menu entries, opens this. The best match is first and says why. Browse for a Program File is the last way."],
   ["rn-run",3,"","While Apps Start","Apply was pressed with five pinned apps closed. Programs start two seconds apart; each window is placed when it shows. Apply becomes Stop Opening until the run ends."],
@@ -421,12 +421,12 @@ function board(st,F,w){
     if(s==="win"){tiles+=`<div class="tile pin cat-${cat}${sel===k?" sel":""}" style="${css(b)}" tabindex="0" aria-label="${esc(TITLE[k])}, ${esc(app)}, pinned"><b>${esc(app)}</b><span>${esc(TITLE[k])}</span>${I.pin}</div>`;continue}
     const on=openOn(st,k),kind=Array.isArray(s)?s[0]:s,secs=Array.isArray(s)?s[1]:0;
     let line,extra="",cls="";
-    if(kind==="closed"){line=on?`${I.opens}<span>Opens when closed</span>`:`<span>Not open</span>`;cls=on?" on":""}
+    if(kind==="closed"){line=on?`${I.opens}<span>Opens with the scene</span>`:`<span>Closed</span>`;cls=on?" on":""}
     if(kind==="starting"){line=`${I.clock}<span class="num">Starting · ${secs} s</span>`;cls=" on starting";extra=`<span class="bar2" aria-hidden="true"><i style="width:${Math.round(secs/60*100)}%"></i></span>`}
     if(kind==="slow"){line=`${I.clock}<span>Still starting</span>`;cls=" slow"}
     if(kind==="fail"){line=`${I.warn}<span>Did not open</span>`;cls=" fail"}
     const idA=(st==="op-pin"&&k==="tm")?` id="${F}-ghost"`:(st==="rn-done"&&k==="sp")?` id="${F}-fail"`:"";
-    tiles+=`<button type="button" class="ghost cat-${cat}${cls}${sel===k?" sel":""}"${idA} style="${css(b)}" aria-label="${esc(app)}, pinned, ${kind==="closed"?(on?"not open, opens when closed":"not open"):kind==="starting"?`starting, ${secs} seconds`:kind==="slow"?"still starting":"did not open"}"><b>${esc(app)}</b><span class="gs">${line}</span>${extra}</button>`}
+    tiles+=`<button type="button" class="ghost cat-${cat}${cls}${sel===k?" sel":""}"${idA} style="${css(b)}" aria-label="${esc(app)}, pinned, ${kind==="closed"?(on?"not open, opens with the scene":"not open, stays closed"):kind==="starting"?`starting, ${secs} seconds`:kind==="slow"?"still starting":"did not open"}"><b>${esc(app)}</b><span class="gs">${line}</span>${extra}</button>`}
   if(st==="op-today")anns+=ann(boxes.tm,"Empty Cell: Teams Is Not Running",{today:true,end:true});
   if(st==="op-pin"){anns+=ann(boxes.tm,"Closed Pin Drawn in Its Cell",{end:true});anns+=ann(boxes.sp,"Open When Closed Off",{})}
   if(st==="rn-run")anns+=ann(boxes.cl,"Starting: Placed When Its Window Shows",{});
@@ -485,7 +485,7 @@ function winBox(st,F){
   const k=selOf(st);
   if(!k)return `<section class="isec"><h2>Window</h2><p class="note">Click a window on the board to change it here.</p></section>`;
   const p=PINS.find(x=>x[0]===k),[,app,cat,mon,c,r]=p,cell=r*GRID[mon][0]+c+1;
-  const sw=on=>`<label class="switch lockrow"${st==="op-pin"?` id="${F}-open"`:""}><input type="checkbox" role="switch" ${on?"checked":""}><span class="xt"><b>Open When Closed</b><small>When you apply this scene, press Open Apps under the board, or sign in with Open and Place at Sign-In on. Never on other triggers.</small></span></label>`;
+  const sw=on=>`<label class="switch lockrow"${st==="op-pin"?` id="${F}-open"`:""}><input type="checkbox" role="switch" ${on?"checked":""}><span class="xt"><b>Open When Closed</b><small>On Apply, Open Apps and the sign-in trigger. Never on other triggers.</small></span></label>`;
   let m,body;
   if(st==="rn-done"){
     m=`Pinned · ${MONN[mon]} · cell ${cell}. Not open.`;
