@@ -20,9 +20,9 @@
 #     changed and a Refresh control. The strip offers no retry under the old key. Refresh or Apply onto the new setup clears Undo:
 #     no POST /layout under the new key carries the old setup's layout.
 #   Autosave: a board edit's POST /layout keeps the Windows That Stay Put and held entries of closed windows as the server had them.
-#   Held after a reload (decision fill-controls): with Fill Empty Cells off, a window whose title changed since the reload keeps its held cell
-#     after Refresh, and with several windows of one app each keeps a cell. A new window is listed in Windows That Stay Put as Fill is off. A
-#     window that closed leaves its cell empty and is not listed.
+#   Held after a reload (decision fill-controls): with Fill Empty Cells off, a window whose title matches no held entry after Refresh is listed
+#     in Windows That Stay Put as Fill is off, and its held cell stays empty. The other windows keep their cells. A new window is listed the
+#     same way. A window that closed leaves its cell empty and is not listed. (An app with one window and one entry is the exception: see the cases.)
 #   Failed read: a re-read whose GET /config or GET /layouts fails leaves the strip amber, with a message.
 #   Delete: deleting a scene whose save was refused, or still in flight, leaves the strip clear, and a late refusal does not bring it back.
 #   Monitors and Setups (decision monitor-setups, item 13): the strip has a Monitors and Setups button, and it opens a dialog that lists each
@@ -4026,6 +4026,8 @@ return true;
     if ($p.Count -ne 1) { return 'not on the board' }
     (Split-Ints $p[0].slots | Sort-Object) -join ','
   }
+  # The cells placed on the board, as slots (1-based).
+  function Cells-Taken($state) { @(foreach ($p in @($state.placed | ? { $_ })) { Split-Ints $p.slots }) }
   # One check per window that the hold keeps its cell, and one for the list: none of them is in Windows That Stay Put.
   function Fill-Keeps([string]$label, $before, $after, $ids) {
     foreach ($id in $ids) {
@@ -4034,6 +4036,17 @@ return true;
     }
     $listed = @(foreach ($id in $ids) { if (@(@($after.left) | ? { $_ -and [int]$_.id -eq $id }).Count) { $id } })
     Check "${label}: no held window is listed in Windows That Stay Put" ($listed.Count -eq 0) "listed: $($listed -join ', ')"
+  }
+  # Windows whose titles now match no held entry (decision fill-controls, owner 2026-11-12 12:05 CST: the engine cannot tell a retitled window
+  # from a new one). Each is listed in Windows That Stay Put as fill is off, and the cells they held stay empty. The windows in $others keep theirs.
+  function Fill-Retitled([string]$label, $before, $after, $ids, $others) {
+    $held = @(foreach ($id in $ids) { foreach ($p in @($before.placed | ? { $_ -and [int]$_.id -eq $id })) { Split-Ints $p.slots } })
+    Check "${label}: each window that changed its title held a cell before the change (scope)" ($held.Count -eq @($ids).Count) "cells before: $($held -join ',')"
+    $listed = @(foreach ($id in $ids) { if (@(@($after.left) | ? { $_ -and [int]$_.id -eq $id -and [string]$_.why -ceq 'fill is off' }).Count) { $id } })
+    Check "${label}: each window that changed its title is listed in Windows That Stay Put as fill is off" ($listed.Count -eq @($ids).Count) "not listed: $(@($ids | ? { $listed -notcontains $_ }) -join ', ')"
+    $taken = @(Cells-Taken $after | ? { $held -contains $_ })
+    Check "${label}: the cells they held stay empty" ($taken.Count -eq 0) "cells taken: $(@(Cells-Taken $after) -join ',')"
+    Fill-Keeps $label $before $after $others
   }
   # The layout POSTs since $before, once the page has settled, as parsed layouts. The comma keeps an empty, one-item or longer list a list.
   function Fill-Layouts($sock, [int]$before) {
@@ -4194,9 +4207,9 @@ return true;
     Fill-Keeps 'fill off holds, followed layout' $before (Fill-State $ws) $ids
   }
 
-  # Held windows after a reload (decision fill-controls): the reload saves each hold by app and title, so a window whose title changed is
-  # matched by its title only. Each case turns the switch off, reloads, then changes titles or windows and presses Refresh.
-  Case 'fill off holds after a reload: a window whose title changed keeps its cell after Refresh, with its app''s other windows open' {
+  # Held windows after a reload (decision fill-controls): the reload saves each hold by app and title, so a window whose title changed matches
+  # no hold and is listed in Windows That Stay Put, and its cell stays empty. Each case turns the switch off, reloads, then changes titles or windows and presses Refresh.
+  Case 'fill off holds after a reload: a window whose title changed goes to Windows That Stay Put with its cell empty, and its app''s other windows keep theirs' {
     Put-Split (Split-Json 4 2 @() $null $null @() @{ apps = @('claude') })
     $opened = Open-Page $ws $url 'focus'
     Check 'fill off holds after a reload, title changed: the page opens on Focus (control)' $opened 'the page did not open on Focus in time'
@@ -4213,10 +4226,10 @@ return true;
     # A browser tab switch changes the title of window 1002 to one that does not hold its old title. Then Refresh reads the windows again.
     Plug (Snap-With @{ 1002 = 'Chat with Ana' })
     Refresh-Page $ws
-    Fill-Keeps 'fill off holds after a reload, 1002 changes its title, then Refresh' $before (Fill-State $ws) $ids
+    Fill-Retitled 'fill off holds after a reload, 1002 changes its title, then Refresh' $before (Fill-State $ws) @(1002) @($ids | ? { $_ -ne 1002 })
   }
 
-  Case 'fill off holds after a reload: when every title changes, each of the eight windows of the Default fill keeps its cell after Refresh' {
+  Case 'fill off holds after a reload: when every title changes, the seven windows of apps with several windows go to Windows That Stay Put with their cells empty, and the one-window app keeps its cell' {
     $cfg = New-Config
     Add-Layout $cfg 'default' $plugKey (Split-Json 4 2 @() $null $null @() @{ apps = @('claude', 'chrome', '*'); skip = @('outlook', 'olk', 'ms-teams') })
     Put-Config $cfg
@@ -4236,7 +4249,9 @@ return true;
     $titles = @{}; foreach ($id in $ids) { $titles[[int]$id] = "Moved window $id" }
     Plug (Snap-With $titles)
     Refresh-Page $ws
-    Fill-Keeps 'fill off holds after a reload, eight windows, every title changed, then Refresh' $before (Fill-State $ws) $ids
+    # 1016 is the one window of its app (POWERPNT) and the one hold for it. The held phase gives such a window its cell whatever its title (the
+    # one-window path, tile.ps1 Pass, `-not $many`), so it keeps its cell. The other seven are in apps with several windows: they go to the list.
+    Fill-Retitled 'fill off holds after a reload, eight windows, every title changed, then Refresh' $before (Fill-State $ws) @($ids | ? { $_ -ne 1016 }) @(1016)
   }
 
   Case 'fill off holds after a reload: a new window of the same app is listed in Windows That Stay Put as fill is off, and the held windows keep their cells (control)' {
@@ -4330,8 +4345,6 @@ return true;
 
   # The page and the engine pick the same window for each held entry (round 2). The page names an entry by the window it matches, and an autosave
   # saves that window's title. One board edit (window 1005 pinned to cell 8) sends the autosave; the layout it sends is parsed and returned.
-  # The cells the placed windows of a board state hold, as a list.
-  function Cells-Taken($state) { @(foreach ($p in @($state.placed | ? { $_ })) { Split-Ints $p.slots }) }
   function Held-Autosave($sock) {
     $n = [int](Js $sock 'return window.__h.posts("layout").length')
     [void](Board-Edit $sock 1005 7)
