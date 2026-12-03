@@ -1,8 +1,8 @@
 name: CI
 
 # The checks that run on the owner's PC through test/run.ps1, run on a hosted Windows runner. The suites run as parallel jobs
-# (the same files and shards as test/run.ps1's queue); `run-ps1` is the whole of test/run.ps1, whose inline checks and shard-count
-# checks no suite job reaches.
+# (the same files and shards as test/run.ps1's queue, plus redproof.ps1, which only this matrix runs); `run-ps1` is test/run.ps1
+# -InlineOnly, its inline checks. Its shard-count checks read the shard jobs' output, so run-ps1 skips them with a SKIP line.
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
@@ -84,6 +84,7 @@ jobs:
           - {name: serve-empty, file: serve-empty.ps1, args: ''}
           - {name: place-dryrun, file: place-dryrun.ps1, args: ''}
           - {name: teams-call, file: teams-call.ps1, args: ''}
+          - {name: redproof, file: redproof.ps1, args: ''}
     steps:
       - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
         with: {fetch-depth: 0, persist-credentials: false}
@@ -125,11 +126,11 @@ jobs:
       - name: Give the tests the history they read (commits 5de673d and ed97406, and a local main)
         shell: bash
         run: git update-ref refs/heads/main refs/remotes/origin/main
-      - name: Run test/run.ps1
+      - name: Run test/run.ps1 -InlineOnly
         shell: powershell
         run: |
           $out = Join-Path $env:RUNNER_TEMP 'run-ps1.out'
-          & cmd /d /c "powershell -NoProfile -ExecutionPolicy Bypass -File test\run.ps1 > `"$out`" 2>&1"
+          & cmd /d /c "powershell -NoProfile -ExecutionPolicy Bypass -File test\run.ps1 -InlineOnly > `"$out`" 2>&1"
           $rc = $LASTEXITCODE
           Get-Content -LiteralPath $out
           "exit $rc"
