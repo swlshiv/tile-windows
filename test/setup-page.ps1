@@ -126,7 +126,7 @@
 #     Menu" (not shown when it is off) that opens today's "Draw a Zone on" dialog. A drag from any cell or window draws a zone with no Shift (the New Zone dialog opens
 #     on release and the window stays where it was), and a still click picks no cell. It turns off after a zone is added or canceled, on Esc (also in the middle of a
 #     draw), on a second press, and on a change of scene. The pressed button is filled in --ink, with --panel text. #keys reads "Draw Zone, then Pick Cells by Menu, picks
-#     a zone's cells with the keyboard." and "Esc cancels a drag, a resize, a zone you are drawing, or Draw Zone." Two options have a case each: the board cue (while it is
+#     a zone's cells with the keyboard." and "Esc cancels a drag, a resize, a zone you are drawing, or Draw Zone." On Esc while it is on, the board cancels the keydown itself (defaultPrevented reads true), armed and in the middle of a draw. Two options have a case each: the board cue (while it is
 #     on, a cell's edge is blue and dashed, its tint is blue, and the pointer over a window and over an empty cell is a crosshair) and the idle hint (#hint reads today's
 #     live hint and then " Drag across empty cells to draw a zone.").
 # Guards: they hold on the page as it stands, and a mutant on a scratch copy turns each red. They are the unplugged, offline, Refresh
@@ -149,7 +149,7 @@ $fixture = Join-Path $PSScriptRoot 'fixture.json'; $scenesFile = Join-Path $root
 $utf8 = New-Object Text.UTF8Encoding $false
 $script:fail = 0
 . (Join-Path $PSScriptRoot 'shard.ps1')
-Shard-Init $Shard $Of @($shardCuts | Select-Object -First ($Of - 1)) 191
+Shard-Init $Shard $Of @($shardCuts | Select-Object -First ($Of - 1)) 192
 function Check($name, $ok, $detail = '') { if ($ok) { "PASS  $name" } else { $script:fail++; "FAIL  $name  $detail" } }
 # One case. An error inside it is one FAIL line, and the run goes on. A case outside this shard's range is not run; it is counted, so
 # every shard counts the same cases.
@@ -5225,6 +5225,41 @@ return { shown: !!z && !z.hidden && z.getClientRects().length > 0, disabled: !!z
     if (-not $moved) { return }
     $r = Dz-Read $ws
     Check 'draw zone: a change of scene turns it off' ($r.pressed -ceq 'false') "aria-pressed reads: '$($r.pressed)'"
+  }
+
+  Case 'draw zone: the board cancels the Esc keydown while it is on, armed and in the middle of a draw, so the page keeps it' {
+    # A cancelable keydown is sent from the page itself. Press-Key is not used here: its window listener cancels every Esc on the page, so a
+    # read taken after it would pass on a board that does not cancel. This page is new, so no such listener is on it (scope check below).
+    $escKeyJs = 'const masked = window.__escCancel === true; const ev = new KeyboardEvent("keydown", { key: "Escape", code: "Escape", bubbles: true, cancelable: true }); document.dispatchEvent(ev); return { masked: masked, prevented: ev.defaultPrevented };'
+    Put-Split (Split-Json 5 2 @(Split-Pin 0 @(0)))
+    $opened = Dz-Open $ws $oneWinSnap
+    Check 'draw zone: the page opens on Focus with one window pinned (control)' $opened 'the page did not open on Focus in time'
+    if (-not $opened) { return }
+    $on = Dz-Press $ws 'on'
+    Check 'draw zone: a press arms it before the Esc keydown (scope)' (Dz-On $on) "aria-pressed reads: '$($on.pressed)'"
+    if (-not (Dz-On $on)) { return }
+    $k = Js $ws $escKeyJs
+    Check 'draw zone: the page has no harness Esc cancel, so the keydown is the board''s alone (scope)' ($k -and -not $k.masked) 'the harness Esc cancel is on this page'
+    Check 'draw zone: the board cancels the Esc keydown while it is armed (defaultPrevented true)' ($k -and $k.prevented -eq $true) "defaultPrevented reads: '$($k.prevented)'"
+    [void](WaitFor $ws '(document.getElementById("zadd") || {}).getAttribute("aria-pressed") !== "true"' 5)
+    $r = Dz-Read $ws
+    Check 'draw zone: that Esc turns it off (aria-pressed false)' ($r.pressed -ceq 'false') "aria-pressed reads: '$($r.pressed)'"
+    # The same in the middle of a draw: the outline is up, the board cancels the keydown, and the release after it draws no zone.
+    $on = Dz-Press $ws 'on'
+    $a = Cell-Point $ws 2; $b = Cell-Point $ws 4
+    $ready = [bool]((Dz-On $on) -and $null -ne $a -and $null -ne $b)
+    Check 'draw zone: a press arms it again, and cells 2 and 4 are drawn (scope)' $ready "aria-pressed reads: '$($on.pressed)'"
+    if (-not $ready) { return }
+    [void](Cdp $ws 'Input.dispatchMouseEvent' @{ type = 'mouseMoved'; x = $a.x; y = $a.y })
+    [void](Cdp $ws 'Input.dispatchMouseEvent' @{ type = 'mousePressed'; x = $a.x; y = $a.y; button = 'left'; buttons = 1; clickCount = 1 })
+    foreach ($f in 0.5, 1.0) { [void](Cdp $ws 'Input.dispatchMouseEvent' @{ type = 'mouseMoved'; x = $a.x + ($b.x - $a.x) * $f; y = $a.y + ($b.y - $a.y) * $f; button = 'left'; buttons = 1 }) }
+    $drawing = WaitFor $ws 'getComputedStyle(document.getElementById("zdraw")).display !== "none"' 5
+    Check 'draw zone: the outline is up in the middle of the draw (scope)' $drawing 'no zone outline while the button is held'
+    $k = Js $ws $escKeyJs
+    Check 'draw zone: the board cancels the Esc keydown in the middle of a draw (defaultPrevented true)' ($k -and $k.prevented -eq $true) "defaultPrevented reads: '$($k.prevented)'"
+    [void](Cdp $ws 'Input.dispatchMouseEvent' @{ type = 'mouseReleased'; x = $b.x; y = $b.y; button = 'left'; buttons = 0; clickCount = 1 })
+    $r = Dz-Read $ws
+    Check 'draw zone: Esc in the middle of a draw turns it off (aria-pressed false)' ($r.pressed -ceq 'false') "aria-pressed reads: '$($r.pressed)'"
   }
 
   Case 'draw zone: while it is on, a still click on an empty cell stays armed and picks no cell' {
