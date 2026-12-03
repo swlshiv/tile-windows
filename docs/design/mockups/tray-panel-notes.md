@@ -6,14 +6,14 @@ please." Designer kind: informed.
 
 Deep links: `#s=<state>`, plus `t=light|dark` and `hide=<option,...>`. `labels=0` hides the
 Today and New labels. With no `t`, the page follows the system theme. `#s=all` shows every state.
-States: `today`, `panel`, `preview`, `fill`, `undo-done`, `undo-partial`, `undo-ended`,
+States: `today`, `panel`, `preview`, `hints`, `fill`, `undo-done`, `undo-partial`, `undo-ended`,
 `undo-none`, `pause-menu`, `paused`, `badge`, `meet-call`, `meet-unknown`, `meet-none`, `laptop`,
 `running`, `error`, `pinclick`, `jump`, `appwin`.
 Option keys for `hide`: `map`, `preview`, `setupmark`, `hints`, `meeting`, `pause`, `badge`, `fill`,
 `pinpanel`, `jump`, `appwin`. Each option has a switch on the page that hides it.
 
 Focus ids for the waiting page: `today-menu`, `panel`, `panel-map`, `panel-undo`, `panel-preview`,
-`panel-fillopt`, `undo-done`, `undo-partial`, `undo-ended`, `undo-none`, `panel-pmenu`,
+`panel-hints`, `panel-fillopt`, `undo-done`, `undo-partial`, `undo-ended`, `undo-none`, `panel-pmenu`,
 `panel-paused`, `badge-tip`, `meet-call`, `meet-unknown`, `meet-none`, `panel-running`,
 `panel-err`, `panel-pinned`, `jump-list`, `app-window`.
 
@@ -110,8 +110,10 @@ Windows or .NET fact the builder must prove on this machine first.
 
 8. **No trigger hint under each tile (option `hints`, drawn so it can be judged).** The board writes
    these from `trigText` and `chipsOf` in `app.html`. The tray would need a PowerShell copy of that
-   wording: a second home for one capability. The hints also add height (item 19). Pick: no hints.
-   Alternative: build the hint once on the server and have both read it.
+   wording: a second home for one capability. Every scene in `scenes.json` has `trigger.type`
+   "manual", so a schedule hint such as "Weekdays 8:30" would claim a schedule that is off
+   (`ux-statements-are-true`). The hints also add about 30 px (item 19). Pick: no hints; only the
+   `hints` state draws them. Alternative: build the hint once on the server and have both read it.
 
 9. **The last change, with Undo.** One row: the newest run's title, time and reason, with Undo. It
    reads `$script:runUndo`, the record the run toast's Undo uses, and calls `Invoke-RunUndo` in the
@@ -179,13 +181,20 @@ Windows or .NET fact the builder must prove on this machine first.
     record exists, since they do not need the config. Pick: yes.
 
 17. **The pinned taskbar button opens the panel (option `pinpanel`).** Today a click runs
-    `tray.ps1 -Open`, which signals the running tray (`openEv`), which runs `Open-App` and opens the
-    board in the browser. New: the same signal shows the panel just above the taskbar, centred on
-    the cursor's x when the signal arrives, clamped to the screen. Gain: the pin opens the richer
+    `tray.ps1 -Open` (the Start shortcut, `install.ps1` line 86), which signals the running tray
+    (`openEv`), which runs `Open-App` and opens the board in the browser. New: the Start shortcut
+    passes a new flag, `-Panel`, with its own signal; the tray shows the panel just above the
+    taskbar, centred on the cursor's x when the signal arrives, clamped to the screen. `-Open` keeps
+    its meaning, because `install.ps1` line 110 starts `tray.ps1 -Open` after an install and should
+    still open the board. Unmeasured: where the owner's pin lives and what it runs. No
+    `Tile Windows` link is in `%APPDATA%\Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar`
+    as Bash sees it. If the pin is a copy of the old shortcut, it keeps `-Open` until he pins it
+    again. Gain: the pin opens the richer
     thing the owner asked for, and the board is one press further. Loss: one more press to reach
     the board; a click with no tray running still starts the tray first (about one second of
     PowerShell start, unmeasured). Alternative: keep the browser on a click and put the panel on the
-    jump list only. Departs from: `tray.ps1` `Open-App` on `-Open` and `openEv`. Owner grant: yes.
+    jump list only. Departs from: `install.ps1` line 86, the Start shortcut's `-Open`; `tray.ps1`, a new `-Panel`
+    flag and signal beside `-Open` and `openEv`. Owner grant: yes.
 
 18. **A jump list on the pinned button (option `jump`).** Right-click on the pin: a Scenes group
     (each scene, applied with one press) and Tasks (Undo Last Change, Open Tile Windows). Windows
@@ -194,15 +203,17 @@ Windows or .NET fact the builder must prove on this machine first.
     The tray rewrites it when the scene names in `config.json` change, which the tick already
     reads. Each item is a shortcut that starts `tray.ps1 -Link tilewindows://...`, about one second
     of PowerShell start per press (unmeasured). Limits: no check marks, no live text, no disabled
-    items. So no Pause entry (it cannot show whether triggers are paused), and Undo Last Change
-    answers with the run-undo toasts when there is nothing to undo. Pick: yes. Departs from:
-    `tray.ps1` `$linkOk`, which accepts `undo` and `open` only; it would also accept
-    `apply?scene=<id>`. Owner grant: yes.
+    items. So no Pause entry (it cannot show whether triggers are paused). Undo Last Change is a
+    fixed shortcut, so it cannot carry the newest run's id; `Invoke-RunUndo` answers "later" to any
+    id but the newest (measured). It needs a new link form, `undo?run=latest`, which undoes the
+    newest record and answers with the run-undo toasts when there is nothing to undo. Pick: yes.
+    Departs from: `tray.ps1` `$linkOk`, which accepts `undo?run=<id>` and `open` only; it would also
+    accept `apply?scene=<id>` and `undo?run=latest`. Owner grant: yes.
 
-19. **Height.** With every option on, the panel is about 680 px tall at 100 % scale. On the laptop
-    alone at 150 % scale (800 px tall in layout units, less the 48 px taskbar), it still fits; at
-    175 % it does not. Pick: the panel's height is capped at the working area less 24 px, and the
-    scene tiles scroll inside it. Dropping trigger hints (item 8) saves about 30 px. Unmeasured: the
+19. **Height.** The picked panel is about 580 px tall at 100 % scale (about 680 px with trigger
+    hints and the Fill switch). On the laptop alone at 150 % scale (800 px tall in layout units, less the 48 px
+    taskbar), it fits; at 175 % it does not. Pick: the panel's height is capped at the working area
+    less 24 px, and the scene tiles scroll inside it. Unmeasured: the
     scale the owner's laptop runs at.
 
 20. **The right-click menu stays as it is.** Open Tile Windows, Apply Scene, Quit. Quit is not in
@@ -229,4 +240,5 @@ Windows or .NET fact the builder must prove on this machine first.
 ## Owner grants needed
 
 Items 2 (the double-click goes), 10 (Pause Triggers, a new state across every trigger), 17 (the
-pinned click opens the panel, not the browser) and 18 (new `apply` link verb for the jump list).
+pinned click opens the panel, through a new `-Panel` flag on the Start shortcut) and 18 (the jump
+list, with two new link forms: `apply?scene=<id>` and `undo?run=latest`).

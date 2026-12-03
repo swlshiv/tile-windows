@@ -281,7 +281,7 @@ function map(mons,grid,o={}){
 function tiles(P){
   return `<div class="tiles" role="list">${SCENES.map(([id,name,hint])=>{const on=id===P.on,pv=id===P.pv,mark=!off("setupmark")&&id===P.setupScene;
     return `<button type="button" role="listitem" class="tile${on?" on":""}${pv?" pv":""}"${P.busy?" disabled":""}${on?' aria-current="true"':""}>
-      <b><span>${esc(name)}</span>${mark?`<i class="sm" role="img" title="Set for this setup" aria-label="Set for this setup">${I.mon}</i>`:""}${on?'<span class="live">On screen</span>':""}</b>${off("hints")?"":`<small>${esc(hint)}</small>`}</button>`}).join("")}</div>`}
+      <b><span>${esc(name)}</span>${mark?`<i class="sm" role="img" title="Set for this setup" aria-label="Set for this setup">${I.mon}</i>`:""}${on?'<span class="live">On screen</span>':""}</b>${off("hints")||!P.hints?"":`<small>${esc(hint)}</small>`}</button>`}).join("")}</div>`}
 
 function chg(c){
   if(!c)return "";
@@ -336,6 +336,8 @@ const STATES=[
     ()=>desk(over(P({}),"New: quick panel"),790,{press:true}),"pick"],
   ["preview",2,"preview","Map Preview","Pointing at a scene, or moving focus to it with the keyboard, draws its cells on the map before you press. The cells come from config.json, so nothing runs.",
     ()=>desk(over(P({pv:"meetings",pvName:"Meetings",id:"panel-preview"}),"New: preview on hover and focus"),790,{press:true}),"pick"],
+  ["hints",2,"hints","Trigger Hints","A line under each tile saying what applies it. Not picked: see the notes, item 8.",
+    ()=>desk(over(P({id:"panel-hints",hints:true}),"New: trigger hint per tile"),790,{press:true}),"no"],
   ["fill",2,"fill","Fill Switch","The candidate switch for Fill Empty Cells on the on-screen scene. Not picked: see the notes, item 11.",
     ()=>desk(over(P({id:"panel-fillopt",fill:true}),"New: Fill Empty Cells switch"),850,{press:true}),"no"],
   ["undo-done",3,"","After Undo","The windows are back. The row says so and the button is gone, as the run toast does.",
