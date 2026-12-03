@@ -86,7 +86,10 @@ jobs:
           - {name: teams-call, file: teams-call.ps1, args: ''}
     steps:
       - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
-        with: {persist-credentials: false}
+        with: {fetch-depth: 0, persist-credentials: false}
+      - name: Give the tests the history they read (commits 5de673d and ed97406, and a local main)
+        shell: bash
+        run: git update-ref refs/heads/main refs/remotes/origin/main
       - name: Run the suite file
         shell: powershell
         env:
@@ -118,7 +121,10 @@ jobs:
     timeout-minutes: 60 # provisional
     steps:
       - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
-        with: {persist-credentials: false}
+        with: {fetch-depth: 0, persist-credentials: false}
+      - name: Give the tests the history they read (commits 5de673d and ed97406, and a local main)
+        shell: bash
+        run: git update-ref refs/heads/main refs/remotes/origin/main
       - name: Run test/run.ps1
         shell: powershell
         run: |
