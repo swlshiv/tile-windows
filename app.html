@@ -1592,8 +1592,17 @@ function holding(x,P){if(!P)return 0;const h=[];
     h.push({id:w.id,app:w.app,title:w.title,mon:p.mon,slots:b.cells})}
   x.fill=x.fill||{};if(h.length)x.fill.held=h;else delete x.fill.held;
   return h.length}
-// The window a held entry holds, matched as a pin matches: by its handle while it has one (a stale handle holds no window), else by its app, and by its title (exact, else containing) only when the app has several windows, open or held. The engine reads an entry the same way.
-function heldWin(h,list){const ws=snap.windows.filter(w=>w.app===h.app);
+// The window each entry of a held list holds (null for none, in the list's order). The engine decides it, so the page and the engine never differ: the newest answer's held list (prev().held, tile.ps1's $heldAns) names the window it gave each entry, or none when a pin,
+// a pin on an unplugged screen, Windows That Stay Put or an earlier entry has it, or the app has several windows and no title fits. An entry is found in that list by its own fields and handle. A live handle holds its window first (a pinned or minimized one too, so a pin that takes it drops the entry).
+// An entry the answer does not list (added since) falls back to heldNear. Ruling: Fill Empty Cells off holds every window where it is; the engine's HELD_APP_FALLBACK stays off until the owner answers.
+function heldWins(list){const R=((prev()||{}).held||[]).map(r=>({r,used:false}));
+  return list.map(h=>{const live=heldLive(h),k=R.find(q=>!q.used&&q.r.app===String(h.app)&&q.r.mon===String(h.mon)&&String(q.r.slots)===String(h.slots)&&q.r.title===String(h.title??"")&&String(q.r.id??"")===String(h.id??""));
+    if(k)k.used=true;if(live)return live;
+    return k?(k.r.win==null?null:winById(k.r.win)||null):heldNear(h,list)})}
+function heldWin(h,list){const i=list.indexOf(h);return i<0?null:heldWins(list)[i]}
+const heldLive=h=>h.id==null?null:snap.windows.find(w=>w.app===h.app&&w.id===h.id)||null;
+// Does a window of the entry's app exist for it, minimized ones too: by its handle (a stale handle names none), else the app's only window when the entry is its only entry, else by title (exact, else containing). It answers "does the entry's window exist" (Save as new keeps such an entry), never "which window holds it", which the engine's answer gives (heldWins). Main's heldWin rule.
+function heldNear(h,list){const ws=snap.windows.filter(w=>w.app===h.app);
   if(h.id!=null)return ws.find(w=>w.id===h.id)||null;
   if(ws.length<2&&list.filter(q=>q.app===h.app).length<2)return ws[0]||null;
   const t=(h.title||"").toLowerCase();return ws.find(w=>w.title===h.title)||(t&&ws.find(w=>w.title.toLowerCase().includes(t)))||null}
@@ -3233,10 +3242,10 @@ async function saveConfig(next,msg){
   cfg=next;status(msg);sceneMsg=msg;render();return true}
 // Stripping drops the window handle (it means nothing in the next session) and keeps the app and exact title. Without all, only entries that match an open window stay.
 // all: an autosave (a layout as the board holds it) keeps every entry, the closed windows' too, and only drops the handles; a layout with an empty list is left as it is.
-// forSave: an explicit Save keeps the closed windows' entries too, so a window that reopens keeps its Stay Put and held entry; an emptied list is dropped, as before. own: an entry keeps its own title unless its handle names an open window of its own app, so a closed window's entry is never retitled from another window (the single-window fallback of heldWin stays for the autosave and live views). Save as new still drops them (stripIds without all).
+// forSave: an explicit Save keeps the closed windows' entries too, so a window that reopens keeps its Stay Put and held entry; an emptied list is dropped, as before. own: an entry keeps its own title unless its handle names an open window of its own app, so a closed window's entry is never retitled from another window. Retitling: an entry with a handle takes the title of the open window it names (a stale handle keeps the entry's own title); one without takes the title of the window the engine gave it (heldWins), never in a forSave. Save as new keeps an entry whose window exists (heldNear), minimized or not. Save as new still drops them (stripIds without all).
 function stripIds(s,all,own){const open=b=>snap.windows.some(w=>w.app===b.app&&(w.id===b.id||w.title===b.title));
   if(Array.isArray(s.bay)&&!(all&&!s.bay.length)){s.bay=s.bay.filter(b=>all||open(b)).map(b=>({app:b.app,title:(own?(winById(b.id)&&winById(b.id).app===b.app?winById(b.id):b):(winById(b.id)||b)).title,...(b.why?{why:b.why}:{})}));if(!s.bay.length)delete s.bay}
-  if(s.fill&&Array.isArray(s.fill.held)&&!(all&&!s.fill.held.length)){const L=s.fill.held;s.fill.held=L.map(h=>({h,w:own&&h.id==null?null:heldWin(h,L)})).filter(e=>all||e.w).map(({h,w})=>({app:h.app,title:w?w.title:h.title,mon:h.mon,slots:h.slots}));if(!s.fill.held.length)delete s.fill.held}
+  if(s.fill&&Array.isArray(s.fill.held)&&!(all&&!s.fill.held.length)){const L=s.fill.held,got=heldWins(L);s.fill.held=L.map((h,i)=>({h,keep:all||got[i]||heldNear(h,L),w:h.id!=null?heldLive(h):own?null:got[i]})).filter(e=>e.keep).map(({h,w})=>({app:h.app,title:w?w.title:h.title,mon:h.mon,slots:h.slots}));if(!s.fill.held.length)delete s.fill.held}
   return s}
 const forSave=s=>{const x=stripIds(clone(s),true,true);if(x.bay&&!x.bay.length)delete x.bay;if(x.fill&&x.fill.held&&!x.fill.held.length)delete x.fill.held;return x};
 const forSaveLayout=L=>stripIds(clone(L),true);

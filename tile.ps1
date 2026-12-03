@@ -746,24 +746,23 @@ function Pass($area, [int]$Cols, [int]$Rows, [int]$Cells, $fill, $pins, $skip, $
   if ($phase -in 'all', 'pins') { foreach ($pn in $pins) { if ($pn.Item) { foreach ($bi in @($pn.BehindItems)) { Put $bi $pn.Slots $pn.Index -behind }; Put $pn.Item $pn.Slots $pn.Index } } }
 
   # Fill Empty Cells off (scene fill.held): each held window goes back in its held cells, after every pin has taken its own.
-  # A held cell a pin (open or closed) or an earlier hold has taken is skipped. An entry holds one window, matched as a pin
-  # matches: by its handle when it has one (a stale handle holds nothing), else by its app, and by its title only when the app
-  # has several windows (open, or held in the scene): its exact title first, else a title that contains it. A closed, minimized or already placed window is not held: the sweep after
-  # the phase loop lists the open ones as 'fill is off'.
+  # A held cell a pin (open or closed) or an earlier hold has taken is skipped. Assign-Held has picked each entry's window (see there).
+  # A closed, minimized or already placed window is not held: the sweep after the phase loop lists the open ones as 'fill is off'.
   if ($phase -eq 'held') {
+    if (-not $script:heldAssigned) { $script:heldAssigned = $true; Assign-Held $passes }
     foreach ($hd in $held) {
       if (@($hd.Slots | ? { $used.ContainsKey($_) }).Count) { continue }
-      $pool = @($items | ? { -not $script:claimed.ContainsKey("$($_.H)") -and $_.App -eq $hd.App -and (& $up) })
-      $it = if ($hd.Id) { @($pool | ? { [int64]$_.H -eq [int64]$hd.Id })[0] }
-      else {
+      $it = $hd.Pick
+      if (-not $it -and -not $hd.Settled) {
         $many = @($items | ? { $_.App -eq $hd.App }).Count -gt 1 -or @($sc.fill.held | ? { $_ -and [string]$_.app -eq $hd.App }).Count -gt 1
-        # An exact title wins over a containing one, so 'Projects' never takes 'Projects archive'; position orders only the chosen set.
-        $cand = $pool
-        if ($many) { $cand = @($pool | ? { $_.Title -ceq $hd.Title }); if (-not $cand.Count) { $cand = @($pool | ? { $hd.Title -and (Contains $_.Title $hd.Title) }) } }
-        @($cand | Sort-Object { $_.X -le -20000 }, X, Y)[0]
+        if ($HELD_APP_FALLBACK -or -not $many) {
+          $it = @($items | ? { $_.App -eq $hd.App -and (& $up) -and -not $script:claimed.ContainsKey("$($_.H)") -and -not $script:heldTaken.ContainsKey("$($_.H)") } | Sort-Object (KeysFor 'Rank'))[0]
+          if ($it) { $script:heldTaken["$($it.H)"] = 1 }
+        }
       }
       if (-not $it) { continue }
       $hd.Slots | % { $used[$_] = 1 }
+      $hd | Add-Member -Force Got $it
       Put $it $hd.Slots (-1)
     }
   }
@@ -891,7 +890,7 @@ foreach ($role in $passKeys) {
   $hs = @(if ($sceneFillOff -and -not $fr) { for ($i = 0; $i -lt @($sc.fill.held | ? { $_ }).Count; $i++) {
     $h = @($sc.fill.held)[$i]; if ($h.mon -ne $role) { continue }
     $sl = @($h.slots | % { [int]$_ } | ? { $_ -ge 0 -and $_ -lt $gc * $gr })
-    if ($sl.Count) { [pscustomobject]@{ Id = $h.id; App = [string]$h.app; Title = [string]$h.title; Slots = $sl } }
+    if ($sl.Count) { [pscustomobject]@{ Id = $h.id; App = [string]$h.app; Title = [string]$h.title; Slots = $sl; Src = $h } }
   } })
   $isFill = $sc.fill.mon -eq $role -and ($idMode -or -not $phantom)
   if (-not $ps.Count -and -not $isFill -and -not $zs.Count -and -not $hs.Count) { continue }
@@ -926,6 +925,43 @@ if ($GapFill) {
   else { foreach ($o in $gp) { "{0,-9} x={1} y={2} {3}x{4}  {5}" -f $o.app, $o.x, $o.y, $o.w, $o.h, $o.title }; "Gap fill: moved $($gp.Count) window(s)." }
   return
 }
+# Fill Empty Cells off: which open window each held entry (fill.held) holds, matched for every monitor at once so a title that fits one entry
+# exactly is never taken by another entry that only contains it. An entry holds one window. Passes, in this order:
+#   1. its handle, while a window of its app has it (a pinned or minimized window is then held by nobody); a missing or stale handle goes on.
+# Then, among the open windows of its app that no pin and no other entry has (a saved layout keeps the title, never the handle, so a reload lands here):
+#   2. its exact title, for every entry before any entry takes a containing title;
+#   3. a title that contains it;
+#   4. the app's first window in fill order, when the app has one window and one entry, or when $HELD_APP_FALLBACK is set. The held phase in Pass does
+#      this one, as the fill order is that monitor's (KeysFor).
+# An entry whose cells a pin has taken is not matched, so it takes no window. Each entry's Pick is a window or $null; Settled marks a live handle.
+# The answer's held list (see $heldAns) gives each entry's window as placed; app.html's heldWins reads it, never a rule of its own for those entries.
+# $HELD_APP_FALLBACK: pass 4 for an app with several windows or entries. It sends a new window of a held app to the first held cell with no window, which the
+# owner's ruling (Fill Empty Cells off holds every window where it is) sends to Windows That Stay Put, so it stays off until he answers.
+$HELD_APP_FALLBACK = $false
+function Assign-Held($passes) {
+  $taken = $script:heldTaken = @{}
+  $free = { param($app) @($script:items | ? { $_.App -eq $app -and $_.X -gt -20000 -and -not $script:claimed.ContainsKey("$($_.H)") -and -not $taken.ContainsKey("$($_.H)") } | Sort-Object X, Y) }
+  $holds = @(foreach ($q in $passes) {
+    $u = if ($script:roleState.ContainsKey("$($q.Role)")) { $script:roleState["$($q.Role)"].used } else { @{} }
+    foreach ($hd in @($q.Held)) { if (-not @($hd.Slots | ? { $u.ContainsKey($_) }).Count) { $hd } }
+  })
+  foreach ($hd in $holds) {
+    $hd | Add-Member -Force Pick $null; $hd | Add-Member -Force Settled $false
+    if (-not $hd.Id) { continue }
+    if (-not @($script:items | ? { $_.App -eq $hd.App -and [int64]$_.H -eq [int64]$hd.Id }).Count) { continue }
+    $hd.Settled = $true
+    $it = @(& $free $hd.App | ? { [int64]$_.H -eq [int64]$hd.Id })[0]
+    if ($it) { $hd.Pick = $it; $taken["$($it.H)"] = 1 }
+  }
+  $todo = @($holds | ? { -not $_.Settled })
+  foreach ($mode in 'exact', 'contain') {
+    foreach ($hd in $todo) {
+      if ($hd.Pick) { continue }
+      $cand = @(& $free $hd.App | ? { if ($mode -eq 'exact') { $_.Title -ceq $hd.Title } else { $hd.Title -and (Contains $_.Title $hd.Title) } })
+      if ($cand.Count) { $hd.Pick = $cand[0]; $taken["$($cand[0].H)"] = 1 }
+    }
+  }
+}
 foreach ($phase in 'pins', 'held', 'zones', 'fill') {
   foreach ($q in $passes) {
     $r = Pass $q.Scr $q.C $q.R 0 $q.Fill $q.Pins $q.Skip ([string]$sc.fill.order) $q.Sort ($q.Role -eq 'wide') $q.Role $q.Zones $phase $q.Held $q.Phantom $q.Mult $q.Unit $q.AreaRects $q.Keep
@@ -937,4 +973,15 @@ foreach ($phase in 'pins', 'held', 'zones', 'fill') {
 if ($sceneFillOff) {
   $left += @(Ranked @('*') $Skip | ? { $_.Title -ne 'Program Manager' -and $_.X -gt -20000 } | % { $claimed["$($_.H)"] = 1; [pscustomobject]@{ id = [int64]$_.H; app = $_.App; title = $_.Title; why = 'fill is off' } })
 }
-if ($Json) { ConvertTo-Json -Depth 6 -Compress ([pscustomobject]@{ placed = @($out); missing = @($missing); left = @($left) }) }
+# The window each held entry (fill.held) was given, as the held phase placed it (Got), or null: the page reads this in place of matching windows itself,
+# so it never retitles an entry from a window the engine gave to a pin, a pin on an unplugged screen or Windows That Stay Put. An entry no pass built
+# (its monitor or cells are not in this run) is listed with a null window. The entry's own fields are echoed, so the page can find its entry.
+$heldAns = @(foreach ($h in @($sc.fill.held | ? { $_ })) {
+  $hd = @($passes | % { @($_.Held) } | ? { [object]::ReferenceEquals($_.Src, $h) })[0]
+  $got = if ($hd) { $hd.Got }
+  [pscustomobject]@{ app = [string]$h.app; mon = [string]$h.mon; slots = @($h.slots | % { [int]$_ }); title = [string]$h.title; id = $(if ($null -ne $h.id) { [int64]$h.id } else { $null }); win = $(if ($got) { [int64]$got.H } else { $null }) }
+})
+$answer = [pscustomobject]@{ placed = @($out); missing = @($missing); left = @($left) }
+# A scene with no held entries answers as before (the key is left out).
+if ($heldAns.Count) { $answer | Add-Member held $heldAns }
+if ($Json) { ConvertTo-Json -Depth 6 -Compress $answer }

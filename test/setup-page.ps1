@@ -20,6 +20,9 @@
 #     changed and a Refresh control. The strip offers no retry under the old key. Refresh or Apply onto the new setup clears Undo:
 #     no POST /layout under the new key carries the old setup's layout.
 #   Autosave: a board edit's POST /layout keeps the Windows That Stay Put and held entries of closed windows as the server had them.
+#   Held after a reload (decision fill-controls): with Fill Empty Cells off, a window whose title matches no held entry after Refresh is listed
+#     in Windows That Stay Put as Fill is off, and its held cell stays empty. The other windows keep their cells. A new window is listed the
+#     same way. A window that closed leaves its cell empty and is not listed. (An app with one window and one entry is the exception: see the cases.)
 #   Failed read: a re-read whose GET /config or GET /layouts fails leaves the strip amber, with a message.
 #   Delete: deleting a scene whose save was refused, or still in flight, leaves the strip clear, and a late refusal does not bring it back.
 #   Monitors and Setups (decision monitor-setups, item 13): the strip has a Monitors and Setups button, and it opens a dialog that lists each
@@ -149,7 +152,7 @@ $fixture = Join-Path $PSScriptRoot 'fixture.json'; $scenesFile = Join-Path $root
 $utf8 = New-Object Text.UTF8Encoding $false
 $script:fail = 0
 . (Join-Path $PSScriptRoot 'shard.ps1')
-Shard-Init $Shard $Of @($shardCuts | Select-Object -First ($Of - 1)) 191
+Shard-Init $Shard $Of @($shardCuts | Select-Object -First ($Of - 1)) 202
 function Check($name, $ok, $detail = '') { if ($ok) { "PASS  $name" } else { $script:fail++; "FAIL  $name  $detail" } }
 # One case. An error inside it is one FAIL line, and the run goes on. A case outside this shard's range is not run; it is counted, so
 # every shard counts the same cases.
@@ -4027,6 +4030,8 @@ return true;
     if ($p.Count -ne 1) { return 'not on the board' }
     (Split-Ints $p[0].slots | Sort-Object) -join ','
   }
+  # The cells placed on the board, as slots (1-based).
+  function Cells-Taken($state) { @(foreach ($p in @($state.placed | ? { $_ })) { Split-Ints $p.slots }) }
   # One check per window that the hold keeps its cell, and one for the list: none of them is in Windows That Stay Put.
   function Fill-Keeps([string]$label, $before, $after, $ids) {
     foreach ($id in $ids) {
@@ -4036,10 +4041,47 @@ return true;
     $listed = @(foreach ($id in $ids) { if (@(@($after.left) | ? { $_ -and [int]$_.id -eq $id }).Count) { $id } })
     Check "${label}: no held window is listed in Windows That Stay Put" ($listed.Count -eq 0) "listed: $($listed -join ', ')"
   }
+  # Windows whose titles now match no held entry (decision fill-controls, owner 2026-11-12 12:05 CST: the engine cannot tell a retitled window
+  # from a new one). Each is listed in Windows That Stay Put as fill is off, and the cells they held stay empty. The windows in $others keep theirs.
+  function Fill-Retitled([string]$label, $before, $after, $ids, $others) {
+    $held = @(foreach ($id in $ids) { foreach ($p in @($before.placed | ? { $_ -and [int]$_.id -eq $id })) { Split-Ints $p.slots } })
+    Check "${label}: each window that changed its title held a cell before the change (scope)" ($held.Count -eq @($ids).Count) "cells before: $($held -join ',')"
+    $listed = @(foreach ($id in $ids) { if (@(@($after.left) | ? { $_ -and [int]$_.id -eq $id -and [string]$_.why -ceq 'fill is off' }).Count) { $id } })
+    Check "${label}: each window that changed its title is listed in Windows That Stay Put as fill is off" ($listed.Count -eq @($ids).Count) "not listed: $(@($ids | ? { $listed -notcontains $_ }) -join ', ')"
+    $taken = @(Cells-Taken $after | ? { $held -contains $_ })
+    Check "${label}: the cells they held stay empty" ($taken.Count -eq 0) "cells taken: $(@(Cells-Taken $after) -join ',')"
+    Fill-Keeps $label $before $after $others
+  }
   # The layout POSTs since $before, once the page has settled, as parsed layouts. The comma keeps an empty, one-item or longer list a list.
   function Fill-Layouts($sock, [int]$before) {
     $posts = Layout-Posts-After $sock $before
     , @(foreach ($p in @($posts | ? { $_ })) { (ConvertFrom-Json $p.body).layout })
+  }
+  # The fixture's snapshot as the server shows it, with the titles in $titles (window id to its new title) changed, the windows in $gone
+  # left out, and the windows in $extra added. The page sees a changed title or a new window on its next read (Refresh).
+  function Snap-With([hashtable]$titles = @{}, [int[]]$gone = @(), $extra = @()) {
+    $wins = @(foreach ($w in @($snapObj.windows)) {
+      if ($gone -contains [int]$w.id) { continue }
+      $c = ConvertFrom-Json (ConvertTo-Json -Depth 5 -Compress -InputObject $w)
+      if ($titles.ContainsKey([int]$w.id)) { $c.title = [string]$titles[[int]$w.id] }
+      $c
+    })
+    ConvertTo-Json -Depth 10 -Compress -InputObject ([pscustomobject]@{ monitors = @($snapObj.monitors); windows = @(@($wins) + @($extra)) })
+  }
+  # The page's Refresh button: reads the windows again, and returns once the page has said so and settled its previews.
+  function Refresh-Page($sock) {
+    [void](Js $sock 'const m = document.getElementById("msg"); m.textContent = ""; document.getElementById("refresh").click(); return true;')
+    [void](WaitFor $sock 'document.getElementById("msg").textContent === "Windows read again."' 30)
+    [void](Js $sock 'await window.__h.settle(); return true;')
+  }
+  # Fill Empty Cells off on the open page, then a reload of the page on the same windows. Answers whether the reloaded page opened.
+  # The saved hold has no handle after the reload, which is the state these cases test.
+  function Fill-Off-Reload($sock, [string]$url, [string]$scene) {
+    $n = [int](Js $sock 'return window.__h.posts("layout").length')
+    [void](Js $sock 'document.getElementById("fillSw").click(); return true;')
+    [void](WaitFor $sock ('window.__h.posts("layout").length > ' + $n) 10)
+    [void](Js $sock 'await window.__h.settle(); return true;')
+    Open-Page $sock $url $scene
   }
 
   Case 'fill off holds, fresh load: the three windows the fill placed keep their cells when Fill Empty Cells goes off (guard: green on main)' {
@@ -4167,6 +4209,216 @@ return true;
     if ($lays.Count -ne 1) { return }
     Check 'fill off holds, followed layout: the POST sets fill.off and holds the three windows' ($lays[0].fill.off -eq $true -and @(@($lays[0].fill.held) | ? { $_ }).Count -eq 3) "fill.off: $($lays[0].fill.off), held: $(@(@($lays[0].fill.held) | ? { $_ }).Count)"
     Fill-Keeps 'fill off holds, followed layout' $before (Fill-State $ws) $ids
+  }
+
+  # Held windows after a reload (decision fill-controls): the reload saves each hold by app and title, so a window whose title changed matches
+  # no hold and is listed in Windows That Stay Put, and its cell stays empty. Each case turns the switch off, reloads, then changes titles or windows and presses Refresh.
+  Case 'fill off holds after a reload: a window whose title changed goes to Windows That Stay Put with its cell empty, and its app''s other windows keep theirs' {
+    Put-Split (Split-Json 4 2 @() $null $null @() @{ apps = @('claude') })
+    $opened = Open-Page $ws $url 'focus'
+    Check 'fill off holds after a reload, title changed: the page opens on Focus (control)' $opened 'the page did not open on Focus in time'
+    if (-not $opened) { return }
+    Fill-Wide $ws
+    $before = Fill-State $ws
+    $ids = @(Fill-Open $before)
+    Check 'fill off holds after a reload, title changed: three unpinned windows are on the board before the switch (scope)' ($ids.Count -eq 3) "unpinned on the board: $($ids.Count)"
+    if ($ids.Count -ne 3) { return }
+    $back = Fill-Off-Reload $ws $url 'focus'
+    Check 'fill off holds after a reload, title changed: the page reopens on Focus (scope)' ($back -eq $true) 'the page did not reopen in time'
+    if ($back -ne $true) { return }
+    Fill-Keeps 'fill off holds after a reload, same titles (control)' $before (Fill-State $ws) $ids
+    # A browser tab switch changes the title of window 1002 to one that does not hold its old title. Then Refresh reads the windows again.
+    Plug (Snap-With @{ 1002 = 'Chat with Ana' })
+    Refresh-Page $ws
+    Fill-Retitled 'fill off holds after a reload, 1002 changes its title, then Refresh' $before (Fill-State $ws) @(1002) @($ids | ? { $_ -ne 1002 })
+  }
+
+  Case 'fill off holds after a reload: when every title changes, the seven windows of apps with several windows go to Windows That Stay Put with their cells empty, and the one-window app keeps its cell' {
+    $cfg = New-Config
+    Add-Layout $cfg 'default' $plugKey (Split-Json 4 2 @() $null $null @() @{ apps = @('claude', 'chrome', '*'); skip = @('outlook', 'olk', 'ms-teams') })
+    Put-Config $cfg
+    $opened = Open-Page $ws $url 'default'
+    Check 'fill off holds after a reload, eight windows: the page opens on Default (control)' $opened 'the page did not open on Default in time'
+    if (-not $opened) { return }
+    Fill-Wide $ws
+    $before = Fill-State $ws
+    $ids = @(Fill-Open $before)
+    Check 'fill off holds after a reload, eight windows: eight unpinned windows are on the board before the switch (scope)' ($ids.Count -eq 8) "unpinned on the board: $($ids.Count)"
+    if ($ids.Count -ne 8) { return }
+    $back = Fill-Off-Reload $ws $url 'default'
+    Check 'fill off holds after a reload, eight windows: the page reopens on Default (scope)' ($back -eq $true) 'the page did not reopen in time'
+    if ($back -ne $true) { return }
+    Fill-Keeps 'fill off holds after a reload, eight windows, same titles (control)' $before (Fill-State $ws) $ids
+    # Each window gets a title that holds none of its old titles, as a set of new tabs and chats would.
+    $titles = @{}; foreach ($id in $ids) { $titles[[int]$id] = "Moved window $id" }
+    Plug (Snap-With $titles)
+    Refresh-Page $ws
+    # 1016 is the one window of its app (POWERPNT) and the one hold for it. The held phase gives such a window its cell whatever its title (the
+    # one-window path, tile.ps1 Pass, `-not $many`), so it keeps its cell. The other seven are in apps with several windows: they go to the list.
+    Fill-Retitled 'fill off holds after a reload, eight windows, every title changed, then Refresh' $before (Fill-State $ws) @($ids | ? { $_ -ne 1016 }) @(1016)
+  }
+
+  Case 'fill off holds after a reload: a new window of the same app is listed in Windows That Stay Put as fill is off, and the held windows keep their cells (control)' {
+    Put-Split (Split-Json 4 2 @() $null $null @() @{ apps = @('claude') })
+    $opened = Open-Page $ws $url 'focus'
+    Check 'fill off holds after a reload, new window: the page opens on Focus (control)' $opened 'the page did not open on Focus in time'
+    if (-not $opened) { return }
+    Fill-Wide $ws
+    $before = Fill-State $ws
+    $ids = @(Fill-Open $before)
+    Check 'fill off holds after a reload, new window: three unpinned windows are on the board before the switch (scope)' ($ids.Count -eq 3) "unpinned on the board: $($ids.Count)"
+    if ($ids.Count -ne 3) { return }
+    $back = Fill-Off-Reload $ws $url 'focus'
+    Check 'fill off holds after a reload, new window: the page reopens on Focus (scope)' ($back -eq $true) 'the page did not reopen in time'
+    if ($back -ne $true) { return }
+    $new = [pscustomobject]@{ id = 1020; app = 'claude'; title = 'Claude - another chat'; x = 1700; y = 0; w = 819; h = 840 }
+    Plug (Snap-With @{} @() @($new))
+    Refresh-Page $ws
+    $after = Fill-State $ws
+    Fill-Keeps 'fill off holds after a reload, new window (control)' $before $after $ids
+    $newLeft = @(@($after.left) | ? { $_ -and [int]$_.id -eq 1020 })
+    Check 'fill off holds after a reload, new window: window 1020 is listed in Windows That Stay Put as fill is off (control)' ($newLeft.Count -eq 1 -and [string]$newLeft[0].why -ceq 'fill is off') "left: $(@(@($after.left) | % { "$($_.id) $($_.why)" }) -join '; ')"
+  }
+
+  Case 'fill off holds after a reload: a held window whose app has no open window keeps its cell empty and is not listed (control)' {
+    Put-Split (Split-Json 4 2 @() $null $null @() @{ apps = @('claude') })
+    $opened = Open-Page $ws $url 'focus'
+    Check 'fill off holds after a reload, no open window: the page opens on Focus (control)' $opened 'the page did not open on Focus in time'
+    if (-not $opened) { return }
+    Fill-Wide $ws
+    $before = Fill-State $ws
+    $ids = @(Fill-Open $before)
+    Check 'fill off holds after a reload, no open window: three unpinned windows are on the board before the switch (scope)' ($ids.Count -eq 3) "unpinned on the board: $($ids.Count)"
+    if ($ids.Count -ne 3) { return }
+    $back = Fill-Off-Reload $ws $url 'focus'
+    Check 'fill off holds after a reload, no open window: the page reopens on Focus (scope)' ($back -eq $true) 'the page did not reopen in time'
+    if ($back -ne $true) { return }
+    # Windows 1001 to 1003 close. The minimized Claude window (1004) was never on the board, so it stays off it.
+    Plug (Snap-With @{} @(1001, 1002, 1003))
+    Refresh-Page $ws
+    $after = Fill-State $ws
+    $taken = @(foreach ($p in @($after.placed | ? { $_ })) { Split-Ints $p.slots })
+    Check 'fill off holds after a reload, no open window: cells 1 to 3 stay empty (control)' (@($taken | ? { $_ -le 3 }).Count -eq 0) "cells taken: $($taken -join ',')"
+    $listed = @(@($after.left) | ? { $_ -and ($ids -contains [int]$_.id) })
+    Check 'fill off holds after a reload, no open window: none of the three is listed in Windows That Stay Put (control)' ($listed.Count -eq 0) "listed: $(@($listed | % { $_.id }) -join ', ')"
+  }
+
+  # Held windows with a stale handle: a saved hold whose id is not an open window now (the app restarted) takes its window by title.
+  Case 'held with dead ids, live windows with the same titles: each window keeps its held cell after a restart, none is listed in Windows That Stay Put' {
+    $held = @(
+      [pscustomobject]@{ mon = 'U1'; slots = @(0); id = 7001; app = 'claude'; title = 'Refactor the grid solver' },
+      [pscustomobject]@{ mon = 'U1'; slots = @(1); id = 7002; app = 'claude'; title = 'Pin parser edge cases' },
+      [pscustomobject]@{ mon = 'U1'; slots = @(2); id = 7003; app = 'claude'; title = 'Draft release notes' })
+    Put-Split (Split-Json 4 2 @() $null $null @() @{ off = $true; held = $held })
+    $opened = Open-Page $ws $url 'focus'
+    Check 'held with dead ids: the page opens on Focus (control)' $opened 'the page did not open on Focus in time'
+    if (-not $opened) { return }
+    $after = Fill-State $ws
+    Check 'held with dead ids: window 1001 keeps cell 1' ((Fill-Cells $after 1001) -eq '1') "cell: $(Fill-Cells $after 1001)"
+    Check 'held with dead ids: window 1002 keeps cell 2' ((Fill-Cells $after 1002) -eq '2') "cell: $(Fill-Cells $after 1002)"
+    Check 'held with dead ids: window 1003 keeps cell 3' ((Fill-Cells $after 1003) -eq '3') "cell: $(Fill-Cells $after 1003)"
+    $listed = @(@($after.left) | ? { $_ -and ([int]$_.id -in 1001, 1002, 1003) })
+    Check 'held with dead ids: none of the three is listed in Windows That Stay Put' ($listed.Count -eq 0) "listed: $(@($listed | % { $_.id }) -join ', ')"
+  }
+  # The window's title holds the entry's title only as a part of it (a tab or chat title with a suffix). The id is still dead.
+  Case 'held with a dead id, a title that matches a live window only by containing it: that window keeps its held cell' {
+    $held = @(
+      [pscustomobject]@{ mon = 'U1'; slots = @(0); id = 7011; app = 'claude'; title = 'Refactor the grid solver' },
+      [pscustomobject]@{ mon = 'U1'; slots = @(1); id = 7012; app = 'claude'; title = 'Pin parser edge cases' },
+      [pscustomobject]@{ mon = 'U1'; slots = @(2); id = 7013; app = 'claude'; title = 'Draft release notes' })
+    Put-Split (Split-Json 4 2 @() $null $null @() @{ off = $true; held = $held })
+    $opened = Open-Page $ws $url 'focus' (Snap-With @{ 1002 = 'Pin parser edge cases - draft' })
+    Check 'held with a dead id, containing title: the page opens on Focus (control)' $opened 'the page did not open on Focus in time'
+    if (-not $opened) { return }
+    $after = Fill-State $ws
+    Check 'held with a dead id, containing title: window 1002, now Pin parser edge cases - draft, keeps cell 2' ((Fill-Cells $after 1002) -eq '2') "cell: $(Fill-Cells $after 1002)"
+    Check 'held with a dead id, containing title: window 1001, an exact title with a dead id, keeps cell 1' ((Fill-Cells $after 1001) -eq '1') "cell: $(Fill-Cells $after 1001)"
+    Check 'held with a dead id, containing title: window 1003, an exact title with a dead id, keeps cell 3' ((Fill-Cells $after 1003) -eq '3') "cell: $(Fill-Cells $after 1003)"
+  }
+  Case 'held with a dead id and no open window of its app (control): the hold takes no cell' {
+    # The fixture has no slack window, so the dead-id hold for slack has no window of its app to take.
+    $held = @([pscustomobject]@{ mon = 'U1'; slots = @(4); id = 7021; app = 'slack'; title = 'Huddle' })
+    Put-Split (Split-Json 4 2 @() $null $null @() @{ off = $true; held = $held })
+    $opened = Open-Page $ws $url 'focus'
+    Check 'held with a dead id, no open window: the page opens on Focus (control)' $opened 'the page did not open on Focus in time'
+    if (-not $opened) { return }
+    $after = Fill-State $ws
+    $taken = @(foreach ($p in @($after.placed | ? { $_ })) { Split-Ints $p.slots })
+    Check 'held with a dead id, no open window: cell 5 stays empty (control)' (@($taken | ? { $_ -eq 5 }).Count -eq 0) "cells taken: $($taken -join ',')"
+  }
+
+  # The page and the engine pick the same window for each held entry (round 2). The page names an entry by the window it matches, and an autosave
+  # saves that window's title. One board edit (window 1005 pinned to cell 8) sends the autosave; the layout it sends is parsed and returned.
+  function Held-Autosave($sock) {
+    $n = [int](Js $sock 'return window.__h.posts("layout").length')
+    [void](Board-Edit $sock 1005 7)
+    $lays = Fill-Layouts $sock $n
+    if ($lays.Count -eq 1) { $lays[0] } else { $null }
+  }
+  Case 'held entry, pin on an unplugged screen: the autosave keeps the held entry under its own title, not the title of the pinned window the engine does not give it' {
+    $cfg = New-Config
+    Add-Layout $cfg 'focus' $plugKey '{"grids":{"U1":{"c":4,"r":2}},"pins":[{"app":"claude","match":"Refactor the grid solver","mon":"GONE","slots":[0]}],"zones":[],"fill":{"mon":"U1","apps":[],"skip":[],"sort":"app","off":true,"held":[{"app":"claude","title":"Refactor","mon":"U1","slots":[1]}]},"bay":[]}'
+    Put-Config $cfg
+    $opened = Open-Page $ws $url 'focus'
+    Check 'held entry, unplugged pin: the page opens on Focus (control)' $opened 'the page did not open on Focus in time'
+    if (-not $opened) { return }
+    $state = Fill-State $ws
+    Check 'held entry, unplugged pin: window 1001 is listed as unplugged, not placed (control)' (@(@($state.left) | ? { $_ -and [int]$_.id -eq 1001 -and [string]$_.why -match 'unplugged' }).Count -eq 1) "left: $(@(@($state.left) | % { "$($_.id) $($_.why)" }) -join '; ')"
+    Check 'held entry, unplugged pin: the held cell 2 stays empty (control)' (@(Cells-Taken $state | ? { $_ -eq 2 }).Count -eq 0) "cells taken: $(@(Cells-Taken $state) -join ',')"
+    $lay = Held-Autosave $ws
+    Check 'held entry, unplugged pin: the board edit sends one POST /layout (scope)' ($null -ne $lay) 'no single POST /layout after the board edit'
+    if ($null -eq $lay) { return }
+    $held = @(@($lay.fill.held) | ? { $_ })
+    Check 'held entry, unplugged pin: the autosave keeps the held entry under its own title Refactor' ($held.Count -eq 1 -and [string]$held[0].title -ceq 'Refactor') "held sent: $(Canon $lay.fill.held)"
+  }
+  Case 'held entry, window in Windows That Stay Put: the autosave keeps the held entry under its own title, not the title of the window the bay lists' {
+    $cfg = New-Config
+    Add-Layout $cfg 'focus' $plugKey '{"grids":{"U1":{"c":4,"r":2}},"pins":[],"zones":[],"fill":{"mon":"U1","apps":[],"skip":[],"sort":"app","off":true,"held":[{"app":"claude","title":"Pin","mon":"U1","slots":[1]}]},"bay":[{"app":"claude","title":"Pin parser edge cases"}]}'
+    Put-Config $cfg
+    $opened = Open-Page $ws $url 'focus'
+    Check 'held entry, Stay Put: the page opens on Focus (control)' $opened 'the page did not open on Focus in time'
+    if (-not $opened) { return }
+    $state = Fill-State $ws
+    Check 'held entry, Stay Put: window 1002 is listed in Windows That Stay Put (control)' (@(@($state.left) | ? { $_ -and [int]$_.id -eq 1002 -and [string]$_.why -match 'bay' }).Count -eq 1) "left: $(@(@($state.left) | % { "$($_.id) $($_.why)" }) -join '; ')"
+    Check 'held entry, Stay Put: the held cell 2 stays empty (control)' (@(Cells-Taken $state | ? { $_ -eq 2 }).Count -eq 0) "cells taken: $(@(Cells-Taken $state) -join ',')"
+    $lay = Held-Autosave $ws
+    Check 'held entry, Stay Put: the board edit sends one POST /layout (scope)' ($null -ne $lay) 'no single POST /layout after the board edit'
+    if ($null -eq $lay) { return }
+    $held = @(@($lay.fill.held) | ? { $_ })
+    Check 'held entry, Stay Put: the autosave keeps the held entry under its own title Pin' ($held.Count -eq 1 -and [string]$held[0].title -ceq 'Pin') "held sent: $(Canon $lay.fill.held)"
+  }
+  Case 'held entry with a stale id: the autosave keeps its own title, and the window its title contains still takes its cell' {
+    $cfg = New-Config
+    Add-Layout $cfg 'focus' $plugKey '{"grids":{"U1":{"c":4,"r":2}},"pins":[],"zones":[],"fill":{"mon":"U1","apps":[],"skip":[],"sort":"app","off":true,"held":[{"id":7001,"app":"claude","title":"Pin parser","mon":"U1","slots":[1]}]},"bay":[]}'
+    Put-Config $cfg
+    $opened = Open-Page $ws $url 'focus'
+    Check 'held entry with a stale id: the page opens on Focus (control)' $opened 'the page did not open on Focus in time'
+    if (-not $opened) { return }
+    $state = Fill-State $ws
+    Check 'held entry with a stale id: window 1002, whose title contains Pin parser, keeps cell 2 (control)' ((Fill-Cells $state 1002) -eq '2') "cell: $(Fill-Cells $state 1002)"
+    $lay = Held-Autosave $ws
+    Check 'held entry with a stale id: the board edit sends one POST /layout (scope)' ($null -ne $lay) 'no single POST /layout after the board edit'
+    if ($null -eq $lay) { return }
+    $held = @(@($lay.fill.held) | ? { $_ })
+    Check 'held entry with a stale id: the autosave keeps the held entry under its own title Pin parser' ($held.Count -eq 1 -and [string]$held[0].title -ceq 'Pin parser') "held sent: $(Canon $lay.fill.held)"
+  }
+  Case 'save as a copy with no setup key: a held entry whose only window is minimized is kept in the copy' {
+    # The role board: a snapshot whose monitors carry no ids, so the page has no setup key and saves the copy without a layout POST.
+    $raw = ConvertFrom-Json ([IO.File]::ReadAllText($fixture, $utf8))
+    $roleSnap = ConvertTo-Json -Depth 10 -Compress -InputObject ([pscustomobject]@{ monitors = @($raw.monitors); windows = @([pscustomobject]@{ id = 1101; app = 'slack'; title = 'Huddle'; x = -32000; y = -32000; w = 400; h = 300; min = $true }) })
+    $cfg = New-Config
+    $sc = @($cfg.scenes | ? { $_.id -eq 'focus' })[0]
+    $sc.fill | Add-Member -Force -NotePropertyName off -NotePropertyValue $true
+    $sc.fill | Add-Member -Force -NotePropertyName held -NotePropertyValue @([pscustomobject]@{ app = 'slack'; title = 'Huddle'; mon = 'wide'; slots = @(0) })
+    Put-Config $cfg
+    $opened = Open-Page $ws $url 'focus' $roleSnap
+    Check 'save as a copy, no setup key: the page opens on Focus (control)' $opened 'the page did not open on Focus in time'
+    if (-not $opened) { return }
+    $made = Js $ws 'await saveAsNew("Kept minimized"); const s = cfg.scenes.find(x => x.name === "Kept minimized"); return s ? { found: true, held: s.fill && s.fill.held ? s.fill.held : null } : { found: false, held: null };'
+    Check 'save as a copy, no setup key: the copy is saved (scope)' ([bool]$made.found) 'no scene named Kept minimized after Save as new'
+    if (-not $made.found) { return }
+    $held = @(@($made.held) | ? { $_ })
+    Check 'save as a copy, no setup key: the copy keeps the held entry for the minimized Huddle window' ($held.Count -eq 1 -and [string]$held[0].app -ceq 'slack') "held in the copy: $(Canon $made.held)"
   }
 
   Case 'split open: Tab reaches each empty cell after the windows, one stop per empty cell (S13)' {
