@@ -2,6 +2,8 @@
 # windows (every place call is a dry run, except safe-moves.ps1 case 9, which starts one throwaway window, moves only that one, and closes it)
 # and touches no real profile (servers, tray and installer get a temp one).
 # Run: powershell -NoProfile -ExecutionPolicy Bypass -File test\run.ps1
+# -InlineOnly runs the inline checks and not the suite files, which CI runs as their own jobs (.github/workflows/ci.yml, run-ps1).
+param([switch]$InlineOnly)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 $tile = Join-Path $root 'tile.ps1'; $serve = Join-Path $root 'serve.ps1'; $fixture = Join-Path $PSScriptRoot 'fixture.json'
@@ -184,7 +186,8 @@ try {
     @('engine-layouts', 'engine-layouts.ps1'), @('run-undo', 'run-undo.ps1'), @('setup-config', 'setup-config.ps1'), @('serve-empty', 'serve-empty.ps1'),
     @('place-dryrun', 'place-dryrun.ps1'), @('teams-call', 'teams-call.ps1')
   )
-  foreach ($q in $queueList) { $queue.Enqueue($q) }
+  if ($InlineOnly) { "SKIP  suite files: $($queueList.Count) not run under -InlineOnly; the suite jobs in .github/workflows/ci.yml run them" }
+  else { foreach ($q in $queueList) { $queue.Enqueue($q) } }
   Start-Ready
 
   # 4. Server: token required; snapshot and dry-run apply work through it.
@@ -570,6 +573,7 @@ while (-not (Test-Path -LiteralPath '$wgo')) { Start-Sleep -Milliseconds 10 }
   # skipped cases add up to that count. A run with no Microsoft Edge skips its page cases and counts each one, so the SKIP line names
   # the count and a skipped page never passes silently. One check per family of shard children.
   foreach ($fam in @(@('setup-page-*', 'every page case runs in exactly one shard'), @('stack-lock-*', 'every stack-lock case runs in exactly one shard'))) {
+    if ($InlineOnly) { "SKIP  $($fam[0] -replace '-\*$', ''): shard count not checked under -InlineOnly; it reads the shard files' output, which their CI jobs make"; continue }
     $shardRuns = @($suites | ? { $_.Name -like $fam[0] } | % { [regex]::Match((Read-SuiteFile $_.Out), 'cases shard (\d+) of (\d+) ran (\d+) of (\d+), skipped (\d+)(?:: ([^\r\n]*))?') } | ? { $_.Success })
     $shardTotals = @($shardRuns | % { [int]$_.Groups[4].Value } | Sort-Object -Unique)
     $total = if ($shardTotals.Count -eq 1) { $shardTotals[0] } else { 0 }
