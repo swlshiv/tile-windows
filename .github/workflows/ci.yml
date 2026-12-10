@@ -114,6 +114,13 @@ jobs:
           $fails = @(Select-String -LiteralPath $out -Pattern '^FAIL').Count
           "time  $env:SUITE  $([int]((Get-Date) - $started).TotalSeconds) s  exit $rc  FAIL lines $fails"
           if ($rc -ne 0 -or $fails) { exit 1 }
+      - name: Upload the suite's output (the shard-count job reads it)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: suite-out-${{ matrix.name }}
+          path: ${{ runner.temp }}/${{ matrix.name }}.out
+          if-no-files-found: error
+          retention-days: 1
 
   run-ps1:
     needs: [static, audit]
@@ -136,8 +143,35 @@ jobs:
           "exit $rc"
           if ($rc -ne 0) { exit 1 }
 
+  # Every case of a sharded file runs in exactly one shard: reads the suite jobs' uploaded output (test/run.ps1 -ShardCountFrom,
+  # the check in test/shard-count.ps1). It needs suite, so it runs only when every shard passed.
+  shard-count:
+    needs: [suite]
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: windows-latest
+    timeout-minutes: 60 # provisional
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          pattern: suite-out-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/suite-out
+      - name: Run test/run.ps1 -ShardCountFrom
+        shell: powershell
+        env:
+          OUT_DIR: ${{ runner.temp }}/suite-out
+        run: |
+          & powershell -NoProfile -ExecutionPolicy Bypass -File test\run.ps1 -ShardCountFrom $env:OUT_DIR
+          $rc = $LASTEXITCODE
+          "exit $rc"
+          if ($rc -ne 0) { exit 1 }
+
   all-jobs-passed:
-    needs: [static, audit, suite, run-ps1]
+    needs: [static, audit, suite, run-ps1, shard-count]
     if: ${{ always() && !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -147,7 +181,7 @@ jobs:
           needs: ${{ toJSON(needs) }}
 
   ci-done:
-    needs: [static, audit, suite, run-ps1, all-jobs-passed]
+    needs: [static, audit, suite, run-ps1, shard-count, all-jobs-passed]
     if: ${{ !cancelled() && github.event_name == 'pull_request' && !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
