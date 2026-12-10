@@ -1,9 +1,9 @@
 # Shards for a test file whose cases run in one process (decision test-practices). The file dot-sources this, calls Shard-Init with its
 # shard, the last case number of each shard but the last, and the file's gate total, and wraps each case in `if (Shard-Take) { ... }`.
-# Shard-Take counts every call and returns true only for the shard's own range, so every shard counts the same cases, and test\run.ps1
-# checks that the shards' runs add up to that count. Shard-Skip counts the gates still ahead as skipped, for a run that cannot reach the
-# page (no Microsoft Edge). Shard-Report prints the count line. An `if` makes no scope, so a variable set in one case is still set in the
-# next. With no shard arguments (-Of 1) every case runs in one process.
+# Shard-Take counts every call and returns true only for the shard's own range, so every shard counts the same cases, and
+# test\shard-count.ps1 checks that the shards' runs add up to that count. Shard-Skip counts the gates still ahead as skipped, for a run
+# that cannot reach the page (no Microsoft Edge). Shard-Report prints the count line. An `if` makes no scope, so a variable set in one
+# case is still set in the next. With no shard arguments (-Of 1) every case runs in one process.
 $script:shardNo = 1; $script:shardOf = 1; $script:shardLo = 1; $script:shardHi = [int]::MaxValue; $script:shardTotal = 0
 $script:caseNo = 0; $script:caseRan = 0; $script:caseSkipped = 0; $script:skipWhy = ''
 # $Ends: the last case number of each shard but the last, so there are $Of - 1 of them, in order. $Total: the file's gate count, pinned by
@@ -29,8 +29,8 @@ function Shard-Skip([string]$why) {
   $script:caseSkipped += [Math]::Max(0, $to - $from + 1)
   $script:caseNo = $script:shardTotal; $script:skipWhy = $why
 }
-# The count line test\run.ps1 reads: ran R of T, skipped S. A count that is not the pinned total FAILs, and so does a shard that has cases
-# but ran none and skipped none.
+# The count line test\shard-count.ps1 reads: ran R of T, skipped S. A count that is not the pinned total FAILs, and so does a shard
+# that has cases but ran none and skipped none.
 function Shard-Report([string]$file) {
   if ($script:caseNo -ne $script:shardTotal) { $script:fail++; "FAIL  $file counted $($script:caseNo) gates, but the file pins $($script:shardTotal): set the pin in $file to the count" }
   if ($script:caseNo -gt 0 -and ($script:caseRan + $script:caseSkipped) -eq 0) { $script:fail++; "FAIL  $file shard $($script:shardNo) of $($script:shardOf) ran no cases" }
