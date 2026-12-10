@@ -68,7 +68,7 @@ jobs:
           - {name: stack-lock-2, file: stack-lock.ps1, args: '-Shard 2 -Of 3'}
           - {name: stack-lock-3, file: stack-lock.ps1, args: '-Shard 3 -Of 3'}
           - {name: setup-page-1, file: setup-page.ps1, args: '-Shard 1 -Of 3'}
-          - {name: setup-page-2, file: setup-page.ps1, args: '-Shard 1 -Of 3'}
+          - {name: setup-page-2, file: setup-page.ps1, args: '-Shard 2 -Of 3'}
           - {name: setup-page-3, file: setup-page.ps1, args: '-Shard 3 -Of 3'}
           - {name: install-swap, file: install-swap.ps1, args: ''}
           - {name: safe-moves, file: safe-moves.ps1, args: ''}
