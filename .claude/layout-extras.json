@@ -1,0 +1,16 @@
+{
+  "kinds": {},
+  "artifacts": [
+    {
+      "id": "waiting-page",
+      "role": "waiting-page",
+      "export": "waiting",
+      "links": [
+        {
+          "account": "current",
+          "url": "https://claude.ai/artifact/RdNnunnZNnMJQ2am5SkR2y"
+        }
+      ]
+    }
+  ]
+}
