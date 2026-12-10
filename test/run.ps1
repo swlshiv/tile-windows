@@ -3,10 +3,31 @@
 # and touches no real profile (servers, tray and installer get a temp one).
 # Run: powershell -NoProfile -ExecutionPolicy Bypass -File test\run.ps1
 # -InlineOnly runs the inline checks and not the suite files, which CI runs as their own jobs (.github/workflows/ci.yml, run-ps1).
-param([switch]$InlineOnly)
+param([switch]$InlineOnly, [string]$ShardCountFrom)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 $tile = Join-Path $root 'tile.ps1'; $serve = Join-Path $root 'serve.ps1'; $fixture = Join-Path $PSScriptRoot 'fixture.json'
+# The child files, in the order they start and are collected. Longest first. setup-page runs as three shards (its header says how), each
+# with its own Edge, server and profile. The shard-count check reads this list too (test\shard-count.ps1).
+$queueList = @(
+  @('stack-lock-1', 'stack-lock.ps1', '-Shard 1 -Of 3'), @('stack-lock-2', 'stack-lock.ps1', '-Shard 2 -Of 3'), @('stack-lock-3', 'stack-lock.ps1', '-Shard 3 -Of 3'),
+  @('setup-page-1', 'setup-page.ps1', '-Shard 1 -Of 3'), @('setup-page-2', 'setup-page.ps1', '-Shard 2 -Of 3'), @('setup-page-3', 'setup-page.ps1', '-Shard 3 -Of 3'),
+  @('install-swap', 'install-swap.ps1'), @('safe-moves', 'safe-moves.ps1'), @('fresh-screens', 'fresh-screens.ps1'), @('setup-plumbing', 'setup-plumbing.ps1'),
+  @('suite-kill', 'suite-kill.ps1'), @('direct-run', 'direct-run.ps1'), @('bay', 'bay.ps1'), @('golden-layouts', 'golden-layouts.ps1'),
+  @('engine-layouts', 'engine-layouts.ps1'), @('run-undo', 'run-undo.ps1'), @('setup-config', 'setup-config.ps1'), @('serve-empty', 'serve-empty.ps1'),
+  @('place-dryrun', 'place-dryrun.ps1'), @('teams-call', 'teams-call.ps1')
+)
+. (Join-Path $PSScriptRoot 'shard-count.ps1')
+# -ShardCountFrom <folder> runs only the shard-count check, over the *.out files in that folder (the CI shard-count job's run), and exits.
+if ($ShardCountFrom) {
+  $kids = @(Get-ChildItem -LiteralPath $ShardCountFrom -Filter *.out -File | % { [pscustomobject]@{ Name = $_.BaseName; Text = (Read-SuiteFile $_.FullName) } })
+  $fails = 0
+  foreach ($r in Get-ShardCountResults $kids $queueList) {
+    if ($r.Skip) { $r.Skip }
+    if ($r.Ok) { "PASS  $($r.Name)" } else { $fails++; "FAIL  $($r.Name)  $($r.Detail)" }
+  }
+  if ($fails) { "$fails check(s) failed."; exit 1 } else { exit 0 }
+}
 $tmp = Join-Path $env:TEMP "tile-test-$PID"; New-Item -ItemType Directory $tmp | Out-Null
 $utf8 = New-Object Text.UTF8Encoding $false
 . (Join-Path $PSScriptRoot 'place-step.ps1')
@@ -81,14 +102,6 @@ function Stop-Suite($s) {
   # A child may end between the check and the kill; then there is nothing left to stop.
   if (-not $s.Proc.HasExited) { try { $s.Proc.Kill() } catch [InvalidOperationException] { } }
   [void]$s.Proc.WaitForExit(5000)
-}
-# A child's output file as text, in the console code page the child wrote it in. Read with the sharing a writer leaves open, so a
-# process that still holds the file does not stop the read.
-function Read-SuiteFile([string]$path) {
-  if (-not (Test-Path -LiteralPath $path)) { return '' }
-  $fs = [IO.File]::Open($path, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::ReadWrite)
-  try { $ms = New-Object IO.MemoryStream; $fs.CopyTo($ms); $bytes = $ms.ToArray() } finally { $fs.Dispose() }
-  [Text.Encoding]::GetEncoding([Globalization.CultureInfo]::CurrentCulture.TextInfo.OEMCodePage).GetString($bytes)
 }
 # Prints one child's output, counts its FAIL lines, and prints its error text and run time to stderr. A child stopped at its cap
 # gets a FAIL line here.
@@ -177,15 +190,6 @@ try {
 
   # The child files start here, after the snapshot and title checks (they read the real windows), and run at once. Their output is
   # collected after the in-process sections below. The order of their starts is the order of the list.
-  # Longest first. setup-page runs as three shards (its header says how), each with its own Edge, server and profile.
-  $queueList = @(
-    @('stack-lock-1', 'stack-lock.ps1', '-Shard 1 -Of 3'), @('stack-lock-2', 'stack-lock.ps1', '-Shard 2 -Of 3'), @('stack-lock-3', 'stack-lock.ps1', '-Shard 3 -Of 3'),
-    @('setup-page-1', 'setup-page.ps1', '-Shard 1 -Of 3'), @('setup-page-2', 'setup-page.ps1', '-Shard 2 -Of 3'), @('setup-page-3', 'setup-page.ps1', '-Shard 3 -Of 3'),
-    @('install-swap', 'install-swap.ps1'), @('safe-moves', 'safe-moves.ps1'), @('fresh-screens', 'fresh-screens.ps1'), @('setup-plumbing', 'setup-plumbing.ps1'),
-    @('suite-kill', 'suite-kill.ps1'), @('direct-run', 'direct-run.ps1'), @('bay', 'bay.ps1'), @('golden-layouts', 'golden-layouts.ps1'),
-    @('engine-layouts', 'engine-layouts.ps1'), @('run-undo', 'run-undo.ps1'), @('setup-config', 'setup-config.ps1'), @('serve-empty', 'serve-empty.ps1'),
-    @('place-dryrun', 'place-dryrun.ps1'), @('teams-call', 'teams-call.ps1')
-  )
   if ($InlineOnly) { "SKIP  suite files: $($queueList.Count) not run under -InlineOnly; the suite jobs in .github/workflows/ci.yml run them" }
   else { foreach ($q in $queueList) { $queue.Enqueue($q) } }
   Start-Ready
@@ -569,24 +573,17 @@ while (-not (Test-Path -LiteralPath '$wgo')) { Start-Sleep -Milliseconds 10 }
       $script:fail++; "FAIL  $($s.Name)  could not be collected: $_"
     }
   }
-  # Every case of a sharded file runs in exactly one shard (test\shard.ps1): each shard counts the same cases, and the shards' ran and
-  # skipped cases add up to that count. A run with no Microsoft Edge skips its page cases and counts each one, so the SKIP line names
-  # the count and a skipped page never passes silently. One check per family of shard children.
-  foreach ($fam in @(@('setup-page-*', 'every page case runs in exactly one shard'), @('stack-lock-*', 'every stack-lock case runs in exactly one shard'))) {
-    if ($InlineOnly) { "SKIP  $($fam[0] -replace '-\*$', ''): shard count not checked under -InlineOnly; it reads the shard files' output, which their CI jobs make"; continue }
-    $shardRuns = @($suites | ? { $_.Name -like $fam[0] } | % { [regex]::Match((Read-SuiteFile $_.Out), 'cases shard (\d+) of (\d+) ran (\d+) of (\d+), skipped (\d+)(?:: ([^\r\n]*))?') } | ? { $_.Success })
-    $shardTotals = @($shardRuns | % { [int]$_.Groups[4].Value } | Sort-Object -Unique)
-    $total = if ($shardTotals.Count -eq 1) { $shardTotals[0] } else { 0 }
-    $ranSum = (@($shardRuns | % { [int]$_.Groups[3].Value }) | Measure-Object -Sum).Sum
-    $skipSum = (@($shardRuns | % { [int]$_.Groups[5].Value }) | Measure-Object -Sum).Sum
-    $wantShards = @($queueList | ? { $_[0] -like $fam[0] }).Count
-    $idle = @($shardRuns | ? { ([int]$_.Groups[3].Value + [int]$_.Groups[5].Value) -eq 0 }).Count
-    if ($skipSum -gt 0) {
-      $why = @($shardRuns | ? { $_.Groups[6].Success } | % { $_.Groups[6].Value }) | Select-Object -First 1
-      "SKIP  $($fam[0] -replace '-\*$', ''): $skipSum of $total gates skipped ($why)"
-    }
-    Check $fam[1] ($shardRuns.Count -eq $wantShards -and $shardTotals.Count -eq 1 -and $total -gt 0 -and ($ranSum + $skipSum) -eq $total -and $idle -eq 0) "shards reporting: $($shardRuns.Count) of $wantShards; ran $ranSum + skipped $skipSum of total $($shardTotals -join '/'); shards that ran or skipped none: $idle"
+  # Every case of a sharded file runs in exactly one shard (test\shard.ps1). The check is in test\shard-count.ps1, the one home it shares
+  # with -ShardCountFrom. Under -InlineOnly the CI shard-count job runs it over the suite jobs' uploaded output instead.
+  if ($InlineOnly) { foreach ($fam in 'setup-page', 'stack-lock') { "SKIP  ${fam}: shard count not checked under -InlineOnly; the shard-count job in .github/workflows/ci.yml reads the shard files' output" } }
+  else {
+    $kids = @($suites | % { [pscustomobject]@{ Name = $_.Name; Text = (Read-SuiteFile $_.Out) } })
+    foreach ($r in Get-ShardCountResults $kids $queueList) { if ($r.Skip) { $r.Skip }; Check $r.Name $r.Ok $r.Detail }
   }
+  # The check's own cases: committed folders of shard output, each run through -ShardCountFrom (test\shard-count-cases.ps1).
+  $caseOut = @(Child (Join-Path $PSScriptRoot 'shard-count-cases.ps1') | % { "$_" }); $caseRc = $LASTEXITCODE
+  $caseOut
+  Check 'shard-count check cases pass' ($caseRc -eq 0) "exit $caseRc"
 } catch {
   $script:fail++; "FAIL  run stopped: $_"
 } finally {
