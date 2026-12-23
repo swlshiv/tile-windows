@@ -1,0 +1,46 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: Icon chips look right in high contrast.\nProblem (goal): A forced-colour icon-only chip has padding of 0.\nBased on (read): the old notes list.\nDeparts from: main (current padding) — padding 0.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.",
+  "group": "board-wording",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 47,
+  "options": [
+    {
+      "gain": "Tighter chip.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-44",
+      "key": "a",
+      "label": "Approve",
+      "lose": "May look cramped."
+    },
+    {
+      "gain": "No change.",
+      "how": "Switch to: Keep the padding.",
+      "id": "alt-44",
+      "key": "b",
+      "label": "Keep the padding",
+      "lose": "Chip wider than needed."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 44 of decision claude-picks",
+  "repo": "swlshiv/tile-windows",
+  "short": "Forced-colour padding",
+  "shown": [
+    {
+      "id": "keep-pick-44",
+      "key": "a",
+      "label": "Approve"
+    },
+    {
+      "id": "alt-44",
+      "key": "b",
+      "label": "Keep the padding"
+    }
+  ],
+  "status": "open",
+  "title": "Forced-colour icon chip padding",
+  "why": "Minor visual pick."
+}

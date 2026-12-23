@@ -1,0 +1,46 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: One act has one name.\nProblem (goal): Every label says Stay Put, and a pin keeps its name.\nBased on (read): design notes one-act-four-names-notes.\nDeparts from: main (four names) — one name.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.",
+  "group": "board-wording",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 44,
+  "options": [
+    {
+      "gain": "One name.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-41",
+      "key": "a",
+      "label": "Approve",
+      "lose": "None found."
+    },
+    {
+      "gain": "Plain words.",
+      "how": "Switch to: Keep Where It Is.",
+      "id": "alt-41",
+      "key": "b",
+      "label": "Keep Where It Is",
+      "lose": "Another name to learn."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 41 of decision claude-picks",
+  "repo": "swlshiv/tile-windows",
+  "short": "Stay Put name",
+  "shown": [
+    {
+      "id": "keep-pick-41",
+      "key": "a",
+      "label": "Approve"
+    },
+    {
+      "id": "alt-41",
+      "key": "b",
+      "label": "Keep Where It Is"
+    }
+  ],
+  "status": "open",
+  "title": "One name: Stay Put",
+  "why": "Fewer names."
+}

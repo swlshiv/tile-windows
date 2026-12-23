@@ -1,0 +1,66 @@
+{
+  "added": "2026-12-03T14:09:39-06:00",
+  "context": "Goal: Every scene has a clear answer to Reset.\nProblem (goal): A scene made with Save As New has no starter in scenes.json, so Reset has nothing to put back. Storing its first layout would need a new config field per setup.\nBased on (read): reset-scene-notes item 11. Mockup and notes (not on main yet): branch reset-scene, docs/design/mockups/reset-scene.html and reset-scene-notes.md, draft PR 137: https://github.com/swlshiv/tile-windows/pull/137\nDeparts from: main (no Reset) — option A shows the item off with a reason; option B adds a config field.\nWaiting on: PR 137's build; the coordinator starts a builder after your answers.",
+  "group": "reset-scene",
+  "holds": "PR 137's build waits on this answer.",
+  "home": "PR 137",
+  "kind": "decision",
+  "n": 93,
+  "options": [
+    {
+      "gain": "You learn why; no new field.",
+      "how": "\"Evening was made with Save As New, so it has no starter layout. Undo steps back your edits.\"",
+      "id": "reset-4-first-layout-a-opt",
+      "key": "a",
+      "label": "Show it off, with the reason",
+      "lose": "The menu shows on every card; such scenes cannot be reset."
+    },
+    {
+      "gain": "Every scene can be reset.",
+      "how": "Save As New keeps a copy of its first layout per setup; Reset to First Layout uses it.",
+      "id": "reset-4-first-layout-b-opt",
+      "key": "b",
+      "label": "Store the first layout",
+      "lose": "A new config field and an upgrade."
+    },
+    {
+      "gain": "Quieter card.",
+      "how": "No item and no menu button unless Follow Again applies.",
+      "id": "reset-4-first-layout-c-opt",
+      "key": "c",
+      "label": "Hide the item",
+      "lose": "A missing control with no reason."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": [
+    "item 11 of reset-scene-notes (PR 137)",
+    "PR 137"
+  ],
+  "repo": "swlshiv/tile-windows",
+  "short": "Reset for new scenes",
+  "shown": [
+    {
+      "id": "reset-4-first-layout-a-opt",
+      "key": "a",
+      "label": "Show it off, with the reason"
+    },
+    {
+      "id": "reset-4-first-layout-b-opt",
+      "key": "b",
+      "label": "Store the first layout"
+    },
+    {
+      "id": "reset-4-first-layout-c-opt",
+      "key": "c",
+      "label": "Hide the item"
+    }
+  ],
+  "status": "open",
+  "stops": [
+    "PR #137"
+  ],
+  "title": "Scenes made with Save As New",
+  "why": "The notes pick it: honest and no schema change."
+}

@@ -1,0 +1,46 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: The label never covers the circle.\nProblem (goal): The Put Behind label never overlaps the circle: longest text that fits, else an icon, else hidden.\nBased on (read): decision stack-and-lock.\nDeparts from: main (none) — adaptive label.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.",
+  "group": "stack-and-lock",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 69,
+  "options": [
+    {
+      "gain": "Never overlaps.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-67",
+      "key": "a",
+      "label": "Approve",
+      "lose": "May hide text."
+    },
+    {
+      "gain": "Always explicit.",
+      "how": "Switch to: Label must say Behind.",
+      "id": "alt-67",
+      "key": "b",
+      "label": "Label must say Behind",
+      "lose": "May overlap."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 67 of decision claude-picks",
+  "repo": "swlshiv/tile-windows",
+  "short": "Put Behind label",
+  "shown": [
+    {
+      "id": "keep-pick-67",
+      "key": "a",
+      "label": "Approve"
+    },
+    {
+      "id": "alt-67",
+      "key": "b",
+      "label": "Label must say Behind"
+    }
+  ],
+  "status": "open",
+  "title": "Put Behind label fitting",
+  "why": "No overlap."
+}

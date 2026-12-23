@@ -1,0 +1,46 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: Dragging a line does what you expect.\nProblem (goal): Shift+drag moves the whole column line; a plain drag moves the row only. Not approved for Shift.\nBased on (read): decision layout-free.\nDeparts from: decision layout-free (keys unnamed) — Shift for the column line.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.",
+  "group": "layout-free-split",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 54,
+  "options": [
+    {
+      "gain": "Quick both ways.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-51",
+      "key": "a",
+      "label": "Approve",
+      "lose": "Needs Shift."
+    },
+    {
+      "gain": "Your choice of key.",
+      "how": "Switch to: Other keys.",
+      "id": "alt-51",
+      "key": "b",
+      "label": "Other keys",
+      "lose": "Needs a new key choice."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 51 of decision claude-picks",
+  "repo": "swlshiv/tile-windows",
+  "short": "Shift+drag a line",
+  "shown": [
+    {
+      "id": "keep-pick-51",
+      "key": "a",
+      "label": "Approve"
+    },
+    {
+      "id": "alt-51",
+      "key": "b",
+      "label": "Other keys"
+    }
+  ],
+  "status": "open",
+  "title": "Shift+drag moves the column line",
+  "why": "Shift is the usual modifier."
+}

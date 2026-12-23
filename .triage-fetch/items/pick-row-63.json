@@ -1,0 +1,46 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: Stacks and locks look and work as designed.\nProblem (goal): Picks 1-16 (split bottom band, labels by width, padlock on every tile, stack badge bottom-left, stack edge, lock switch, keys L and B, board hint) were mostly approved 2026-11-11 11:16 CST; keys L and B have no ruling.\nBased on (read): design notes stack-and-lock-notes, items 1-16.\nDeparts from: decision stack-and-lock (open picks approved) — confirms keys L and B.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.",
+  "group": "stack-and-lock",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 65,
+  "options": [
+    {
+      "gain": "Settled.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-63",
+      "key": "a",
+      "label": "Approve keys L and B",
+      "lose": "Keys are mine."
+    },
+    {
+      "gain": "Your keys.",
+      "how": "Switch to: Different keys.",
+      "id": "alt-63",
+      "key": "b",
+      "label": "Different keys",
+      "lose": "Needs a new pick."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 63 of decision claude-picks",
+  "repo": "swlshiv/tile-windows",
+  "short": "Designer picks 1-16",
+  "shown": [
+    {
+      "id": "keep-pick-63",
+      "key": "a",
+      "label": "Approve keys L and B"
+    },
+    {
+      "id": "alt-63",
+      "key": "b",
+      "label": "Different keys"
+    }
+  ],
+  "status": "open",
+  "title": "Stack and lock designer picks 1-16",
+  "why": "Rest was approved."
+}

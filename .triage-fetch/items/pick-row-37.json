@@ -1,0 +1,46 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: The bay list is not cluttered with repeats.\nProblem (goal): A reason counts as shared when more than half the shown windows share it; on by default; a capped list counts only visible windows. Pending your confirm.\nBased on (read): decision bay-list.\nDeparts from: decision bay-list (reason per chip) — shows one shared reason.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.",
+  "group": "board-wording",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 40,
+  "options": [
+    {
+      "gain": "One line instead of many.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-37",
+      "key": "a",
+      "label": "Approve",
+      "lose": "A minority's reason is on the chip."
+    },
+    {
+      "gain": "Always exact.",
+      "how": "Switch to: A reason under each chip.",
+      "id": "alt-37",
+      "key": "b",
+      "label": "A reason under each chip",
+      "lose": "Repeated text."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 37 of decision claude-picks",
+  "repo": "swlshiv/tile-windows",
+  "short": "Shared reason rule",
+  "shown": [
+    {
+      "id": "keep-pick-37",
+      "key": "a",
+      "label": "Approve"
+    },
+    {
+      "id": "alt-37",
+      "key": "b",
+      "label": "A reason under each chip"
+    }
+  ],
+  "status": "open",
+  "title": "Shared reason: more than half",
+  "why": "Less clutter."
+}

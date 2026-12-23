@@ -1,0 +1,50 @@
+{
+  "added": "2026-12-03T12:42:00-06:00",
+  "context": "Goal: The layout your sign-in run set up is not undone by a later unlock.\nProblem (goal): Decision triggers says the first unlock of the day applies Default. Right after a sign-in run that would undo it.\nBased on (read): open-missing-apps-notes item 14; decision triggers. Mockup and notes (not on main yet): branch open-missing-apps, docs/design/mockups/open-missing-apps.html and open-missing-apps-notes.md, draft PR 133: https://github.com/swlshiv/tile-windows/pull/133.\nDeparts from: decision triggers (first unlock of the day applies Default) — option A counts a sign-in run as the day's first desk apply.\nWaiting on: PR 133's build; the coordinator starts a builder after your answers.",
+  "group": "open-missing-apps",
+  "holds": "PR 133's build waits on this answer.",
+  "home": "PR 133",
+  "kind": "decision",
+  "n": 82,
+  "options": [
+    {
+      "gain": "The sign-in layout stays.",
+      "how": "The sign-in run sets deskDay.",
+      "id": "oma-14-first-apply-a-opt",
+      "key": "a",
+      "label": "A sign-in run counts as the first desk apply",
+      "lose": "Default's first-unlock run is skipped on days with a sign-in run."
+    },
+    {
+      "gain": "Triggers keep their old meaning.",
+      "how": "Default runs on the first unlock after a sign-in run.",
+      "id": "oma-14-first-apply-b-opt",
+      "key": "b",
+      "label": "Leave both",
+      "lose": "The sign-in layout is replaced by Default."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "item 14 of open-missing-apps-notes (PR 133)",
+  "repo": "swlshiv/tile-windows",
+  "short": "Sign-in vs Default",
+  "shown": [
+    {
+      "id": "oma-14-first-apply-a-opt",
+      "key": "a",
+      "label": "A sign-in run counts as the first desk apply"
+    },
+    {
+      "id": "oma-14-first-apply-b-opt",
+      "key": "b",
+      "label": "Leave both"
+    }
+  ],
+  "status": "open",
+  "stops": [
+    "PR #133"
+  ],
+  "title": "Sign-in run and Return to the Desk",
+  "why": "The notes pick it so the morning layout is not undone."
+}

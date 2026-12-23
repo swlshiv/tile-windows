@@ -1,0 +1,46 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: Setups keep their layouts when you plug the same monitors back in.\nProblem (goal): Monitors are keyed by hardware ID; a setup is the sorted set of IDs; each setup has its own layout.\nBased on (read): decision monitor-setups.\nDeparts from: main (one shared layout) — keys by hardware ID with a layout per setup.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.",
+  "group": "monitor-setups",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 21,
+  "options": [
+    {
+      "gain": "Same monitors, same layout.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-18",
+      "key": "a",
+      "label": "Approve",
+      "lose": "Monitors with no ID need a fallback."
+    },
+    {
+      "gain": "Works with no ID.",
+      "how": "Switch to: Name and size as the key, shared layouts.",
+      "id": "alt-18",
+      "key": "b",
+      "label": "Name and size as the key, shared layouts",
+      "lose": "Two same-size monitors blur."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 18 of decision claude-picks",
+  "repo": "swlshiv/tile-windows",
+  "short": "Monitor key",
+  "shown": [
+    {
+      "id": "keep-pick-18",
+      "key": "a",
+      "label": "Approve"
+    },
+    {
+      "id": "alt-18",
+      "key": "b",
+      "label": "Name and size as the key, shared layouts"
+    }
+  ],
+  "status": "open",
+  "title": "How monitors and setups are keyed",
+  "why": "Hardware ID is stable across ports."
+}

@@ -1,0 +1,46 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: Pins never silently disappear.\nProblem (goal): A window behind takes the pin unlocked; a resize that covers a closed window's pin removes it with a Drop Note; a merge sends windows to the list; a merge is blocked on locked picks.\nBased on (read): decision stack-and-lock.\nDeparts from: main (no pins) — these rules.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.",
+  "group": "stack-and-lock",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 68,
+  "options": [
+    {
+      "gain": "Clear and noted.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-66",
+      "key": "a",
+      "label": "Approve",
+      "lose": "Closed pins drop."
+    },
+    {
+      "gain": "Nothing lost.",
+      "how": "Switch to: Keep closed pins.",
+      "id": "alt-66",
+      "key": "b",
+      "label": "Keep closed pins",
+      "lose": "Stale pins."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 66 of decision claude-picks",
+  "repo": "swlshiv/tile-windows",
+  "short": "Pins on resize and merge",
+  "shown": [
+    {
+      "id": "keep-pick-66",
+      "key": "a",
+      "label": "Approve"
+    },
+    {
+      "id": "alt-66",
+      "key": "b",
+      "label": "Keep closed pins"
+    }
+  ],
+  "status": "open",
+  "title": "Pins on resize, merge and drop",
+  "why": "Drop Note tells you."
+}

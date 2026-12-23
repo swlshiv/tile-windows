@@ -1,0 +1,46 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: Layout Free builds without waiting on you.\nProblem (goal): S halves only; G live gap fill on Free Layout monitors only; K see row 59; M none.\nBased on (read): plan layout-free-build; decision layout-free.\nDeparts from: decision layout-free (S, G, K, M open) — adopts these defaults.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.",
+  "group": "layout-free-split",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 55,
+  "options": [
+    {
+      "gain": "Builds proceed.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-52",
+      "key": "a",
+      "label": "Approve",
+      "lose": "Narrower than a full menu."
+    },
+    {
+      "gain": "More power.",
+      "how": "Switch to: A full menu, grid scenes.",
+      "id": "alt-52",
+      "key": "b",
+      "label": "A full menu, grid scenes",
+      "lose": "More to build."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 52 of decision claude-picks",
+  "repo": "swlshiv/tile-windows",
+  "short": "Build defaults S G K M",
+  "shown": [
+    {
+      "id": "keep-pick-52",
+      "key": "a",
+      "label": "Approve"
+    },
+    {
+      "id": "alt-52",
+      "key": "b",
+      "label": "A full menu, grid scenes"
+    }
+  ],
+  "status": "open",
+  "title": "Build defaults for questions S, G, K, M",
+  "why": "Smallest build that works."
+}

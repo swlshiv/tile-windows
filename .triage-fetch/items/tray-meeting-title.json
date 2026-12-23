@@ -1,0 +1,46 @@
+{
+  "added": "2026-12-03T12:42:00-06:00",
+  "context": "Goal: The panel tells you which meeting is next.\nProblem (goal): agenda.json has no meeting title, so the panel would say \"Teams meeting at 2:30 PM, in 25 min\". A real title needs the morning task to write one into agenda.json.\nBased on (read): tray-panel-notes item 12; README agenda.json. Mockup and notes (not on main yet): branch tray-panel, docs/design/mockups/tray-panel.html and tray-panel-notes.md, draft PR 132: https://github.com/swlshiv/tile-windows/pull/132.\nDeparts from: README agenda.json (start, end, attendees, teams, showAs; no title) — option A adds a title the morning task writes.\nWaiting on: nothing stopped; the coordinator builds with no title unless you pick A.",
+  "group": "tray-panel",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 78,
+  "options": [
+    {
+      "gain": "The panel names the meeting.",
+      "how": "The morning task's prompt adds a title field to agenda.json; the panel shows it.",
+      "id": "tray-meeting-title-a-opt",
+      "key": "a",
+      "label": "Morning task writes the title",
+      "lose": "A longer morning prompt; titles may be private text on screen."
+    },
+    {
+      "gain": "Nothing for the morning task to change.",
+      "how": "The panel shows time and people.",
+      "id": "tray-meeting-title-b-opt",
+      "key": "b",
+      "label": "No title",
+      "lose": "Less specific."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "b",
+  "ref": "item 12 of tray-panel-notes (PR 132)",
+  "repo": "swlshiv/tile-windows",
+  "short": "Meeting title source",
+  "shown": [
+    {
+      "id": "tray-meeting-title-a-opt",
+      "key": "a",
+      "label": "Morning task writes the title"
+    },
+    {
+      "id": "tray-meeting-title-b-opt",
+      "key": "b",
+      "label": "No title"
+    }
+  ],
+  "status": "open",
+  "title": "Next meeting's title on the panel",
+  "why": "The notes draw it without a title; a title can come later."
+}

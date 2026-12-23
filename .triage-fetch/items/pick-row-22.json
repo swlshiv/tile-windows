@@ -1,0 +1,46 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: The ultrawide trigger finds your wide screen.\nProblem (goal): The grid trigger ultrawide means whichever monitor holds the wide role.\nBased on (read): decision monitor-setups.\nDeparts from: main (fixed ultrawide default) — follows the wide role.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.",
+  "group": "monitor-setups",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 25,
+  "options": [
+    {
+      "gain": "Works for any wide monitor.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-22",
+      "key": "a",
+      "label": "Approve",
+      "lose": "Differs from the old default."
+    },
+    {
+      "gain": "No change.",
+      "how": "Switch to: Keep the old default.",
+      "id": "alt-22",
+      "key": "b",
+      "label": "Keep the old default",
+      "lose": "Wrong monitor on some desks."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 22 of decision claude-picks",
+  "repo": "swlshiv/tile-windows",
+  "short": "Ultrawide trigger",
+  "shown": [
+    {
+      "id": "keep-pick-22",
+      "key": "a",
+      "label": "Approve"
+    },
+    {
+      "id": "alt-22",
+      "key": "b",
+      "label": "Keep the old default"
+    }
+  ],
+  "status": "open",
+  "title": "Grid trigger ultrawide",
+  "why": "It follows the role you already set."
+}

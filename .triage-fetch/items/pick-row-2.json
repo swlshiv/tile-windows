@@ -1,0 +1,33 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: Undo does what you expect and says when it cannot.\nProblem (goal): Undo's scope was my pick: it restores moved windows and the scene the run changed, stays until the next run or a restart, with no timer, and counts as your own move.\nBased on (read): decision run-undo.\nDeparts from: decision run-undo (no scope stated) — records Undo as windows plus scene, no timer, stale Undo says so.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.\nOnly one option: no alternative is named in the row.",
+  "group": "undo-notices",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 9,
+  "options": [
+    {
+      "gain": "One Undo that matches the run; no timer to race.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-2",
+      "key": "a",
+      "label": "Approve",
+      "lose": "A stale Undo can sit around until the next run."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 2 of decision claude-picks",
+  "repo": "swlshiv/tile-windows",
+  "short": "What Undo restores",
+  "shown": [
+    {
+      "id": "keep-pick-2",
+      "key": "a",
+      "label": "Approve"
+    }
+  ],
+  "status": "open",
+  "title": "What Undo restores and how long",
+  "why": "No alternative was named, and it follows your Undo ruling."
+}

@@ -1,0 +1,46 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: You can undo a declined setup.\nProblem (goal): A control in Monitors and Setups clears a remembered no; the toast offers Add It Back.\nBased on (read): PR 123; notes setup-added-notice-notes, items 5 and 8.\nDeparts from: main (no remembered no) — adds the control and the button.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.",
+  "group": "monitor-setups",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 38,
+  "options": [
+    {
+      "gain": "A no is reversible.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-35",
+      "key": "a",
+      "label": "Approve",
+      "lose": "One more button."
+    },
+    {
+      "gain": "Less UI.",
+      "how": "Switch to: No button after.",
+      "id": "alt-35",
+      "key": "b",
+      "label": "No button after",
+      "lose": "A no is permanent."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 35 of decision claude-picks; PR 123",
+  "repo": "swlshiv/tile-windows",
+  "short": "Add It Back",
+  "shown": [
+    {
+      "id": "keep-pick-35",
+      "key": "a",
+      "label": "Approve"
+    },
+    {
+      "id": "alt-35",
+      "key": "b",
+      "label": "No button after"
+    }
+  ],
+  "status": "open",
+  "title": "Clear a remembered no, Add It Back",
+  "why": "Reversible choices are better."
+}

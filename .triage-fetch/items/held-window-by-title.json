@@ -1,0 +1,49 @@
+{
+  "added": "2026-12-03T14:24:00-06:00",
+  "context": "Goal: after you restart an app or reboot, fill-empty-cells keeps your windows in their cells.\nProblem (goal): after any restart every saved window handle is dead, so held windows dropped to Stay Put. You reported it at 12:22 CST 2026-11-30: \"fill empty cells immediately empties the board rather than leaving everything in place\". PR 127 fixes it by matching the exact title. The check at test/stack-lock.ps1 lines 979-983 on main says the opposite: a held entry with a dead handle leaves its cell empty even when a window has the exact same title (\"A stale handle holds no window...\"). That check was Claude's pick; no ruling of yours backs it.\nBased on (read): test/stack-lock.ps1 lines 979-983; PR 127; your report fb-1222-1.\nDeparts from: test/stack-lock.ps1 (a dead handle never matches) — option A changes it to an exact-title match.\nWaiting on: PR #127's merge; the coordinator re-points the check or drops the title match on your answer.",
+  "holds": "PR #127 waits on this answer.",
+  "home": "PR 127",
+  "kind": "decision",
+  "n": 95,
+  "options": [
+    {
+      "gain": "Held windows survive a restart.",
+      "how": "The exact-title window takes the cell (1005 on slot 1), and a new sibling case checks that a dead handle whose title no window has leaves the cell empty.",
+      "id": "repoint-check",
+      "key": "a",
+      "label": "Re-point the check: exact title takes the cell",
+      "lose": "A different window with the identical title could take the cell."
+    },
+    {
+      "gain": "A cell never takes a window by title alone.",
+      "how": "Remove the title match from PR 127; the old check stays.",
+      "id": "keep-old-rule",
+      "key": "b",
+      "label": "Keep the old rule, drop the title match",
+      "lose": "Every held window still drops to Stay Put after a restart, so the bug stays."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "PR #127; test/stack-lock.ps1 lines 979-983; your report fb-1222-1 (12:22 CST 2026-11-30)",
+  "repo": "swlshiv/tile-windows",
+  "short": "Held window by title",
+  "shown": [
+    {
+      "id": "repoint-check",
+      "key": "a",
+      "label": "Re-point the check: exact title takes the cell"
+    },
+    {
+      "id": "keep-old-rule",
+      "key": "b",
+      "label": "Keep the old rule, drop the title match"
+    }
+  ],
+  "status": "open",
+  "stops": [
+    "PR #127"
+  ],
+  "title": "After a restart, can a held window find its cell again by its exact title?",
+  "why": "It fixes the restart bug you reported, and the old check was not your ruling."
+}

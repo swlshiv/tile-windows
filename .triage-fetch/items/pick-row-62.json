@@ -1,0 +1,33 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: An open half explains itself.\nProblem (goal): An open half shows Zone fills last.\nBased on (read): PR 74.\nDeparts from: main (no label) — adds it.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.\nOnly one option: no alternative is named in the row.",
+  "group": "layout-free-split",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 64,
+  "options": [
+    {
+      "gain": "Explains order.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-62",
+      "key": "a",
+      "label": "Approve",
+      "lose": "None found."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 62 of decision claude-picks; PR 74",
+  "repo": "swlshiv/tile-windows",
+  "short": "Open half label",
+  "shown": [
+    {
+      "id": "keep-pick-62",
+      "key": "a",
+      "label": "Approve"
+    }
+  ],
+  "status": "open",
+  "title": "Open half shows Zone fills last",
+  "why": "No alternative named."
+}

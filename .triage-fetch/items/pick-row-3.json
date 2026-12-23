@@ -1,0 +1,33 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: Notices name apps the way your scenes do.\nProblem (goal): App names come from scenes.json; the run notice is a toast when the Start shortcut exists, else the tray balloon. No answer from you on record.\nBased on (read): decision run-undo.\nDeparts from: decision run-undo (silent on names) — records names from scenes.json and the toast-or-balloon fallback.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.\nOnly one option: no alternative is named in the row.",
+  "group": "undo-notices",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 10,
+  "options": [
+    {
+      "gain": "Names match your scenes; works without the shortcut.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-3",
+      "key": "a",
+      "label": "Approve",
+      "lose": "Balloon has no Undo button."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 3 of decision claude-picks",
+  "repo": "swlshiv/tile-windows",
+  "short": "App names and toast kind",
+  "shown": [
+    {
+      "id": "keep-pick-3",
+      "key": "a",
+      "label": "Approve"
+    }
+  ],
+  "status": "open",
+  "title": "App names and toast or balloon",
+  "why": "Nothing else is named and it keeps Undo where Windows allows it."
+}

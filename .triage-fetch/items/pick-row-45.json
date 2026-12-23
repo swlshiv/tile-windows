@@ -1,0 +1,46 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: Agents never move your real windows.\nProblem (goal): tile.ps1 refuses to move windows when CLAUDECODE is set.\nBased on (read): decision live-move-guard.\nDeparts from: main (no guard) — refuses live moves under agents.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.",
+  "group": "process-only",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 48,
+  "options": [
+    {
+      "gain": "Protects your desktop.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-45",
+      "key": "a",
+      "label": "Approve",
+      "lose": "Agent runs of tile.ps1 fail."
+    },
+    {
+      "gain": "Fewer refusals.",
+      "how": "Switch to: A suite-only guard.",
+      "id": "alt-45",
+      "key": "b",
+      "label": "A suite-only guard",
+      "lose": "Agents could move windows."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 45 of decision claude-picks",
+  "repo": "swlshiv/tile-windows",
+  "short": "CLAUDECODE guard",
+  "shown": [
+    {
+      "id": "keep-pick-45",
+      "key": "a",
+      "label": "Approve"
+    },
+    {
+      "id": "alt-45",
+      "key": "b",
+      "label": "A suite-only guard"
+    }
+  ],
+  "status": "open",
+  "title": "tile.ps1 refuses live moves for agents",
+  "why": "Protects your windows."
+}

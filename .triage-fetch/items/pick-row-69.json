@@ -1,0 +1,47 @@
+{
+  "added": "2026-12-03T12:20:00-06:00",
+  "context": "Goal: a locked tile behaves predictably.\nProblem (goal): after Move It, a locked tile stays locked in its new cell. The design notes record your grant on 2026-11-16 around 09:05 CST, but the sweep found no answer from you, so please confirm.\nBased on (notes): stack-tweaks-notes item 14.\nDeparts from: decision stack-and-lock (lock set per tile) — confirms the lock moves with the tile.\nWaiting on: nothing stopped; the coordinator records your answer.",
+  "group": "stack-and-lock",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 6,
+  "options": [
+    {
+      "gain": "You moved it on purpose; it stays where you put it.",
+      "how": "The lock moves with the tile.",
+      "id": "stays-locked",
+      "key": "a",
+      "label": "Stays locked in its new cell",
+      "lose": "You must unlock it to let it move again."
+    },
+    {
+      "gain": "No stale locks.",
+      "how": "Moving a tile clears its lock.",
+      "id": "move-unlocks",
+      "key": "b",
+      "label": "Move It unlocks it",
+      "lose": "You must lock it again after each move."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "rank": 6,
+  "recommended": "a",
+  "ref": "row 69 of decision claude-picks; decision stack-and-lock; stack-tweaks-notes item 14",
+  "repo": "swlshiv/tile-windows",
+  "short": "Lock after Move It",
+  "shown": [
+    {
+      "id": "stays-locked",
+      "key": "a",
+      "label": "Stays locked in its new cell"
+    },
+    {
+      "id": "move-unlocks",
+      "key": "b",
+      "label": "Move It unlocks it"
+    }
+  ],
+  "status": "open",
+  "title": "Locked tile after Move It",
+  "why": "The design notes record your grant for this."
+}

@@ -1,0 +1,33 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: Live tests run only when you ask.\nProblem (goal): The skill sets TILE_TEST_ALLOW_LIVE=1 for one command, when you ask.\nBased on (read): decision live-move-guard.\nDeparts from: main (no flag) — one-command flag on your ask.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.\nOnly one option: no alternative is named in the row.",
+  "group": "process-only",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 50,
+  "options": [
+    {
+      "gain": "You stay in control.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-47",
+      "key": "a",
+      "label": "Approve",
+      "lose": "Needs your ask."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 47 of decision claude-picks",
+  "repo": "swlshiv/tile-windows",
+  "short": "Live flag by the skill",
+  "shown": [
+    {
+      "id": "keep-pick-47",
+      "key": "a",
+      "label": "Approve"
+    }
+  ],
+  "status": "open",
+  "title": "TILE_TEST_ALLOW_LIVE for one command",
+  "why": "No alternative named."
+}

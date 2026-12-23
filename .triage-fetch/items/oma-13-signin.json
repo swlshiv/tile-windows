@@ -1,0 +1,50 @@
+{
+  "added": "2026-12-03T12:42:00-06:00",
+  "context": "Goal: Your morning layout opens and places itself at sign-in.\nProblem (goal): Nothing applies at sign-in today. The sign-in run would open the scene's apps and place windows once per sign-in, after a wait of N seconds (default 30, at most 300).\nBased on (read): open-missing-apps-notes item 13. Mockup and notes (not on main yet): branch open-missing-apps, docs/design/mockups/open-missing-apps.html and open-missing-apps-notes.md, draft PR 133: https://github.com/swlshiv/tile-windows/pull/133.\nDeparts from: tray.ps1 Step-Tray (skips the setup scene on its first tick) — option A adds a Sign-In trigger with a setup and a wait.\nWaiting on: PR 133's build; the coordinator starts a builder after your answers.",
+  "group": "open-missing-apps",
+  "holds": "PR 133's build waits on this answer.",
+  "home": "PR 133",
+  "kind": "decision",
+  "n": 81,
+  "options": [
+    {
+      "gain": "Desk and Laptop Only each get their own morning.",
+      "how": "On (a setup, or Any Setup) and Wait N s, in a new Sign-In group.",
+      "id": "oma-13-signin-a-opt",
+      "key": "a",
+      "label": "A new Sign-In trigger",
+      "lose": "One more trigger."
+    },
+    {
+      "gain": "Fewer controls.",
+      "how": "A box on Use This Scene on This Setup.",
+      "id": "oma-13-signin-b-opt",
+      "key": "b",
+      "label": "An Also at Sign-In box",
+      "lose": "Sign-in then needs the setup trigger on, which also moves windows on every plug-in."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "item 13 of open-missing-apps-notes (PR 133)",
+  "repo": "swlshiv/tile-windows",
+  "short": "Sign-in trigger",
+  "shown": [
+    {
+      "id": "oma-13-signin-a-opt",
+      "key": "a",
+      "label": "A new Sign-In trigger"
+    },
+    {
+      "id": "oma-13-signin-b-opt",
+      "key": "b",
+      "label": "An Also at Sign-In box"
+    }
+  ],
+  "status": "open",
+  "stops": [
+    "PR #133"
+  ],
+  "title": "A sign-in trigger",
+  "why": "The notes pick it; sign-in stays separate from plug-in moves."
+}

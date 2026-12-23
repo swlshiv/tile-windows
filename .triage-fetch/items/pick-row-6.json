@@ -1,0 +1,47 @@
+{
+  "added": "2026-12-03T12:20:00-06:00",
+  "context": "Goal: every automated act that changes what you see or have ships an Undo notice.\nProblem (rule): autosave writes every board edit straight away with no Undo notice. I judged the board's header Undo enough, but that conflicts with your 13:07 CST 2026-11-23 ruling.\nBased on (read): decision run-undo; PR 117.\nDeparts from: main (autosave, header Undo only) — option A adds an Undo notice after each autosave.\nWaiting on: nothing stopped; the coordinator files your answer.",
+  "group": "undo-notices",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 3,
+  "options": [
+    {
+      "gain": "Your ruling holds with no exceptions.",
+      "how": "Each saved edit shows a short notice with Undo.",
+      "id": "notice-each-save",
+      "key": "a",
+      "label": "Undo notice after each autosave",
+      "lose": "A notice on every edit, which may be noisy."
+    },
+    {
+      "gain": "No notice noise while you edit.",
+      "how": "The board's Undo button steps back your edits; no notice.",
+      "id": "header-undo",
+      "key": "b",
+      "label": "Keep the header Undo only",
+      "lose": "One exception to your Undo ruling, though the edits are your own."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "rank": 3,
+  "recommended": "b",
+  "ref": "row 6 of decision claude-picks; PR 117 (autosave)",
+  "repo": "swlshiv/tile-windows",
+  "short": "Undo after autosave",
+  "shown": [
+    {
+      "id": "notice-each-save",
+      "key": "a",
+      "label": "Undo notice after each autosave"
+    },
+    {
+      "id": "header-undo",
+      "key": "b",
+      "label": "Keep the header Undo only"
+    }
+  ],
+  "status": "open",
+  "title": "Undo after an autosave",
+  "why": "Autosave saves your own edits, not an automated act, and header Undo already reverses them; a notice per edit is noise."
+}

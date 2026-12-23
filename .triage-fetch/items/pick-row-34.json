@@ -1,0 +1,46 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: A setup you said no to stays explained.\nProblem (goal): A declined setup shows Not added. A board change here adds it.; a board edit re-adds it.\nBased on (read): PR 123; notes setup-added-notice-notes, item 7.\nDeparts from: main (no decline) — adds the line and re-add on edit.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.",
+  "group": "monitor-setups",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 37,
+  "options": [
+    {
+      "gain": "You can re-add by editing.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-34",
+      "key": "a",
+      "label": "Approve",
+      "lose": "An edit adds a setup you declined."
+    },
+    {
+      "gain": "Simpler.",
+      "how": "Switch to: A silent re-add, or refuse edits.",
+      "id": "alt-34",
+      "key": "b",
+      "label": "A silent re-add, or refuse edits",
+      "lose": "No explanation."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 34 of decision claude-picks; PR 123",
+  "repo": "swlshiv/tile-windows",
+  "short": "Declined setup line",
+  "shown": [
+    {
+      "id": "keep-pick-34",
+      "key": "a",
+      "label": "Approve"
+    },
+    {
+      "id": "alt-34",
+      "key": "b",
+      "label": "A silent re-add, or refuse edits"
+    }
+  ],
+  "status": "open",
+  "title": "A declined setup's strip line",
+  "why": "Edits show intent."
+}

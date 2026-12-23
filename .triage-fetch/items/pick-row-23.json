@@ -1,0 +1,46 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: Windows from a missing screen are not lost.\nProblem (goal): A monitor's windows go to Stay Put as Its screen is unplugged; a window pinned to a role no monitor holds goes there too. You ruled item 9; the extension is not approved.\nBased on (read): decision monitor-setups, owner item 9.\nDeparts from: decision monitor-setups item 9 — extends it to role-pinned windows.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.",
+  "group": "monitor-setups",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 26,
+  "options": [
+    {
+      "gain": "One place for orphans.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-23",
+      "key": "a",
+      "label": "Approve the extension",
+      "lose": "Stay Put fills up."
+    },
+    {
+      "gain": "Clear separation.",
+      "how": "Switch to: A Missing list.",
+      "id": "alt-23",
+      "key": "b",
+      "label": "A Missing list",
+      "lose": "A new list to build."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 23 of decision claude-picks",
+  "repo": "swlshiv/tile-windows",
+  "short": "Unplugged to Stay Put",
+  "shown": [
+    {
+      "id": "keep-pick-23",
+      "key": "a",
+      "label": "Approve the extension"
+    },
+    {
+      "id": "alt-23",
+      "key": "b",
+      "label": "A Missing list"
+    }
+  ],
+  "status": "open",
+  "title": "Unplugged monitors go to Stay Put",
+  "why": "One place for displaced windows is simpler."
+}

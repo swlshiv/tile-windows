@@ -1,0 +1,46 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: Draw Zone is easy to find and use.\nProblem (goal): The armed Draw Zone button stays pressed; hints name the zones; Pick Cells by Menu is offered; a blue dashed cue shows.\nBased on (read): design notes draw-zone-hard-to-find-notes, items 1-5.\nDeparts from: main (hard to find) — adds the cues.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.",
+  "group": "board-wording",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 46,
+  "options": [
+    {
+      "gain": "Guided.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-43",
+      "key": "a",
+      "label": "Approve",
+      "lose": "More chrome."
+    },
+    {
+      "gain": "Direct.",
+      "how": "Switch to: A dialog at once.",
+      "id": "alt-43",
+      "key": "b",
+      "label": "A dialog at once",
+      "lose": "Interrupts."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 43 of decision claude-picks",
+  "repo": "swlshiv/tile-windows",
+  "short": "Draw Zone hints",
+  "shown": [
+    {
+      "id": "keep-pick-43",
+      "key": "a",
+      "label": "Approve"
+    },
+    {
+      "id": "alt-43",
+      "key": "b",
+      "label": "A dialog at once"
+    }
+  ],
+  "status": "open",
+  "title": "Draw Zone discoverability",
+  "why": "Cues help without blocking."
+}

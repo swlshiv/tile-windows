@@ -1,0 +1,46 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: An upgrade toast tells you what it added and lets you reverse it.\nProblem (goal): The upgrade toast reads Starter scenes added; its Undo removes only scenes left unchanged and has no timer.\nBased on (read): PR 123; notes config-upgrade-notice-notes, items 2, 4-6 and 8.\nDeparts from: main (no toast) — adds the toast; Undo removes only unchanged scenes.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.",
+  "group": "undo-notices",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 16,
+  "options": [
+    {
+      "gain": "Undo never deletes scenes you edited.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-12",
+      "key": "a",
+      "label": "Approve",
+      "lose": "Edited starter scenes stay."
+    },
+    {
+      "gain": "Undo removes everything added.",
+      "how": "Switch to: Remove all, with a timer.",
+      "id": "alt-12",
+      "key": "b",
+      "label": "Remove all, with a timer",
+      "lose": "Can delete scenes you changed."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 12 of decision claude-picks; PR 123",
+  "repo": "swlshiv/tile-windows",
+  "short": "Starter-scenes toast",
+  "shown": [
+    {
+      "id": "keep-pick-12",
+      "key": "a",
+      "label": "Approve"
+    },
+    {
+      "id": "alt-12",
+      "key": "b",
+      "label": "Remove all, with a timer"
+    }
+  ],
+  "status": "open",
+  "title": "Starter scenes upgrade toast",
+  "why": "Never delete work you edited."
+}

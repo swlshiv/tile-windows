@@ -1,0 +1,46 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: A failed save is clear and fixable.\nProblem (goal): A refused save after a setup change shows an amber strip with Refresh; Apply or Refresh onto a new setup clears Undo; a monitor with no grid gets an Add a Grid button.\nBased on (read): decision monitor-setups.\nDeparts from: main (no strip) — adds the amber strip and button.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.",
+  "group": "monitor-setups",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 28,
+  "options": [
+    {
+      "gain": "Refresh is accurate.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-25",
+      "key": "a",
+      "label": "Approve",
+      "lose": "Undo is cleared on a new setup."
+    },
+    {
+      "gain": "Familiar wording.",
+      "how": "Switch to: Try Again.",
+      "id": "alt-25",
+      "key": "b",
+      "label": "Try Again",
+      "lose": "Retrying the same save fails again."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 25 of decision claude-picks",
+  "repo": "swlshiv/tile-windows",
+  "short": "Refused save strip",
+  "shown": [
+    {
+      "id": "keep-pick-25",
+      "key": "a",
+      "label": "Approve"
+    },
+    {
+      "id": "alt-25",
+      "key": "b",
+      "label": "Try Again"
+    }
+  ],
+  "status": "open",
+  "title": "Refused-save strip and Add a Grid",
+  "why": "Refresh reloads the real setup."
+}

@@ -1,0 +1,33 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: A single monitor with several roles still gets a usable grid.\nProblem (goal): A lone monitor with several roles gets its grid seeded in role order: wide, tall, laptop.\nBased on (read): decision monitor-setups.\nDeparts from: main (no seeding) — seeds in role order.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.\nOnly one option: no alternative is named in the row.",
+  "group": "monitor-setups",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 29,
+  "options": [
+    {
+      "gain": "Predictable start.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-26",
+      "key": "a",
+      "label": "Approve",
+      "lose": "Order is my choice."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 26 of decision claude-picks",
+  "repo": "swlshiv/tile-windows",
+  "short": "Seed grids by role",
+  "shown": [
+    {
+      "id": "keep-pick-26",
+      "key": "a",
+      "label": "Approve"
+    }
+  ],
+  "status": "open",
+  "title": "Lone monitor grid seeding",
+  "why": "No alternative named."
+}

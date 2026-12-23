@@ -1,0 +1,24 @@
+{
+  "added": "2026-12-03T12:20:00-06:00",
+  "context": "The list has 73 rows. Items 1-6 on this page cover rows 4, 5, 6, 13, 59 and 69. The rest are smaller picks.\nWhy yours: they are your calls; I took them for you and cannot approve my own picks (checked: no owner answer on record for these rows).",
+  "home": "decision claude-picks",
+  "kind": "task",
+  "links": [
+    {
+      "label": "decision claude-picks on main",
+      "url": "https://github.com/swlshiv/tile-windows/blob/main/decisions/claude-picks.md"
+    }
+  ],
+  "minutes": "15 min",
+  "n": 7,
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "ref": "decision claude-picks (picks Claude took for you)",
+  "short": "Review other picks",
+  "status": "closed",
+  "steps": [
+    "Open the list on GitHub (link below).",
+    "For each row you disagree with, note its number and say override, with the alternative the row names.",
+    "Reply in chat with the row numbers; silence on a row leaves it as is."
+  ],
+  "title": "Review the other picks Claude took for you"
+}

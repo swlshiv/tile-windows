@@ -1,0 +1,46 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: A tray an agent starts cannot move windows.\nProblem (goal): A tray or server started from an agent shell stays guarded.\nBased on (read): decision live-move-guard.\nDeparts from: main (unguarded) — stays guarded.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.",
+  "group": "process-only",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 49,
+  "options": [
+    {
+      "gain": "Same protection.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-46",
+      "key": "a",
+      "label": "Approve",
+      "lose": "Cannot test live."
+    },
+    {
+      "gain": "Can test live.",
+      "how": "Switch to: Unguarded.",
+      "id": "alt-46",
+      "key": "b",
+      "label": "Unguarded",
+      "lose": "Agents move windows."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 46 of decision claude-picks",
+  "repo": "swlshiv/tile-windows",
+  "short": "Agent-started tray",
+  "shown": [
+    {
+      "id": "keep-pick-46",
+      "key": "a",
+      "label": "Approve"
+    },
+    {
+      "id": "alt-46",
+      "key": "b",
+      "label": "Unguarded"
+    }
+  ],
+  "status": "open",
+  "title": "Tray from an agent shell stays guarded",
+  "why": "Protects your windows."
+}

@@ -1,0 +1,46 @@
+{
+  "added": "2026-12-03T12:42:00-06:00",
+  "context": "Goal: Every automated act that changes what you see or have ships an Undo notice.\nProblem (rule): The tray reads agenda.json for calls, sizes, offers and gaps. I left it without Undo. Your 13:07 CST 2026-11-23 ruling in decision run-undo asks for Undo on automated acts that change what you see or have. It only reads; any scene it applies is a run with Undo. install.ps1 is out of this list: you run it by hand, so it is not automated.\nBased on (read): decision run-undo, audit rows 8-12; your note on item 1 (12:35 CST).\nDeparts from: decision run-undo audit (no Undo) — option A adds an Undo notice for this act.\nWaiting on: nothing stopped; the coordinator builds the answer.",
+  "group": "undo-notices",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 86,
+  "options": [
+    {
+      "gain": "Your ruling holds for this act.",
+      "how": "A builder adds an Undo notice for this act.",
+      "id": "row4-reads-a-opt",
+      "key": "a",
+      "label": "Add Undo",
+      "lose": "One more notice."
+    },
+    {
+      "gain": "No extra notice.",
+      "how": "Keep it as built; record the approval.",
+      "id": "row4-reads-b-opt",
+      "key": "b",
+      "label": "No Undo",
+      "lose": "An exception to your Undo ruling."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "b",
+  "ref": "row 4 of decision claude-picks (split: Undo for agenda reads)",
+  "repo": "swlshiv/tile-windows",
+  "short": "Undo for agenda reads",
+  "shown": [
+    {
+      "id": "row4-reads-a-opt",
+      "key": "a",
+      "label": "Add Undo"
+    },
+    {
+      "id": "row4-reads-b-opt",
+      "key": "b",
+      "label": "No Undo"
+    }
+  ],
+  "status": "open",
+  "title": "Undo for the agenda reads",
+  "why": "It reads only."
+}

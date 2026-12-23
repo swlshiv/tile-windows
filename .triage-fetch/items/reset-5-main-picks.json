@@ -1,0 +1,53 @@
+{
+  "added": "2026-12-03T14:09:39-06:00",
+  "context": "Goal: Resetting a layout is easy to find and hard to do by mistake.\nProblem (goal): The designer picked: a \"Reset to Starter Layout\" item last in each card's ⋯ menu; layout only, on the plugged-in setup; a confirm dialog that starts on Cancel; then a toast with Undo (Undo lasts until Refresh, a setup change or closing the page).\nBased on (read): reset-scene-notes items 1, 2, 4, 6, 7 and 9. Mockup and notes (not on main yet): branch reset-scene, docs/design/mockups/reset-scene.html and reset-scene-notes.md, draft PR 137: https://github.com/swlshiv/tile-windows/pull/137\nDeparts from: app.html Follow Again (no confirm) — option A adds a confirm; option B resets at once, as Follow Again does.\nWaiting on: PR 137's build; the coordinator starts a builder after your answers.",
+  "group": "reset-scene",
+  "holds": "PR 137's build waits on this answer.",
+  "home": "PR 137",
+  "kind": "decision",
+  "n": 94,
+  "options": [
+    {
+      "gain": "A whole layout is one press from gone, so the confirm protects it.",
+      "how": "Menu item, dialog on Cancel, then a toast with Undo.",
+      "id": "reset-5-main-picks-a-opt",
+      "key": "a",
+      "label": "Approve with the confirm dialog",
+      "lose": "One more press."
+    },
+    {
+      "gain": "Matches Follow Again; faster.",
+      "how": "The press resets; the toast offers Undo.",
+      "id": "reset-5-main-picks-b-opt",
+      "key": "b",
+      "label": "Reset at once, no dialog",
+      "lose": "Undo ends at Refresh, so a slip can be lost."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": [
+    "items 1, 2, 4, 6, 7 and 9 of reset-scene-notes (PR 137)",
+    "PR 137"
+  ],
+  "repo": "swlshiv/tile-windows",
+  "short": "Reset main picks",
+  "shown": [
+    {
+      "id": "reset-5-main-picks-a-opt",
+      "key": "a",
+      "label": "Approve with the confirm dialog"
+    },
+    {
+      "id": "reset-5-main-picks-b-opt",
+      "key": "b",
+      "label": "Reset at once, no dialog"
+    }
+  ],
+  "status": "open",
+  "stops": [
+    "PR #137"
+  ],
+  "title": "Confirm how Reset works",
+  "why": "A built layout is lost if Undo expires; the notes pick the dialog."
+}

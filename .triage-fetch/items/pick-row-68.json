@@ -1,0 +1,46 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: The swap circle is easy to hit and does not crowd.\nProblem (goal): The swap circle is 50% of the block's short side (28-64 px); inside swaps, the rest puts behind. The circle is ruled; its size is not.\nBased on (read): decision stack-and-lock; design notes stack-tweaks-notes, item 2.\nDeparts from: decision stack-and-lock (circle) — sets 50%.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.",
+  "group": "stack-and-lock",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 70,
+  "options": [
+    {
+      "gain": "Compact.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-68",
+      "key": "a",
+      "label": "50%",
+      "lose": "Smaller target."
+    },
+    {
+      "gain": "Bigger target.",
+      "how": "Switch to: 60%, or a 64% band.",
+      "id": "alt-68",
+      "key": "b",
+      "label": "60%, or a 64% band",
+      "lose": "Crowds the tile."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 68 of decision claude-picks",
+  "repo": "swlshiv/tile-windows",
+  "short": "Swap circle size",
+  "shown": [
+    {
+      "id": "keep-pick-68",
+      "key": "a",
+      "label": "50%"
+    },
+    {
+      "id": "alt-68",
+      "key": "b",
+      "label": "60%, or a 64% band"
+    }
+  ],
+  "status": "open",
+  "title": "Swap circle size",
+  "why": "Your design notes chose 50%."
+}

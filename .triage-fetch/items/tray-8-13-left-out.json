@@ -1,0 +1,46 @@
+{
+  "added": "2026-12-03T12:42:00-06:00",
+  "context": "Goal: The panel shows only what is true and undoable.\nProblem (goal): Items 8 and 13 were left out. Trigger hints would need a second copy of the board's wording (and every scene is manual today, so a hint could claim a schedule that is off). A Fill Empty Cells switch would write layouts only the board computes, and the panel could not undo it.\nBased on (read): tray-panel-notes items 8 and 13. Mockup and notes (not on main yet): branch tray-panel, docs/design/mockups/tray-panel.html and tray-panel-notes.md, draft PR 132: https://github.com/swlshiv/tile-windows/pull/132.\nDeparts from: mockup states hints and fill (drawn for judging) — option A leaves both out of the build.\nWaiting on: nothing stopped; the coordinator builds without them unless you pick B.",
+  "group": "tray-panel",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 79,
+  "options": [
+    {
+      "gain": "Smaller panel; one home for hint wording and layouts.",
+      "how": "Build the panel without trigger hints and without the Fill switch.",
+      "id": "tray-8-13-left-out-a-opt",
+      "key": "a",
+      "label": "Keep both out",
+      "lose": "Neither is on the panel."
+    },
+    {
+      "gain": "Everything on one panel.",
+      "how": "Build the hints and a Fill switch on the panel.",
+      "id": "tray-8-13-left-out-b-opt",
+      "key": "b",
+      "label": "Add both",
+      "lose": "A second wording copy; an un-undoable layout write; about 100 px more height."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "items 8 and 13 of tray-panel-notes (PR 132)",
+  "repo": "swlshiv/tile-windows",
+  "short": "Hints and Fill left out",
+  "shown": [
+    {
+      "id": "tray-8-13-left-out-a-opt",
+      "key": "a",
+      "label": "Keep both out"
+    },
+    {
+      "id": "tray-8-13-left-out-b-opt",
+      "key": "b",
+      "label": "Add both"
+    }
+  ],
+  "status": "open",
+  "title": "Keep trigger hints and Fill switch off the panel",
+  "why": "The notes pick leaving them out for truth and one home each."
+}

@@ -1,0 +1,33 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: A lock means the tile stays put.\nProblem (goal): A locked tile keeps its cell when the grid changes, so its window may move on Apply.\nBased on (read): decision stack-and-lock.\nDeparts from: main (no lock) — lock keeps the cell.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.\nOnly one option: no alternative is named in the row.",
+  "group": "stack-and-lock",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 67,
+  "options": [
+    {
+      "gain": "Lock is honoured.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-65",
+      "key": "a",
+      "label": "Approve",
+      "lose": "Window may move."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 65 of decision claude-picks",
+  "repo": "swlshiv/tile-windows",
+  "short": "Lock on grid change",
+  "shown": [
+    {
+      "id": "keep-pick-65",
+      "key": "a",
+      "label": "Approve"
+    }
+  ],
+  "status": "open",
+  "title": "Locked tile keeps its cell",
+  "why": "No alternative named."
+}

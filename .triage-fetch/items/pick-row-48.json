@@ -1,0 +1,46 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: The installed tray works normally.\nProblem (goal): The tray that install.ps1 starts is unguarded, which departs from row 46.\nBased on (read): PR 95.\nDeparts from: decision live-move-guard (agent trays guarded) — install tray unguarded.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.",
+  "group": "process-only",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 51,
+  "options": [
+    {
+      "gain": "The tray works after install.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-48",
+      "key": "a",
+      "label": "Approve",
+      "lose": "An agent that runs install can move windows."
+    },
+    {
+      "gain": "Consistent.",
+      "how": "Switch to: Guarded.",
+      "id": "alt-48",
+      "key": "b",
+      "label": "Guarded",
+      "lose": "Installed tray cannot move windows from an agent."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 48 of decision claude-picks; PR 95",
+  "repo": "swlshiv/tile-windows",
+  "short": "install.ps1 tray",
+  "shown": [
+    {
+      "id": "keep-pick-48",
+      "key": "a",
+      "label": "Approve"
+    },
+    {
+      "id": "alt-48",
+      "key": "b",
+      "label": "Guarded"
+    }
+  ],
+  "status": "open",
+  "title": "Tray started by install.ps1 is unguarded",
+  "why": "The install is your act, not an agent's."
+}

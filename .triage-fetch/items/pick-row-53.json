@@ -1,0 +1,46 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: The split menu is easy to hit.\nProblem (goal): The split menu is a fixed Menu List, not a popover.\nBased on (read): design notes split-cell-notes.\nDeparts from: main (no split menu) — fixed list.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.",
+  "group": "layout-free-split",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 56,
+  "options": [
+    {
+      "gain": "Stable.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-53",
+      "key": "a",
+      "label": "Approve",
+      "lose": "Takes space."
+    },
+    {
+      "gain": "Compact.",
+      "how": "Switch to: A popover.",
+      "id": "alt-53",
+      "key": "b",
+      "label": "A popover",
+      "lose": "Moves around."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 53 of decision claude-picks",
+  "repo": "swlshiv/tile-windows",
+  "short": "Split menu kind",
+  "shown": [
+    {
+      "id": "keep-pick-53",
+      "key": "a",
+      "label": "Approve"
+    },
+    {
+      "id": "alt-53",
+      "key": "b",
+      "label": "A popover"
+    }
+  ],
+  "status": "open",
+  "title": "Split menu is a fixed list",
+  "why": "Stable placement."
+}

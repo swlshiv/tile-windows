@@ -1,0 +1,46 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: Merging cells is easy to find.\nProblem (goal): The merge bar sits under the picks; the first window keeps the span; non-rectangle picks use Fill to Rectangle. Owner ruling 2026-11-16 about 09:05 CST covers part.\nBased on (read): design notes stack-tweaks-notes, items 24-26.\nDeparts from: main (none) — adds these.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.",
+  "group": "stack-and-lock",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 72,
+  "options": [
+    {
+      "gain": "Near the picks.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-71",
+      "key": "a",
+      "label": "Approve",
+      "lose": "None found."
+    },
+    {
+      "gain": "Fewer controls.",
+      "how": "Switch to: Merge in the inspector.",
+      "id": "alt-71",
+      "key": "b",
+      "label": "Merge in the inspector",
+      "lose": "Far from the picks."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 71 of decision claude-picks",
+  "repo": "swlshiv/tile-windows",
+  "short": "Merge bar and Fill",
+  "shown": [
+    {
+      "id": "keep-pick-71",
+      "key": "a",
+      "label": "Approve"
+    },
+    {
+      "id": "alt-71",
+      "key": "b",
+      "label": "Merge in the inspector"
+    }
+  ],
+  "status": "open",
+  "title": "Merge bar position, Fill to Rectangle",
+  "why": "Partly ruled already."
+}

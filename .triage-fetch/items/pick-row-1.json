@@ -1,0 +1,46 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: A run's notice is one clear toast with Undo.\nProblem (goal): Seven small picks about the run toast were never approved; you ruled a toast with Undo on 2026-11-12 15:06 CST, but choices 5, 12 and 13 in the notes were not granted.\nBased on (read): design notes run-undo-notes, items 2-14.\nDeparts from: decision run-undo (toast with Undo) — confirms the rest: balloon for runs that move nothing, one toast at a time, no Open button, a restart drops Undo, Do Not Disturb left to Windows.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.",
+  "group": "undo-notices",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 8,
+  "options": [
+    {
+      "gain": "Settled behaviour; the rows leave the list.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-1",
+      "key": "a",
+      "label": "Approve the picks",
+      "lose": "A restart drops Undo."
+    },
+    {
+      "gain": "Undo survives a tray restart.",
+      "how": "Switch to: Balloon for all, an Open button, a restart keeps Undo.",
+      "id": "alt-1",
+      "key": "b",
+      "label": "Balloon for all, an Open button, a restart keeps Undo",
+      "lose": "More to build; two notice kinds."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 1 of decision claude-picks; notes run-undo-notes",
+  "repo": "swlshiv/tile-windows",
+  "short": "Run toast: seven picks",
+  "shown": [
+    {
+      "id": "keep-pick-1",
+      "key": "a",
+      "label": "Approve the picks"
+    },
+    {
+      "id": "alt-1",
+      "key": "b",
+      "label": "Balloon for all, an Open button, a restart keeps Undo"
+    }
+  ],
+  "status": "open",
+  "title": "Seven picks about the run toast",
+  "why": "Your ruling covers the toast; the rest are small and undoable."
+}

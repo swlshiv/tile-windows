@@ -1,0 +1,57 @@
+{
+  "added": "2026-12-03T12:20:00-06:00",
+  "closed": "2026-12-03T18:39:30Z",
+  "context": "Goal: when you plug in a new monitor setup, the notice is clear about what its button does.\nProblem (goal): the button removes the setup the app just added and remembers your no. I picked the label Remove This Setup; PR 123 still draws Don't Add This Setup.\nBased on (read): PR 123 branch, decision claude-picks row 13.\nDeparts from: main (no plug-in notice) — adds a notice whose button removes the new setup.\nWaiting on: PR 123's build.",
+  "group": "undo-notices",
+  "holds": "PR #123 waits on this answer.",
+  "home": "decision notice-picks",
+  "kind": "decision",
+  "lastAnswer": {
+    "at": "2026-12-03T18:35:39.306Z",
+    "choice": "a",
+    "note": ""
+  },
+  "n": 4,
+  "options": [
+    {
+      "gain": "Matches what happens; the setup is already there.",
+      "how": "The button says what it does after the fact: the setup was added, and this removes it.",
+      "id": "remove-this-setup",
+      "key": "a",
+      "label": "Remove This Setup",
+      "lose": "None found."
+    },
+    {
+      "gain": "Sounds gentler.",
+      "how": "The button reads as a refusal before the fact.",
+      "id": "dont-add",
+      "key": "b",
+      "label": "Don't Add This Setup",
+      "lose": "Wrong tense: the setup was already added."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "rank": 5,
+  "recommended": "a",
+  "ref": "row 13 of decision claude-picks; PR #123",
+  "repo": "swlshiv/tile-windows",
+  "short": "Plug-in button wording",
+  "shown": [
+    {
+      "id": "remove-this-setup",
+      "key": "a",
+      "label": "Remove This Setup"
+    },
+    {
+      "id": "dont-add",
+      "key": "b",
+      "label": "Don't Add This Setup"
+    }
+  ],
+  "status": "closed",
+  "stops": [
+    "PR #123"
+  ],
+  "title": "Wording of the plug-in button",
+  "why": "The setup is already added when you see the notice, so Remove is accurate."
+}

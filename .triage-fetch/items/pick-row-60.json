@@ -1,0 +1,46 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: Zones fill sensibly under splits.\nProblem (goal): A zone under a split takes one window per whole block, then its open halves.\nBased on (read): plan layout-free-build.\nDeparts from: main (none) — whole block then halves.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.",
+  "group": "layout-free-split",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 62,
+  "options": [
+    {
+      "gain": "Predictable.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-60",
+      "key": "a",
+      "label": "Approve",
+      "lose": "Coarser."
+    },
+    {
+      "gain": "Finest fill.",
+      "how": "Switch to: One per fine cell.",
+      "id": "alt-60",
+      "key": "b",
+      "label": "One per fine cell",
+      "lose": "Many windows."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 60 of decision claude-picks",
+  "repo": "swlshiv/tile-windows",
+  "short": "Zone under a split",
+  "shown": [
+    {
+      "id": "keep-pick-60",
+      "key": "a",
+      "label": "Approve"
+    },
+    {
+      "id": "alt-60",
+      "key": "b",
+      "label": "One per fine cell"
+    }
+  ],
+  "status": "open",
+  "title": "A zone under a split takes whole blocks",
+  "why": "Fewer, larger windows."
+}

@@ -1,0 +1,46 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: The command line keeps working on any desk.\nProblem (goal): A -Monitor wide with no wide role falls back to the widest screen, as main did.\nBased on (read): decision monitor-setups.\nDeparts from: main (falls back to widest) — keeps it.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.",
+  "group": "monitor-setups",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 30,
+  "options": [
+    {
+      "gain": "Scripts keep working.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-27",
+      "key": "a",
+      "label": "Keep the fallback",
+      "lose": "May pick a screen you did not mean."
+    },
+    {
+      "gain": "Never wrong.",
+      "how": "Switch to: Refuse.",
+      "id": "alt-27",
+      "key": "b",
+      "label": "Refuse",
+      "lose": "Scripts break."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 27 of decision claude-picks",
+  "repo": "swlshiv/tile-windows",
+  "short": "-Monitor wide fallback",
+  "shown": [
+    {
+      "id": "keep-pick-27",
+      "key": "a",
+      "label": "Keep the fallback"
+    },
+    {
+      "id": "alt-27",
+      "key": "b",
+      "label": "Refuse"
+    }
+  ],
+  "status": "open",
+  "title": "-Monitor wide with no wide role",
+  "why": "It is what main does."
+}

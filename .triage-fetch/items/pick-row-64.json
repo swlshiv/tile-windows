@@ -1,0 +1,33 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: A stack still shows a window after Apply.\nProblem (goal): If the front window is not open, the first open back window becomes front.\nBased on (read): decision stack-and-lock.\nDeparts from: main (no stacks) — promotes the first open back window.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.\nOnly one option: no alternative is named in the row.",
+  "group": "stack-and-lock",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 66,
+  "options": [
+    {
+      "gain": "Stack stays useful.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-64",
+      "key": "a",
+      "label": "Approve",
+      "lose": "Order is mine."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 64 of decision claude-picks",
+  "repo": "swlshiv/tile-windows",
+  "short": "Front window closed",
+  "shown": [
+    {
+      "id": "keep-pick-64",
+      "key": "a",
+      "label": "Approve"
+    }
+  ],
+  "status": "open",
+  "title": "Front window not open on Apply",
+  "why": "No alternative named."
+}

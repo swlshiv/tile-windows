@@ -1,0 +1,46 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: You can see which setup is active and why.\nProblem (goal): The closest setup shares the most monitors; the strip sits above the board; no toast on a setup change; dialog names like Laptop + Portrait; follow marker icon; unplugged reads Its screen is unplugged.\nBased on (read): decision monitor-setups.\nDeparts from: main (no setups) — adds the strip, names and marker.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.",
+  "group": "monitor-setups",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 23,
+  "options": [
+    {
+      "gain": "A calm board, no popups.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-20",
+      "key": "a",
+      "label": "Approve",
+      "lose": "No toast on a setup change."
+    },
+    {
+      "gain": "More visible.",
+      "how": "Switch to: A rail section and a toast.",
+      "id": "alt-20",
+      "key": "b",
+      "label": "A rail section and a toast",
+      "lose": "More noise."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 20 of decision claude-picks",
+  "repo": "swlshiv/tile-windows",
+  "short": "Closest setup and strip",
+  "shown": [
+    {
+      "id": "keep-pick-20",
+      "key": "a",
+      "label": "Approve"
+    },
+    {
+      "id": "alt-20",
+      "key": "b",
+      "label": "A rail section and a toast"
+    }
+  ],
+  "status": "open",
+  "title": "Closest setup, strip, names",
+  "why": "Setups change often; a toast every time is noise."
+}

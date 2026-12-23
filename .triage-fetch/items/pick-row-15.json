@@ -1,0 +1,33 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: A Teams call is detected without false calls.\nProblem (goal): A Teams tab in Edge or Chrome counts as a call when the browser holds the microphone; Meet does not.\nBased on (read): PR 116; debt teams-call-detection-misses.\nDeparts from: main (browser Teams missed) — counts a browser Teams tab with the mic held.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.\nOnly one option: no alternative is named in the row.",
+  "group": "teams-trigger",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 18,
+  "options": [
+    {
+      "gain": "Browser Teams calls work.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-15",
+      "key": "a",
+      "label": "Approve",
+      "lose": "Any mic use in that tab counts."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 15 of decision claude-picks; PR 116",
+  "repo": "swlshiv/tile-windows",
+  "short": "Browser calls",
+  "shown": [
+    {
+      "id": "keep-pick-15",
+      "key": "a",
+      "label": "Approve"
+    }
+  ],
+  "status": "open",
+  "title": "Teams in a browser counts as a call",
+  "why": "It closes a known detection gap."
+}

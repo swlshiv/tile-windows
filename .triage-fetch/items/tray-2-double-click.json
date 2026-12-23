@@ -1,0 +1,50 @@
+{
+  "added": "2026-12-03T12:42:00-06:00",
+  "context": "Goal: One click on the tray icon does one clear thing.\nProblem (goal): A left click will open the new panel. The first click of a double-click also opens it, so a double-click would flash the panel and then open the board.\nBased on (read): tray-panel-notes item 2; tray.ps1 add_DoubleClick. Mockup and notes (not on main yet): branch tray-panel, docs/design/mockups/tray-panel.html and tray-panel-notes.md, draft PR 132: https://github.com/swlshiv/tile-windows/pull/132.\nDeparts from: tray.ps1 add_DoubleClick (opens the board) — option A removes it; the panel's Open Tile Windows replaces it.\nWaiting on: PR 132's merge and build; the coordinator starts a builder after your answers.",
+  "group": "tray-panel",
+  "holds": "PR 132 waits on this answer.",
+  "home": "PR 132",
+  "kind": "decision",
+  "n": 74,
+  "options": [
+    {
+      "gain": "One clear meaning per click.",
+      "how": "Remove the double-click; open the board from the panel.",
+      "id": "tray-2-double-click-a-opt",
+      "key": "a",
+      "label": "Drop the double-click",
+      "lose": "The double-click-to-open habit changes; the board is one press further."
+    },
+    {
+      "gain": "The habit stays.",
+      "how": "Wait out the double-click time; a second click opens the board.",
+      "id": "tray-2-double-click-b-opt",
+      "key": "b",
+      "label": "Hold the panel back about 500 ms",
+      "lose": "Every panel open lags by about half a second."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "item 2 of tray-panel-notes (PR 132)",
+  "repo": "swlshiv/tile-windows",
+  "short": "Drop tray double-click",
+  "shown": [
+    {
+      "id": "tray-2-double-click-a-opt",
+      "key": "a",
+      "label": "Drop the double-click"
+    },
+    {
+      "id": "tray-2-double-click-b-opt",
+      "key": "b",
+      "label": "Hold the panel back about 500 ms"
+    }
+  ],
+  "status": "open",
+  "stops": [
+    "PR #132"
+  ],
+  "title": "Drop the tray double-click",
+  "why": "The notes pick it; the panel's button covers the board."
+}

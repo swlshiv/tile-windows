@@ -1,0 +1,46 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: Splits cannot make the board unusable.\nProblem (goal): Proposed caps: columns 8 to 24, rows 4 to 8.\nBased on (read): design notes split-cell-notes; plan layout-free-build.\nDeparts from: main (current caps) — widens them.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.",
+  "group": "layout-free-split",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 59,
+  "options": [
+    {
+      "gain": "Room to split.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-56",
+      "key": "a",
+      "label": "Approve the new caps",
+      "lose": "Larger boards."
+    },
+    {
+      "gain": "No change.",
+      "how": "Switch to: Current caps.",
+      "id": "alt-56",
+      "key": "b",
+      "label": "Current caps",
+      "lose": "Splits run out of room."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 56 of decision claude-picks",
+  "repo": "swlshiv/tile-windows",
+  "short": "Grid caps",
+  "shown": [
+    {
+      "id": "keep-pick-56",
+      "key": "a",
+      "label": "Approve the new caps"
+    },
+    {
+      "id": "alt-56",
+      "key": "b",
+      "label": "Current caps"
+    }
+  ],
+  "status": "open",
+  "title": "Grid caps for splits",
+  "why": "Room for splits."
+}

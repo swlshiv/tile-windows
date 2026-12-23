@@ -1,0 +1,46 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: Forget cannot break your current desk.\nProblem (goal): Forget refuses only the setup in use; forgetting a monitor removes its setups; forgetting a setup switches off triggers aimed at it. You can Undo as run-undo says.\nBased on (read): decision monitor-setups.\nDeparts from: main (no Forget) — adds these rules.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.",
+  "group": "monitor-setups",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 33,
+  "options": [
+    {
+      "gain": "Clear cleanup.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-30",
+      "key": "a",
+      "label": "Approve",
+      "lose": "Triggers switch off silently."
+    },
+    {
+      "gain": "Safer.",
+      "how": "Switch to: Refuse more cases.",
+      "id": "alt-30",
+      "key": "b",
+      "label": "Refuse more cases",
+      "lose": "More blocked Forgets."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 30 of decision claude-picks",
+  "repo": "swlshiv/tile-windows",
+  "short": "Forget rules",
+  "shown": [
+    {
+      "id": "keep-pick-30",
+      "key": "a",
+      "label": "Approve"
+    },
+    {
+      "id": "alt-30",
+      "key": "b",
+      "label": "Refuse more cases"
+    }
+  ],
+  "status": "open",
+  "title": "What Forget refuses and removes",
+  "why": "Only the live setup needs protection."
+}

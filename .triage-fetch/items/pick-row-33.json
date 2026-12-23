@@ -1,0 +1,46 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: Closing a window does not lose its place.\nProblem (goal): A save keeps a closed window's entry, which reverses main.\nBased on (read): PR 108.\nDeparts from: main (save drops closed windows) — keeps their entry.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.",
+  "group": "monitor-setups",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 36,
+  "options": [
+    {
+      "gain": "The window returns to its place.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-33",
+      "key": "a",
+      "label": "Approve",
+      "lose": "Stale entries pile up."
+    },
+    {
+      "gain": "No stale entries.",
+      "how": "Switch to: Main's rule.",
+      "id": "alt-33",
+      "key": "b",
+      "label": "Main's rule",
+      "lose": "Closed windows lose their place."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 33 of decision claude-picks; PR 108",
+  "repo": "swlshiv/tile-windows",
+  "short": "Save keeps closed ones",
+  "shown": [
+    {
+      "id": "keep-pick-33",
+      "key": "a",
+      "label": "Approve"
+    },
+    {
+      "id": "alt-33",
+      "key": "b",
+      "label": "Main's rule"
+    }
+  ],
+  "status": "open",
+  "title": "Save keeps a closed window's entry",
+  "why": "Keeps your layout intact."
+}

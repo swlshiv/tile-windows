@@ -1,0 +1,46 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: Split cells behave predictably.\nProblem (goal): A window keeps its half by a pin; Join puts halves back; no share bar while S is open; back-to-grid defaults to Snap to Cells.\nBased on (read): design notes layout-free-notes, items 5, 9, 10, 27.\nDeparts from: main (no split) — adds these.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.",
+  "group": "layout-free-split",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 52,
+  "options": [
+    {
+      "gain": "Predictable.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-49",
+      "key": "a",
+      "label": "Approve",
+      "lose": "Pin needed."
+    },
+    {
+      "gain": "Less to manage.",
+      "how": "Switch to: Unpinned, other defaults.",
+      "id": "alt-49",
+      "key": "b",
+      "label": "Unpinned, other defaults",
+      "lose": "Windows may swap halves."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 49 of decision claude-picks",
+  "repo": "swlshiv/tile-windows",
+  "short": "Pins, Join, back-to-grid",
+  "shown": [
+    {
+      "id": "keep-pick-49",
+      "key": "a",
+      "label": "Approve"
+    },
+    {
+      "id": "alt-49",
+      "key": "b",
+      "label": "Unpinned, other defaults"
+    }
+  ],
+  "status": "open",
+  "title": "Pins, Join, no share bar, Snap to Cells",
+  "why": "Pins keep your windows."
+}

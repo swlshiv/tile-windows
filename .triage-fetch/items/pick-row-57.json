@@ -1,0 +1,46 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: Free Layout is built without waiting on you.\nProblem (goal): Choices F1-F3, F8-F9, F11 and F13-F16, which you have not ruled, are built as drawn.\nBased on (read): design notes free-layout-notes.\nDeparts from: mockup — confirms as drawn.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.",
+  "group": "layout-free-split",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 60,
+  "options": [
+    {
+      "gain": "Builds proceed.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-57",
+      "key": "a",
+      "label": "Approve all as drawn",
+      "lose": "Ten choices at once."
+    },
+    {
+      "gain": "Fine control.",
+      "how": "Switch to: Per choice.",
+      "id": "alt-57",
+      "key": "b",
+      "label": "Per choice",
+      "lose": "Ten more questions."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 57 of decision claude-picks",
+  "repo": "swlshiv/tile-windows",
+  "short": "Free Layout F-choices",
+  "shown": [
+    {
+      "id": "keep-pick-57",
+      "key": "a",
+      "label": "Approve all as drawn"
+    },
+    {
+      "id": "alt-57",
+      "key": "b",
+      "label": "Per choice"
+    }
+  ],
+  "status": "open",
+  "title": "Free Layout F1-F3, F8-F9, F11, F13-F16",
+  "why": "As drawn is the default."
+}

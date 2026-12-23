@@ -1,0 +1,46 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: Your desk setup gets the right roles without waiting.\nProblem (goal): The laptop screen is the built-in monitor and the wide role goes to the widest external monitor. This departs from main.\nBased on (read): decision monitor-setups.\nDeparts from: main (waits for all three monitors) — assigns roles from what is plugged in.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.",
+  "group": "monitor-setups",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 24,
+  "options": [
+    {
+      "gain": "Works with any monitor count.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-21",
+      "key": "a",
+      "label": "Approve",
+      "lose": "Roles can change as you plug in."
+    },
+    {
+      "gain": "Roles never guess.",
+      "how": "Switch to: Wait for all three monitors.",
+      "id": "alt-21",
+      "key": "b",
+      "label": "Wait for all three monitors",
+      "lose": "Nothing works until all three are present."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 21 of decision claude-picks",
+  "repo": "swlshiv/tile-windows",
+  "short": "Laptop is built-in",
+  "shown": [
+    {
+      "id": "keep-pick-21",
+      "key": "a",
+      "label": "Approve"
+    },
+    {
+      "id": "alt-21",
+      "key": "b",
+      "label": "Wait for all three monitors"
+    }
+  ],
+  "status": "open",
+  "title": "Laptop and wide roles",
+  "why": "The strict rule fails at a one-monitor desk."
+}

@@ -1,0 +1,53 @@
+{
+  "added": "2026-12-03T14:09:39-06:00",
+  "context": "Goal: A reset cannot touch a setup you are not looking at.\nProblem (rule): The dialog could offer \"On every setup (3)\" besides \"Only on Desk\". Undo would bring back Desk only. This goes against the monitor-setups rule that only the plugged-in setup's layout can be edited.\nBased on (read): reset-scene-notes item 4; decision monitor-setups. Mockup and notes (not on main yet): branch reset-scene, docs/design/mockups/reset-scene.html and reset-scene-notes.md, draft PR 137: https://github.com/swlshiv/tile-windows/pull/137\nDeparts from: decision monitor-setups (edit only the plugged-in setup) — option B would let one press reset every setup.\nWaiting on: PR 137's build; the coordinator starts a builder after your answers.",
+  "group": "reset-scene",
+  "holds": "PR 137's build waits on this answer.",
+  "home": "PR 137",
+  "kind": "decision",
+  "n": 91,
+  "options": [
+    {
+      "gain": "The monitor-setups rule holds; Undo covers the whole reset.",
+      "how": "Reset acts on this setup only.",
+      "id": "reset-2-every-setup-a-opt",
+      "key": "a",
+      "label": "Drop it",
+      "lose": "Three setups need three resets."
+    },
+    {
+      "gain": "One press resets all setups.",
+      "how": "Add the Where choice to the dialog.",
+      "id": "reset-2-every-setup-b-opt",
+      "key": "b",
+      "label": "Keep it",
+      "lose": "An exception to your monitor-setups rule; Undo restores only Desk."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": [
+    "item 4 of reset-scene-notes (PR 137)",
+    "PR 137"
+  ],
+  "repo": "swlshiv/tile-windows",
+  "short": "On every setup choice",
+  "shown": [
+    {
+      "id": "reset-2-every-setup-a-opt",
+      "key": "a",
+      "label": "Drop it"
+    },
+    {
+      "id": "reset-2-every-setup-b-opt",
+      "key": "b",
+      "label": "Keep it"
+    }
+  ],
+  "status": "open",
+  "stops": [
+    "PR #137"
+  ],
+  "title": "Keep or drop \"On every setup\"",
+  "why": "It keeps the monitor-setups rule and Undo whole."
+}

@@ -1,0 +1,33 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: The theme choice is easy to read.\nProblem (goal): The theme is a labelled choice: Match Windows, Light or Dark.\nBased on (read): PR 2 body.\nDeparts from: main (no theme setting) — adds the labelled choice.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.\nOnly one option: no alternative is named in the row.",
+  "group": "board-wording",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 39,
+  "options": [
+    {
+      "gain": "Clear options.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-36",
+      "key": "a",
+      "label": "Approve",
+      "lose": "None found."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 36 of decision claude-picks; PR 2",
+  "repo": "swlshiv/tile-windows",
+  "short": "Theme choice",
+  "shown": [
+    {
+      "id": "keep-pick-36",
+      "key": "a",
+      "label": "Approve"
+    }
+  ],
+  "status": "open",
+  "title": "Theme setting wording",
+  "why": "No alternative named."
+}

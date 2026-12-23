@@ -1,0 +1,51 @@
+{
+  "added": "2026-12-03T12:20:00-06:00",
+  "context": "Goal: every automated act that changes what you see or have ships an Undo notice.\nProblem (rule): when the config file doesn't parse, the app starts fresh and offers Show Old File, but no Undo. That conflicts with your 13:07 CST 2026-11-23 ruling.\nBased on (read): debt config-bad-file-no-undo; PR 123 design notes.\nDeparts from: main (bad file replaced, Show Old File only) — option A adds Undo that copies the bad file back.\nWaiting on: PR 123's build; the coordinator restarts its design review on your answer.",
+  "group": "undo-notices",
+  "holds": "PR #123 waits on this answer.",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 2,
+  "options": [
+    {
+      "gain": "Your ruling holds; you never lose a hand-edited file.",
+      "how": "Undo restores the file that failed to parse, and the app shows the error again.",
+      "id": "copy-back",
+      "key": "a",
+      "label": "Undo copies the bad file back",
+      "lose": "Undo brings back a broken file, so you need to fix it by hand."
+    },
+    {
+      "gain": "Simpler notice.",
+      "how": "No Undo; Show Old File opens the bad file in Explorer.",
+      "id": "show-old-only",
+      "key": "b",
+      "label": "Keep Show Old File only",
+      "lose": "One exception to your Undo ruling."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "rank": 2,
+  "recommended": "a",
+  "ref": "row 5 of decision claude-picks; PR #123 (notices with Undo for the config acts)",
+  "repo": "swlshiv/tile-windows",
+  "short": "Undo for a bad config",
+  "shown": [
+    {
+      "id": "copy-back",
+      "key": "a",
+      "label": "Undo copies the bad file back"
+    },
+    {
+      "id": "show-old-only",
+      "key": "b",
+      "label": "Keep Show Old File only"
+    }
+  ],
+  "status": "open",
+  "stops": [
+    "PR #123"
+  ],
+  "title": "Undo when the config file doesn't parse",
+  "why": "It keeps your Undo ruling without exceptions."
+}

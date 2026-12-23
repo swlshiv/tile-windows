@@ -1,0 +1,55 @@
+{
+  "added": "2026-12-03T12:20:00-06:00",
+  "closed": "2026-12-03T18:50:00Z",
+  "context": "Goal: every automated act that changes what you see or have ships an Undo notice.\nProblem (rule): I left five acts without Undo: the offer before a meeting, the agenda reads, the morning agenda file, your own Forget, and the first run. That conflicts with your 13:07 CST 2026-11-23 ruling in decision run-undo.\nBased on (read): decision run-undo, audit rows 8-12.\nDeparts from: decision run-undo audit rows 8-12 (no Undo) — option A adds an Undo notice for each act.\nWaiting on: nothing stopped; the coordinator files your answer and starts a build lane on A.\nAbout install.ps1 (your note): it was in the old row, and it does not belong. You run it by hand, nothing in the app runs it, so it is not an automated act and has no Undo. Decision run-undo audit row 13 already says so. It is out of this question.",
+  "group": "undo-notices",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "lastAnswer": {
+    "at": "2026-12-03T18:35:39.306Z",
+    "note": "how the heck would install ps1 get an undo and why"
+  },
+  "n": 1,
+  "options": [
+    {
+      "gain": "Your ruling holds everywhere, with no exceptions to remember.",
+      "how": "A test-author and a builder add an Undo notice to each act.",
+      "id": "undo-all-six",
+      "key": "a",
+      "label": "Add Undo for each of the six",
+      "lose": "Some notices may feel noisy, such as Undo after your own Forget.",
+      "note": "Now means: Undo for the five acts above. install.ps1 is out."
+    },
+    {
+      "gain": "Fewer notices.",
+      "how": "The acts stay as built, and the pick is recorded as approved.",
+      "id": "keep-no-undo",
+      "key": "b",
+      "label": "Keep them without Undo",
+      "lose": "Five exceptions to your Undo ruling."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "rank": 1,
+  "recommended": "a",
+  "ref": "row 4 of decision claude-picks (picks Claude took for you)",
+  "replied": "2026-12-03T12:50:00-06:00",
+  "reply": "Split into five per-act questions in the Undo notices group (row4-offer, row4-reads, row4-agenda-file, row4-forget, row4-first-run). install.ps1 is out: you run it by hand, so it is not automated.",
+  "repo": "swlshiv/tile-windows",
+  "short": "Undo for six acts",
+  "shown": [
+    {
+      "id": "undo-all-six",
+      "key": "a",
+      "label": "Add Undo for each of the six"
+    },
+    {
+      "id": "keep-no-undo",
+      "key": "b",
+      "label": "Keep them without Undo"
+    }
+  ],
+  "status": "closed",
+  "title": "Undo for the five automated acts left without one",
+  "why": "Your 13:07 ruling says every automated act gets Undo; these six break it."
+}

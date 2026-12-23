@@ -1,0 +1,53 @@
+{
+  "added": "2026-12-03T14:09:39-06:00",
+  "context": "Goal: Reset does one clear thing.\nProblem (risk): An unchecked box in the dialog could also rename a scene back to its shipped name and turn every trigger off as shipped. That changes triggers by a path other than Save.\nBased on (read): reset-scene-notes item 2. Mockup and notes (not on main yet): branch reset-scene, docs/design/mockups/reset-scene.html and reset-scene-notes.md, draft PR 137: https://github.com/swlshiv/tile-windows/pull/137\nDeparts from: mockup option meta — option B adds the box; option A resets the layout only, so your name and triggers stay.\nWaiting on: PR 137's build; the coordinator starts a builder after your answers.",
+  "group": "reset-scene",
+  "holds": "PR 137's build waits on this answer.",
+  "home": "PR 137",
+  "kind": "decision",
+  "n": 92,
+  "options": [
+    {
+      "gain": "A trigger you set keeps running; matches what autosave writes.",
+      "how": "Reset puts back the layout only.",
+      "id": "reset-3-name-triggers-a-opt",
+      "key": "a",
+      "label": "Drop the box",
+      "lose": "A renamed starter keeps its new name."
+    },
+    {
+      "gain": "A full return to shipped.",
+      "how": "An unchecked box also renames and clears triggers.",
+      "id": "reset-3-name-triggers-b-opt",
+      "key": "b",
+      "label": "Keep the box",
+      "lose": "Triggers change by another path; one more thing to explain."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": [
+    "item 2 of reset-scene-notes (PR 137)",
+    "PR 137"
+  ],
+  "repo": "swlshiv/tile-windows",
+  "short": "Name and triggers box",
+  "shown": [
+    {
+      "id": "reset-3-name-triggers-a-opt",
+      "key": "a",
+      "label": "Drop the box"
+    },
+    {
+      "id": "reset-3-name-triggers-b-opt",
+      "key": "b",
+      "label": "Keep the box"
+    }
+  ],
+  "status": "open",
+  "stops": [
+    "PR #137"
+  ],
+  "title": "Keep or drop \"Also put back its name and triggers\"",
+  "why": "The notes pick layout only, with the box shown for you to cull."
+}

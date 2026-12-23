@@ -1,0 +1,46 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: Stack tweaks look as drawn.\nProblem (goal): Items 3-9 and 15-31 are built as drawn; owner rulings 2026-11-16 about 09:05 CST cover part.\nBased on (read): design notes stack-tweaks-notes.\nDeparts from: mockup — confirms as drawn.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.",
+  "group": "stack-and-lock",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 73,
+  "options": [
+    {
+      "gain": "Settled.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-72",
+      "key": "a",
+      "label": "Approve all as drawn",
+      "lose": "Many at once."
+    },
+    {
+      "gain": "Fine control.",
+      "how": "Switch to: Per item.",
+      "id": "alt-72",
+      "key": "b",
+      "label": "Per item",
+      "lose": "Many questions."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 72 of decision claude-picks",
+  "repo": "swlshiv/tile-windows",
+  "short": "Other stack drawings",
+  "shown": [
+    {
+      "id": "keep-pick-72",
+      "key": "a",
+      "label": "Approve all as drawn"
+    },
+    {
+      "id": "alt-72",
+      "key": "b",
+      "label": "Per item"
+    }
+  ],
+  "status": "open",
+  "title": "Other stack-tweak drawings as drawn",
+  "why": "As drawn."
+}

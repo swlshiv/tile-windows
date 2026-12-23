@@ -1,0 +1,46 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: A switch that is on but idle is obvious.\nProblem (goal): The inert switch shows an On, inactive amber track; the rail counts working triggers only; a callout shows for a scene with only inert triggers.\nBased on (read): design notes inert-trigger-switch-notes, items 5, 7, 9, 11.\nDeparts from: main (plain on) — adds the amber track and callout.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.",
+  "group": "board-wording",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 42,
+  "options": [
+    {
+      "gain": "Clear status.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-39",
+      "key": "a",
+      "label": "Approve",
+      "lose": "Amber needs learning."
+    },
+    {
+      "gain": "Quiet.",
+      "how": "Switch to: A dimmed row.",
+      "id": "alt-39",
+      "key": "b",
+      "label": "A dimmed row",
+      "lose": "Looks disabled, not idle."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 39 of decision claude-picks",
+  "repo": "swlshiv/tile-windows",
+  "short": "Inert switch look",
+  "shown": [
+    {
+      "id": "keep-pick-39",
+      "key": "a",
+      "label": "Approve"
+    },
+    {
+      "id": "alt-39",
+      "key": "b",
+      "label": "A dimmed row"
+    }
+  ],
+  "status": "open",
+  "title": "Inert switch: On, inactive",
+  "why": "Says it is on yet inactive."
+}

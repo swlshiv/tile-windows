@@ -1,0 +1,52 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "closed": "2026-12-03T18:39:30Z",
+  "context": "Goal: A bad config file is easy to find.\nProblem (goal): Show Old File selects the bad file in Explorer; the toast body is plain text with no file names.\nBased on (read): PR 123; notes config-bad-file-notice-notes, items 2-4 and 7-8.\nDeparts from: main (no toast) — adds the toast with Show Old File and plain text.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.",
+  "group": "undo-notices",
+  "home": "decision notice-picks",
+  "kind": "decision",
+  "lastAnswer": {
+    "at": "2026-12-03T18:35:39.306Z",
+    "choice": "a",
+    "note": ""
+  },
+  "n": 14,
+  "options": [
+    {
+      "gain": "Short, plain toast.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-10",
+      "key": "a",
+      "label": "Approve",
+      "lose": "No file names in the toast."
+    },
+    {
+      "gain": "You see which file.",
+      "how": "Switch to: Put file names in the body.",
+      "id": "alt-10",
+      "key": "b",
+      "label": "Put file names in the body",
+      "lose": "Longer toast."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 10 of decision claude-picks; PR 123",
+  "repo": "swlshiv/tile-windows",
+  "short": "Bad-file toast wording",
+  "shown": [
+    {
+      "id": "keep-pick-10",
+      "key": "a",
+      "label": "Approve"
+    },
+    {
+      "id": "alt-10",
+      "key": "b",
+      "label": "Put file names in the body"
+    }
+  ],
+  "status": "closed",
+  "title": "Bad config toast: Show Old File",
+  "why": "Explorer already shows the file names."
+}

@@ -1,0 +1,50 @@
+{
+  "added": "2026-12-03T12:42:00-06:00",
+  "context": "Goal: You can stop the app moving windows during a presentation.\nProblem (risk): Today the only way to stop triggers is to turn them off scene by scene. A new pause would stop every trigger, gap fill and the meeting offer for 30 minutes, 1 hour or the rest of today. You could forget it is on.\nBased on (read): tray-panel-notes items 10 and 11. Mockup and notes (not on main yet): branch tray-panel, docs/design/mockups/tray-panel.html and tray-panel-notes.md, draft PR 132: https://github.com/swlshiv/tile-windows/pull/132.\nDeparts from: decision triggers (every trigger is on or off per scene; no pause) — option A adds a timed pause. Pressing a scene still applies it; missed schedules do not run late; the end time is kept in state.json and survives a tray restart.\nWaiting on: PR 132's merge; the coordinator starts a builder after your answers.",
+  "group": "tray-panel",
+  "holds": "PR 132 waits on this answer.",
+  "home": "PR 132",
+  "kind": "decision",
+  "n": 75,
+  "options": [
+    {
+      "gain": "Screen shares and presentations without surprises.",
+      "how": "A footer button offers 30 Minutes, 1 Hour, Rest of Today; an amber strip and a tray-icon mark show it, with Resume.",
+      "id": "tray-10-pause-a-opt",
+      "key": "a",
+      "label": "Add Pause with a menu",
+      "lose": "One more state you can forget; the strip and the icon mark remind you."
+    },
+    {
+      "gain": "Simpler panel.",
+      "how": "One press pauses for one hour.",
+      "id": "tray-10-pause-b-opt",
+      "key": "b",
+      "label": "A fixed one-hour pause, no menu",
+      "lose": "No other length; no rest-of-day choice."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "item 10 of tray-panel-notes (PR 132)",
+  "repo": "swlshiv/tile-windows",
+  "short": "Pause Triggers",
+  "shown": [
+    {
+      "id": "tray-10-pause-a-opt",
+      "key": "a",
+      "label": "Add Pause with a menu"
+    },
+    {
+      "id": "tray-10-pause-b-opt",
+      "key": "b",
+      "label": "A fixed one-hour pause, no menu"
+    }
+  ],
+  "status": "open",
+  "stops": [
+    "PR #132"
+  ],
+  "title": "Add Pause Triggers to the panel",
+  "why": "The notes pick the menu with a visible reminder; pausing moves nothing, so it needs no Undo."
+}

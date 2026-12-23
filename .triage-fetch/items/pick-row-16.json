@@ -1,0 +1,46 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: Teams meeting windows do not trigger call scenes by accident.\nProblem (goal): An open Teams meeting window counts as a call only while today's agenda shows a Teams event that is not free; with no agenda, the old rule applies.\nBased on (read): PR 119; debt teams-call-detection-misses.\nDeparts from: main (window always counts) — gates it on today's agenda.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.",
+  "group": "teams-trigger",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 19,
+  "options": [
+    {
+      "gain": "Fewer false calls.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-16",
+      "key": "a",
+      "label": "Approve the gate",
+      "lose": "A call with no calendar event is missed."
+    },
+    {
+      "gain": "Never miss a call.",
+      "how": "Switch to: Always count the window.",
+      "id": "alt-16",
+      "key": "b",
+      "label": "Always count the window",
+      "lose": "False calls from idle windows."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 16 of decision claude-picks; PR 119",
+  "repo": "swlshiv/tile-windows",
+  "short": "Calendar gate",
+  "shown": [
+    {
+      "id": "keep-pick-16",
+      "key": "a",
+      "label": "Approve the gate"
+    },
+    {
+      "id": "alt-16",
+      "key": "b",
+      "label": "Always count the window"
+    }
+  ],
+  "status": "open",
+  "title": "Count a meeting window only with an event",
+  "why": "Coordinator pick with a fallback when there is no agenda."
+}

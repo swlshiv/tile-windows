@@ -1,0 +1,46 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: The setup UI stays simple.\nProblem (goal): The no-ID state is dropped; size is used only when Windows reports no device.\nBased on (read): decision monitor-setups.\nDeparts from: mockup (has a no-ID state) — drops it.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.",
+  "group": "monitor-setups",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 34,
+  "options": [
+    {
+      "gain": "One less state.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-31",
+      "key": "a",
+      "label": "Approve",
+      "lose": "Rare no-ID monitors fall back to size."
+    },
+    {
+      "gain": "As drawn.",
+      "how": "Switch to: Keep the mockup's no-ID state.",
+      "id": "alt-31",
+      "key": "b",
+      "label": "Keep the mockup's no-ID state",
+      "lose": "A state almost nobody sees."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 31 of decision claude-picks",
+  "repo": "swlshiv/tile-windows",
+  "short": "No-ID state dropped",
+  "shown": [
+    {
+      "id": "keep-pick-31",
+      "key": "a",
+      "label": "Approve"
+    },
+    {
+      "id": "alt-31",
+      "key": "b",
+      "label": "Keep the mockup's no-ID state"
+    }
+  ],
+  "status": "open",
+  "title": "Drop the no-ID state",
+  "why": "Rare case, simple fallback."
+}

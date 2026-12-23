@@ -1,0 +1,53 @@
+{
+  "added": "2026-12-03T14:09:39-06:00",
+  "context": "Goal: After an app update, Reset gives you what the app ships now.\nProblem (goal): A scene's starter exists twice: in scenes.json (ships with the app) and as a copy in config.json, which can lag after an update. The strip's words \"starter layout\" mean the config.json copy.\nBased on (read): reset-scene-notes item 3; config.ps1 Update-TileConfig. Mockup and notes (not on main yet): branch reset-scene, docs/design/mockups/reset-scene.html and reset-scene-notes.md, draft PR 137: https://github.com/swlshiv/tile-windows/pull/137\nDeparts from: app.html idBar (\"starter layout\" reads config.json's copy) — option A has Reset read scenes.json, so the two meanings can differ for one scene.\nWaiting on: PR 137's build; the coordinator starts a builder after your answers.",
+  "group": "reset-scene",
+  "holds": "PR 137's build waits on this answer.",
+  "home": "PR 137",
+  "kind": "decision",
+  "n": 90,
+  "options": [
+    {
+      "gain": "An update's new starter reaches existing scenes.",
+      "how": "A new server route returns the starter resolved for the plugged-in setup.",
+      "id": "reset-1-starter-source-a-opt",
+      "key": "a",
+      "label": "scenes.json, as shipped now",
+      "lose": "Reset and the strip's \"starter\" can differ."
+    },
+    {
+      "gain": "One meaning of \"starter\".",
+      "how": "Reset uses the copy the scene already has.",
+      "id": "reset-1-starter-source-b-opt",
+      "key": "b",
+      "label": "config.json's copy",
+      "lose": "An update's new starter never reaches an existing scene."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": [
+    "item 3 of reset-scene-notes (PR 137)",
+    "PR 137"
+  ],
+  "repo": "swlshiv/tile-windows",
+  "short": "Which starter Reset uses",
+  "shown": [
+    {
+      "id": "reset-1-starter-source-a-opt",
+      "key": "a",
+      "label": "scenes.json, as shipped now"
+    },
+    {
+      "id": "reset-1-starter-source-b-opt",
+      "key": "b",
+      "label": "config.json's copy"
+    }
+  ],
+  "status": "open",
+  "stops": [
+    "PR #137"
+  ],
+  "title": "Reset reads the shipped starter",
+  "why": "The notes pick it so Reset means what ships now."
+}

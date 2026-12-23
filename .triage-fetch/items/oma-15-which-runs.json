@@ -1,0 +1,63 @@
+{
+  "added": "2026-12-03T12:42:00-06:00",
+  "context": "Goal: Closing an app keeps it closed.\nProblem (risk): A re-flow (New Window, Work Match, Return to the Desk, a call, the grid switch) could start an app you just closed.\nBased on (read): open-missing-apps-notes item 15. Mockup and notes (not on main yet): branch open-missing-apps, docs/design/mockups/open-missing-apps.html and open-missing-apps-notes.md, draft PR 133: https://github.com/swlshiv/tile-windows/pull/133.\nDeparts from: decision triggers (every trigger only places windows) — option A lets only Apply by hand, the Open Apps button and the sign-in trigger open apps.\nWaiting on: PR 133's build; the coordinator starts a builder after your answers.",
+  "group": "open-missing-apps",
+  "holds": "PR 133's build waits on this answer.",
+  "home": "PR 133",
+  "kind": "decision",
+  "n": 83,
+  "options": [
+    {
+      "gain": "Closing an app keeps it closed.",
+      "how": "Other triggers never open apps.",
+      "id": "oma-15-which-runs-a-opt",
+      "key": "a",
+      "label": "Apply by hand, Open Apps and sign-in only",
+      "lose": "Plugging in the ultrawide mid-day opens nothing; Apply does."
+    },
+    {
+      "gain": "Always the full layout.",
+      "how": "Any run may start a closed pinned app.",
+      "id": "oma-15-which-runs-b-opt",
+      "key": "b",
+      "label": "Every run opens apps",
+      "lose": "A trigger can reopen an app you closed."
+    },
+    {
+      "gain": "Plug-in restores the layout.",
+      "how": "Add the setup trigger to option A.",
+      "id": "oma-15-which-runs-c-opt",
+      "key": "c",
+      "label": "Also Use This Scene on This Setup",
+      "lose": "A plug-in can start apps."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "item 15 of open-missing-apps-notes (PR 133)",
+  "repo": "swlshiv/tile-windows",
+  "short": "Which runs open apps",
+  "shown": [
+    {
+      "id": "oma-15-which-runs-a-opt",
+      "key": "a",
+      "label": "Apply by hand, Open Apps and sign-in only"
+    },
+    {
+      "id": "oma-15-which-runs-b-opt",
+      "key": "b",
+      "label": "Every run opens apps"
+    },
+    {
+      "id": "oma-15-which-runs-c-opt",
+      "key": "c",
+      "label": "Also Use This Scene on This Setup"
+    }
+  ],
+  "status": "open",
+  "stops": [
+    "PR #133"
+  ],
+  "title": "Which runs may open apps",
+  "why": "The notes pick it, to avoid reopening what you closed."
+}

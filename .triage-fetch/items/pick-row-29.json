@@ -1,0 +1,33 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: You can name things whether or not they are plugged in.\nProblem (goal): Any setup or monitor can be renamed, plugged in or not.\nBased on (read): decision monitor-setups.\nDeparts from: main (no names) — allows rename always.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.\nOnly one option: no alternative is named in the row.",
+  "group": "monitor-setups",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 32,
+  "options": [
+    {
+      "gain": "Names stay put.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-29",
+      "key": "a",
+      "label": "Approve",
+      "lose": "None found."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 29 of decision claude-picks",
+  "repo": "swlshiv/tile-windows",
+  "short": "Rename any setup",
+  "shown": [
+    {
+      "id": "keep-pick-29",
+      "key": "a",
+      "label": "Approve"
+    }
+  ],
+  "status": "open",
+  "title": "Rename setups and monitors",
+  "why": "No alternative named and no harm."
+}

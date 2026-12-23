@@ -1,0 +1,50 @@
+{
+  "added": "2026-12-03T12:42:00-06:00",
+  "context": "Goal: Right-clicking the pin applies a scene or undoes in one press.\nProblem (goal): A jump list would let the tray accept two new link forms, apply?scene=<id> and undo?run=latest. Today it accepts only undo?run=<id> and open. Each press starts PowerShell, about one second.\nBased on (read): tray-panel-notes item 18; tray.ps1 $linkOk. Mockup and notes (not on main yet): branch tray-panel, docs/design/mockups/tray-panel.html and tray-panel-notes.md, draft PR 132: https://github.com/swlshiv/tile-windows/pull/132.\nDeparts from: tray.ps1 $linkOk (undo?run=<id> and open only) — option A adds apply?scene=<id> and undo?run=latest.\nWaiting on: PR 132's merge; the coordinator starts a builder after your answers.",
+  "group": "tray-panel",
+  "holds": "PR 132 waits on this answer.",
+  "home": "PR 132",
+  "kind": "decision",
+  "n": 77,
+  "options": [
+    {
+      "gain": "Apply or undo from the pin without opening the panel.",
+      "how": "A Scenes group and an Undo Last Change task; the links are checked as today.",
+      "id": "tray-18-jump-list-a-opt",
+      "key": "a",
+      "label": "Add the jump list and both links",
+      "lose": "Two more link forms to maintain; no Pause entry, since a jump list cannot show state."
+    },
+    {
+      "gain": "No new links.",
+      "how": "The panel is the only new surface.",
+      "id": "tray-18-jump-list-b-opt",
+      "key": "b",
+      "label": "Skip the jump list",
+      "lose": "No one-press apply from the pin's right-click."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "item 18 of tray-panel-notes (PR 132)",
+  "repo": "swlshiv/tile-windows",
+  "short": "Jump list links",
+  "shown": [
+    {
+      "id": "tray-18-jump-list-a-opt",
+      "key": "a",
+      "label": "Add the jump list and both links"
+    },
+    {
+      "id": "tray-18-jump-list-b-opt",
+      "key": "b",
+      "label": "Skip the jump list"
+    }
+  ],
+  "status": "open",
+  "stops": [
+    "PR #132"
+  ],
+  "title": "Jump list on the pinned button",
+  "why": "The notes pick it; it is small and keeps the link check."
+}

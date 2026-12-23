@@ -1,0 +1,63 @@
+{
+  "added": "2026-12-03T12:42:00-06:00",
+  "context": "Goal: Undo reverses the whole run, as your 13:07 CST 2026-11-23 ruling asks.\nProblem (rule): Undo today only moves windows back. After a run that opened apps, it could also close those windows (never a forced quit, never a window you used since).\nBased on (read): open-missing-apps-notes item 17; decision run-undo. Mockup and notes (not on main yet): branch open-missing-apps, docs/design/mockups/open-missing-apps.html and open-missing-apps-notes.md, draft PR 133: https://github.com/swlshiv/tile-windows/pull/133.\nDeparts from: decision run-undo (Undo restores places and the scene; Invoke-RunUndo closes nothing) — option A also closes windows the run opened.\nWaiting on: PR 133's build; the coordinator starts a builder after your answers.",
+  "group": "open-missing-apps",
+  "holds": "PR 133's build waits on this answer.",
+  "home": "PR 133",
+  "kind": "decision",
+  "n": 84,
+  "options": [
+    {
+      "gain": "Undo reverses the whole act.",
+      "how": "Close those windows by the X button, skipping any you used since; Teams that started itself stays.",
+      "id": "oma-17-undo-closes-a-opt",
+      "key": "a",
+      "label": "Undo closes what the run opened",
+      "lose": "A close can lose a draft in an app that does not ask."
+    },
+    {
+      "gain": "You choose each time.",
+      "how": "Two buttons: Undo and Undo, Keep Apps Open.",
+      "id": "oma-17-undo-closes-b-opt",
+      "key": "b",
+      "label": "A second button, Undo, Keep Apps Open",
+      "lose": "A longer toast."
+    },
+    {
+      "gain": "No close risk.",
+      "how": "Opened apps stay open.",
+      "id": "oma-17-undo-closes-c-opt",
+      "key": "c",
+      "label": "Undo moves only",
+      "lose": "Undo does not reverse the opening."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "item 17 of open-missing-apps-notes (PR 133)",
+  "repo": "swlshiv/tile-windows",
+  "short": "Undo closes opened apps",
+  "shown": [
+    {
+      "id": "oma-17-undo-closes-a-opt",
+      "key": "a",
+      "label": "Undo closes what the run opened"
+    },
+    {
+      "id": "oma-17-undo-closes-b-opt",
+      "key": "b",
+      "label": "A second button, Undo, Keep Apps Open"
+    },
+    {
+      "id": "oma-17-undo-closes-c-opt",
+      "key": "c",
+      "label": "Undo moves only"
+    }
+  ],
+  "status": "open",
+  "stops": [
+    "PR #133"
+  ],
+  "title": "What Undo does with apps a run opened",
+  "why": "Your Undo ruling asks that Undo reverse the act; the used-since rule limits harm."
+}

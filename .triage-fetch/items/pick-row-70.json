@@ -1,0 +1,46 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: Touch is clear and warns at the right time.\nProblem (goal): Touch shows the padlock on the selection only; the app tag runs full width; the locked-move warning appears at the drop.\nBased on (read): design notes stack-tweaks-notes, items 11-13.\nDeparts from: main (none) — these.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.",
+  "group": "stack-and-lock",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 71,
+  "options": [
+    {
+      "gain": "Quiet until needed.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-70",
+      "key": "a",
+      "label": "Approve",
+      "lose": "Warns late."
+    },
+    {
+      "gain": "Early.",
+      "how": "Switch to: Warn at drag start.",
+      "id": "alt-70",
+      "key": "b",
+      "label": "Warn at drag start",
+      "lose": "Noisy."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 70 of decision claude-picks",
+  "repo": "swlshiv/tile-windows",
+  "short": "Touch and warnings",
+  "shown": [
+    {
+      "id": "keep-pick-70",
+      "key": "a",
+      "label": "Approve"
+    },
+    {
+      "id": "alt-70",
+      "key": "b",
+      "label": "Warn at drag start"
+    }
+  ],
+  "status": "open",
+  "title": "Touch padlock, app tag, locked-move warning",
+  "why": "Warning at drop is when it matters."
+}

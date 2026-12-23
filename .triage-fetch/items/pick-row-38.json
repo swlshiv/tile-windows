@@ -1,0 +1,46 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: You see why a trigger does nothing.\nProblem (goal): An inert chip shows a dashed tag with its reason, such as Not a call scene, No setup picked, No app maps here.\nBased on (read): design notes inert-trigger-switch-notes, items 1-4.\nDeparts from: main (no inert state) — shows tag and reason.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.",
+  "group": "board-wording",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 41,
+  "options": [
+    {
+      "gain": "Self-explaining.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-38",
+      "key": "a",
+      "label": "Approve",
+      "lose": "More text on the chip."
+    },
+    {
+      "gain": "Quieter.",
+      "how": "Switch to: Mark only, struck through.",
+      "id": "alt-38",
+      "key": "b",
+      "label": "Mark only, struck through",
+      "lose": "No reason shown."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 38 of decision claude-picks",
+  "repo": "swlshiv/tile-windows",
+  "short": "Inert chip tag",
+  "shown": [
+    {
+      "id": "keep-pick-38",
+      "key": "a",
+      "label": "Approve"
+    },
+    {
+      "id": "alt-38",
+      "key": "b",
+      "label": "Mark only, struck through"
+    }
+  ],
+  "status": "open",
+  "title": "Inert chip: dashed tag with reason",
+  "why": "Reason tells you what to fix."
+}

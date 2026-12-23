@@ -1,0 +1,46 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: A failed preview is clear without a fuss.\nProblem (goal): A preview failure shows a message under the board, no banner, no Try Again.\nBased on (read): design notes selected-fail-status-only-notes.\nDeparts from: main (no message) — status line only.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.",
+  "group": "board-wording",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 45,
+  "options": [
+    {
+      "gain": "Calm.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-42",
+      "key": "a",
+      "label": "Approve",
+      "lose": "No retry button."
+    },
+    {
+      "gain": "Stronger.",
+      "how": "Switch to: Banner with Try Again.",
+      "id": "alt-42",
+      "key": "b",
+      "label": "Banner with Try Again",
+      "lose": "Louder."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 42 of decision claude-picks",
+  "repo": "swlshiv/tile-windows",
+  "short": "Preview failure",
+  "shown": [
+    {
+      "id": "keep-pick-42",
+      "key": "a",
+      "label": "Approve"
+    },
+    {
+      "id": "alt-42",
+      "key": "b",
+      "label": "Banner with Try Again"
+    }
+  ],
+  "status": "open",
+  "title": "Preview failure message",
+  "why": "Failure is rare and re-selecting retries."
+}

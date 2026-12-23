@@ -1,0 +1,52 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "closed": "2026-12-03T18:39:30Z",
+  "context": "Goal: Every automated act that changes what you see ships an Undo notice.\nProblem (goal): PR 121 retires the old setup switch with no Undo, since Undo would bring back a dead field. Your 13:07 CST 2026-11-23 ruling says every automated act gets Undo.\nBased on (read): decision run-undo; PR 121.\nDeparts from: PR 121 (retired switch, no Undo) — option B adds an Undo that restores the switch.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.",
+  "group": "undo-notices",
+  "home": "decision notice-picks",
+  "kind": "decision",
+  "lastAnswer": {
+    "at": "2026-12-03T18:35:39.306Z",
+    "choice": "a",
+    "note": ""
+  },
+  "n": 11,
+  "options": [
+    {
+      "gain": "No dead field returns.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-7",
+      "key": "a",
+      "label": "Keep it without Undo",
+      "lose": "One exception to your Undo ruling."
+    },
+    {
+      "gain": "Your ruling holds with no exception.",
+      "how": "Switch to: Restore the switch on Undo.",
+      "id": "alt-7",
+      "key": "b",
+      "label": "Restore the switch on Undo",
+      "lose": "Undo brings back a field that does nothing."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "b",
+  "ref": "row 7 of decision claude-picks; PR 121",
+  "repo": "swlshiv/tile-windows",
+  "short": "Undo for retired switch",
+  "shown": [
+    {
+      "id": "keep-pick-7",
+      "key": "a",
+      "label": "Keep it without Undo"
+    },
+    {
+      "id": "alt-7",
+      "key": "b",
+      "label": "Restore the switch on Undo"
+    }
+  ],
+  "status": "closed",
+  "title": "Undo for the retired setup switch",
+  "why": "Your Undo ruling covers every automated act."
+}

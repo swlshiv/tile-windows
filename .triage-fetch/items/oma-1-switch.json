@@ -1,0 +1,50 @@
+{
+  "added": "2026-12-03T12:42:00-06:00",
+  "context": "Goal: You can choose which apps open at each setup.\nProblem (goal): Closed apps are only named under the board today. A switch can sit on the pin, beside the cell it fills, or in a checklist in the Scene section.\nBased on (read): open-missing-apps-notes item 1. Mockup and notes (not on main yet): branch open-missing-apps, docs/design/mockups/open-missing-apps.html and open-missing-apps-notes.md, draft PR 133: https://github.com/swlshiv/tile-windows/pull/133.\nDeparts from: main (no setting to open apps) — adds the switch; it is per setup because pins are per setup.\nWaiting on: PR 133's build; the coordinator starts a builder after your answers.",
+  "group": "open-missing-apps",
+  "holds": "PR 133's build waits on this answer.",
+  "home": "PR 133",
+  "kind": "decision",
+  "n": 80,
+  "options": [
+    {
+      "gain": "Beside the cell it fills; follows the pin per setup.",
+      "how": "Open When Closed in the pin's Window section.",
+      "id": "oma-1-switch-a-opt",
+      "key": "a",
+      "label": "A switch on the pin",
+      "lose": "No single list of everything a scene opens."
+    },
+    {
+      "gain": "See every app a scene opens at once.",
+      "how": "One row per pin in the Scene section.",
+      "id": "oma-1-switch-b-opt",
+      "key": "b",
+      "label": "A checklist in the Scene section",
+      "lose": "Away from the cells."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "item 1 of open-missing-apps-notes (PR 133)",
+  "repo": "swlshiv/tile-windows",
+  "short": "Open When Closed switch",
+  "shown": [
+    {
+      "id": "oma-1-switch-a-opt",
+      "key": "a",
+      "label": "A switch on the pin"
+    },
+    {
+      "id": "oma-1-switch-b-opt",
+      "key": "b",
+      "label": "A checklist in the Scene section"
+    }
+  ],
+  "status": "open",
+  "stops": [
+    "PR #133"
+  ],
+  "title": "Where Open When Closed lives",
+  "why": "The notes pick it: the control sits beside the area it changes."
+}

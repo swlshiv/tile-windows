@@ -1,0 +1,52 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "closed": "2026-12-03T18:39:30Z",
+  "context": "Goal: You notice a new monitor setup without being nagged.\nProblem (goal): A toast shows when a read adds a setup, none for the first setup, and it pops up like a run toast. PR 123 builds it.\nBased on (read): PR 123; notes setup-added-notice-notes, items 1-3.\nDeparts from: main (no notice) — adds a toast on a new setup, skipping the first.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.",
+  "group": "undo-notices",
+  "home": "decision notice-picks",
+  "kind": "decision",
+  "lastAnswer": {
+    "at": "2026-12-03T18:35:39.306Z",
+    "choice": "a",
+    "note": ""
+  },
+  "n": 12,
+  "options": [
+    {
+      "gain": "You see a new setup once, in the same style as a run.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-8",
+      "key": "a",
+      "label": "Approve the toast",
+      "lose": "A toast per new setup."
+    },
+    {
+      "gain": "No popup.",
+      "how": "Switch to: Show it in the centre only.",
+      "id": "alt-8",
+      "key": "b",
+      "label": "Show it in the centre only",
+      "lose": "You may miss a new setup."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 8 of decision claude-picks; PR 123",
+  "repo": "swlshiv/tile-windows",
+  "short": "Setup-added toast",
+  "shown": [
+    {
+      "id": "keep-pick-8",
+      "key": "a",
+      "label": "Approve the toast"
+    },
+    {
+      "id": "alt-8",
+      "key": "b",
+      "label": "Show it in the centre only"
+    }
+  ],
+  "status": "closed",
+  "title": "Toast when a read adds a setup",
+  "why": "It matches how a run reports itself."
+}

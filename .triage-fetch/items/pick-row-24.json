@@ -1,0 +1,46 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: A config save never overwrites your layouts.\nProblem (goal): A config write through POST /config never writes layouts.\nBased on (read): decision monitor-setups.\nDeparts from: main (config includes layouts) — layouts are written only by autosave.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.",
+  "group": "monitor-setups",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 27,
+  "options": [
+    {
+      "gain": "No accidental layout loss.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-24",
+      "key": "a",
+      "label": "Approve",
+      "lose": "Layouts need their own path."
+    },
+    {
+      "gain": "One write.",
+      "how": "Switch to: Config includes layouts.",
+      "id": "alt-24",
+      "key": "b",
+      "label": "Config includes layouts",
+      "lose": "Stale config can erase layouts."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 24 of decision claude-picks",
+  "repo": "swlshiv/tile-windows",
+  "short": "POST /config layouts",
+  "shown": [
+    {
+      "id": "keep-pick-24",
+      "key": "a",
+      "label": "Approve"
+    },
+    {
+      "id": "alt-24",
+      "key": "b",
+      "label": "Config includes layouts"
+    }
+  ],
+  "status": "open",
+  "title": "Config writes never write layouts",
+  "why": "Protects layouts."
+}

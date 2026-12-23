@@ -1,0 +1,46 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: A call scene does not drop mid-call.\nProblem (goal): Once a call starts from a meeting window it stays on while that window is open, even past the event's end; the hold clears on one read (known edge).\nBased on (read): PR 119; note meeting-hold-clears-on-one-read.\nDeparts from: PR 119 (no hold) — holds the call while the window stays open.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.",
+  "group": "teams-trigger",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 20,
+  "options": [
+    {
+      "gain": "Overruns keep their scene.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-17",
+      "key": "a",
+      "label": "Approve",
+      "lose": "Hold clears on one empty read."
+    },
+    {
+      "gain": "Scene ends on time.",
+      "how": "Switch to: Drop at the event end.",
+      "id": "alt-17",
+      "key": "b",
+      "label": "Drop at the event end",
+      "lose": "Cuts off overrunning calls."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 17 of decision claude-picks; PR 119",
+  "repo": "swlshiv/tile-windows",
+  "short": "Call hold past event end",
+  "shown": [
+    {
+      "id": "keep-pick-17",
+      "key": "a",
+      "label": "Approve"
+    },
+    {
+      "id": "alt-17",
+      "key": "b",
+      "label": "Drop at the event end"
+    }
+  ],
+  "status": "open",
+  "title": "A call stays on past the event end",
+  "why": "A call that runs over is still a call."
+}

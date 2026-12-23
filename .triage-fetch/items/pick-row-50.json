@@ -1,0 +1,33 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: Layout Free looks like the mockups.\nProblem (goal): Items 7, 8, 11, 13-15, 18, 21, 22, 24, 25 and 29 are built as drawn.\nBased on (read): design notes layout-free-notes.\nDeparts from: mockup — confirms as drawn.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.\nOnly one option: no alternative is named in the row.",
+  "group": "layout-free-split",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 53,
+  "options": [
+    {
+      "gain": "Matches mockups.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-50",
+      "key": "a",
+      "label": "Approve",
+      "lose": "None found."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 50 of decision claude-picks",
+  "repo": "swlshiv/tile-windows",
+  "short": "Items built as drawn",
+  "shown": [
+    {
+      "id": "keep-pick-50",
+      "key": "a",
+      "label": "Approve"
+    }
+  ],
+  "status": "open",
+  "title": "Layout Free items built as drawn",
+  "why": "As drawn."
+}

@@ -1,0 +1,46 @@
+{
+  "added": "2026-12-03T16:14:30-06:00",
+  "context": "Goal: Fill Empty Cells keeps your windows where you put them.\nProblem (goal): in PR 127, a held entry whose title matches no window does not fall back to another window of the same app; it goes to Windows That Stay Put. I took that pick; no answer from you on record. The 12:14 CST reply on 2026-12-03 asked for apps opened and placed per setup instead, which is deferred as open-missing-apps.\nBased on (read): PR 127; tile.ps1 $HELD_APP_FALLBACK; decision fill-controls (Fill Empty Cells, owner, 2026-11-12 12:05 CST).\nDeparts from: decision fill-controls (no rule on fallback) — option A records no fallback; option B lets any unclaimed window of that app fill the cell.\nWaiting on: nothing stopped; the coordinator records your answer.",
+  "group": "layout-free-split",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 96,
+  "options": [
+    {
+      "gain": "A cell never takes the wrong window of the same app.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-73",
+      "key": "a",
+      "label": "No fallback: send it to Stay Put",
+      "lose": "A held window with a changed title leaves its cell empty."
+    },
+    {
+      "gain": "A cell is filled even when the title changed.",
+      "how": "Switch to the fallback.",
+      "id": "alt-73",
+      "key": "b",
+      "label": "Fall back to any unclaimed window of that app",
+      "lose": "A cell may take a window you did not mean."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 73 of decision claude-picks; PR 127; decision fill-controls",
+  "repo": "swlshiv/tile-windows",
+  "short": "Held entry, no fallback",
+  "shown": [
+    {
+      "id": "keep-pick-73",
+      "key": "a",
+      "label": "No fallback: send it to Stay Put"
+    },
+    {
+      "id": "alt-73",
+      "key": "b",
+      "label": "Fall back to any unclaimed window of that app"
+    }
+  ],
+  "status": "open",
+  "title": "A held window with no title match: no fallback to another window of its app",
+  "why": "It matches the exact-title rule in PR 127; a wrong window in a cell is worse than an empty one."
+}

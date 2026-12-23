@@ -1,0 +1,33 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: The right scene follows what you are doing.\nProblem (goal): The activity map sends Claude, Focus, Procore and NetSuite in Chrome to Focus, and PowerPoint and Excel to Review; 5+ min locked or 10+ min idle then Default; starter scenes Listen, Solo and Thursday Prep. You ruled only the trigger kinds.\nBased on (read): PR 7 body; decision triggers.\nDeparts from: decision triggers (kinds only) — records the map, the return rule and the starter scenes.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.\nOnly one option: no alternative is named in the row.",
+  "group": "teams-trigger",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 17,
+  "options": [
+    {
+      "gain": "The app works out of the box.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-14",
+      "key": "a",
+      "label": "Approve",
+      "lose": "Mappings are mine, not yours."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 14 of decision claude-picks; PR 7",
+  "repo": "swlshiv/tile-windows",
+  "short": "Activity map",
+  "shown": [
+    {
+      "id": "keep-pick-14",
+      "key": "a",
+      "label": "Approve"
+    }
+  ],
+  "status": "open",
+  "title": "Activity map and starter scenes",
+  "why": "No alternative was named and the map is editable."
+}

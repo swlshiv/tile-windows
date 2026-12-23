@@ -1,0 +1,47 @@
+{
+  "added": "2026-12-03T12:20:00-06:00",
+  "context": "Goal: Split Cell is quick to use.\nProblem (goal): Shift+S and double-click split a cell side by side and keep the window in the left half. The code comment calls this your pick, but no record holds your ruling.\nBased on (read): note split-cell-fast-k1; app.html K1 comment.\nDeparts from: main (fast split side by side, comment says owner's pick) — the comment is corrected either way; option B changes the split direction.\nWaiting on: nothing stopped; the coordinator fixes the comment after your answer.",
+  "group": "layout-free-split",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 5,
+  "options": [
+    {
+      "gain": "No change to what you are used to.",
+      "how": "Behaviour stays; the comment is corrected to say it was Claude's pick, now yours.",
+      "id": "side-by-side",
+      "key": "a",
+      "label": "Keep side by side, left half",
+      "lose": "A tall cell splits into two narrow halves."
+    },
+    {
+      "gain": "Halves keep a sensible shape on any cell.",
+      "how": "A wide cell splits side by side, a tall cell top and bottom.",
+      "id": "longer-side",
+      "key": "b",
+      "label": "Split along the longer side",
+      "lose": "The split direction changes with the cell shape."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "rank": 4,
+  "recommended": "b",
+  "ref": "row 59 of decision claude-picks; note split-cell-fast-k1",
+  "repo": "swlshiv/tile-windows",
+  "short": "Fast split direction",
+  "shown": [
+    {
+      "id": "side-by-side",
+      "key": "a",
+      "label": "Keep side by side, left half"
+    },
+    {
+      "id": "longer-side",
+      "key": "b",
+      "label": "Split along the longer side"
+    }
+  ],
+  "status": "open",
+  "title": "Fast split: side by side, keep the left half",
+  "why": "On a tall cell, side-by-side halves get very narrow."
+}

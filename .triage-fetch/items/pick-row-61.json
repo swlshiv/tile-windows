@@ -1,0 +1,46 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: A window left out says why.\nProblem (goal): Other windows of a pinned app keep the Not in this scene label.\nBased on (read): plan layout-free-build.\nDeparts from: main (engine reason) — keeps the label.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.",
+  "group": "layout-free-split",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 63,
+  "options": [
+    {
+      "gain": "Clear.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-61",
+      "key": "a",
+      "label": "Approve",
+      "lose": "Does not fill them."
+    },
+    {
+      "gain": "Windows are used.",
+      "how": "Switch to: Engine reason; fill them.",
+      "id": "alt-61",
+      "key": "b",
+      "label": "Engine reason; fill them",
+      "lose": "Surprises."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 61 of decision claude-picks",
+  "repo": "swlshiv/tile-windows",
+  "short": "Other windows label",
+  "shown": [
+    {
+      "id": "keep-pick-61",
+      "key": "a",
+      "label": "Approve"
+    },
+    {
+      "id": "alt-61",
+      "key": "b",
+      "label": "Engine reason; fill them"
+    }
+  ],
+  "status": "open",
+  "title": "Other windows of a pinned app",
+  "why": "The label is honest."
+}

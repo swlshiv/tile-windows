@@ -1,0 +1,46 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: Saving never surprises you with a layout change.\nProblem (goal): Save keeps only name and triggers; layouts autosave; built-in scenes save per setup; Stay Put is per setup; no autosave toast. You ruled autosave itself.\nBased on (read): decision monitor-setups.\nDeparts from: main (Save saves layouts) — Save keeps name and triggers; layouts autosave.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.",
+  "group": "monitor-setups",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 22,
+  "options": [
+    {
+      "gain": "Layouts never wait for a Save press.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-19",
+      "key": "a",
+      "label": "Approve",
+      "lose": "Save no longer undoes a layout."
+    },
+    {
+      "gain": "One Save does everything.",
+      "how": "Switch to: Save with layouts.",
+      "id": "alt-19",
+      "key": "b",
+      "label": "Save with layouts",
+      "lose": "You must remember to Save."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 19 of decision claude-picks",
+  "repo": "swlshiv/tile-windows",
+  "short": "What Save keeps",
+  "shown": [
+    {
+      "id": "keep-pick-19",
+      "key": "a",
+      "label": "Approve"
+    },
+    {
+      "id": "alt-19",
+      "key": "b",
+      "label": "Save with layouts"
+    }
+  ],
+  "status": "open",
+  "title": "What Save keeps, autosave layouts",
+  "why": "It follows your autosave ruling."
+}

@@ -1,0 +1,46 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: Double-click does one thing.\nProblem (goal): A double-click always splits side by side.\nBased on (read): design notes split-cell-notes.\nDeparts from: main (none) — side by side always. See also row 59.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.",
+  "group": "layout-free-split",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 57,
+  "options": [
+    {
+      "gain": "Predictable.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-54",
+      "key": "a",
+      "label": "Approve",
+      "lose": "Tall cells get narrow halves."
+    },
+    {
+      "gain": "Adapts.",
+      "how": "Switch to: Other directions.",
+      "id": "alt-54",
+      "key": "b",
+      "label": "Other directions",
+      "lose": "Less predictable."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 54 of decision claude-picks",
+  "repo": "swlshiv/tile-windows",
+  "short": "Double-click split",
+  "shown": [
+    {
+      "id": "keep-pick-54",
+      "key": "a",
+      "label": "Approve"
+    },
+    {
+      "id": "alt-54",
+      "key": "b",
+      "label": "Other directions"
+    }
+  ],
+  "status": "open",
+  "title": "Double-click always splits side by side",
+  "why": "Pairs with row 59; change them together."
+}

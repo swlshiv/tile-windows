@@ -1,0 +1,46 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: Returning to the desk layout is easy to find.\nProblem (goal): Follow Desk Again removes a scene's own layout for this setup and stays on the card menu.\nBased on (read): decision monitor-setups.\nDeparts from: mockup (different placement) — stays on the card menu.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.",
+  "group": "monitor-setups",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 31,
+  "options": [
+    {
+      "gain": "Where scene actions live.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-28",
+      "key": "a",
+      "label": "Keep on the card menu",
+      "lose": "Less visible."
+    },
+    {
+      "gain": "As drawn.",
+      "how": "Switch to: Use the mockup placement.",
+      "id": "alt-28",
+      "key": "b",
+      "label": "Use the mockup placement",
+      "lose": "Departs from where actions live."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 28 of decision claude-picks",
+  "repo": "swlshiv/tile-windows",
+  "short": "Follow Desk Again",
+  "shown": [
+    {
+      "id": "keep-pick-28",
+      "key": "a",
+      "label": "Keep on the card menu"
+    },
+    {
+      "id": "alt-28",
+      "key": "b",
+      "label": "Use the mockup placement"
+    }
+  ],
+  "status": "open",
+  "title": "Follow Desk Again placement",
+  "why": "Consistent with other card actions."
+}

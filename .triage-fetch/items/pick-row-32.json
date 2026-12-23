@@ -1,0 +1,46 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: Cards are readable at a glance.\nProblem (goal): Every card kind is an icon (Built-in, Custom, Not saved) and Edited is a separate amber dot. You ruled icons on 2026-11-18 11:08 CST; the all-three variant is not approved.\nBased on (read): decision monitor-setups, owner ruling.\nDeparts from: decision monitor-setups (icons) — extends it to all three kinds.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.",
+  "group": "monitor-setups",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 35,
+  "options": [
+    {
+      "gain": "One consistent style.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-32",
+      "key": "a",
+      "label": "Approve all three",
+      "lose": "Icons need learning."
+    },
+    {
+      "gain": "Clear on first sight.",
+      "how": "Switch to: Words.",
+      "id": "alt-32",
+      "key": "b",
+      "label": "Words",
+      "lose": "Wide cards."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 32 of decision claude-picks",
+  "repo": "swlshiv/tile-windows",
+  "short": "Card kind icons",
+  "shown": [
+    {
+      "id": "keep-pick-32",
+      "key": "a",
+      "label": "Approve all three"
+    },
+    {
+      "id": "alt-32",
+      "key": "b",
+      "label": "Words"
+    }
+  ],
+  "status": "open",
+  "title": "Card kinds as icons",
+  "why": "It extends your ruling."
+}

@@ -1,0 +1,46 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: The waiting chip says what actually happens.\nProblem (goal): The waiting chip gives kept-half words instead of No free cell.\nBased on (read): PR 100.\nDeparts from: mockup (No free cell) — kept-half wording.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.",
+  "group": "board-wording",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 43,
+  "options": [
+    {
+      "gain": "Accurate.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-40",
+      "key": "a",
+      "label": "Approve",
+      "lose": "Differs from mockup."
+    },
+    {
+      "gain": "As drawn.",
+      "how": "Switch to: Mockup wording.",
+      "id": "alt-40",
+      "key": "b",
+      "label": "Mockup wording",
+      "lose": "Misleads when a half is kept."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 40 of decision claude-picks; PR 100",
+  "repo": "swlshiv/tile-windows",
+  "short": "Waiting chip words",
+  "shown": [
+    {
+      "id": "keep-pick-40",
+      "key": "a",
+      "label": "Approve"
+    },
+    {
+      "id": "alt-40",
+      "key": "b",
+      "label": "Mockup wording"
+    }
+  ],
+  "status": "open",
+  "title": "Waiting chip wording",
+  "why": "It describes the real state."
+}

@@ -1,0 +1,46 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: A late Undo never does harm.\nProblem (goal): If the setup changed since the toast, pressing its button does nothing and says so.\nBased on (read): PR 123; notes setup-added-notice-notes, item 6.\nDeparts from: main (no notice) — adds a safe no-op with a message.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.",
+  "group": "undo-notices",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 13,
+  "options": [
+    {
+      "gain": "Nothing surprising happens.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-9",
+      "key": "a",
+      "label": "Do nothing and say so",
+      "lose": "You must remove the setup by hand."
+    },
+    {
+      "gain": "The button always acts.",
+      "how": "Switch to: Undo anyway.",
+      "id": "alt-9",
+      "key": "b",
+      "label": "Undo anyway",
+      "lose": "May remove a setup that changed since."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 9 of decision claude-picks; PR 123",
+  "repo": "swlshiv/tile-windows",
+  "short": "Press after a change",
+  "shown": [
+    {
+      "id": "keep-pick-9",
+      "key": "a",
+      "label": "Do nothing and say so"
+    },
+    {
+      "id": "alt-9",
+      "key": "b",
+      "label": "Undo anyway"
+    }
+  ],
+  "status": "open",
+  "title": "Press after the setup changed",
+  "why": "A stale button should not change things you did later."
+}

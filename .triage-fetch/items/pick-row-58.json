@@ -1,0 +1,33 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: Gap fill never moves the wrong windows.\nProblem (goal): The builder throws without -Scene; moves windows only from a -Last rect that holds the area centre; a merge drops a doubled monitor; an empty area counts as locked.\nBased on (read): note gap-fill-builder-choices.\nDeparts from: main (no builder) — adds these rules.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.\nOnly one option: no alternative is named in the row.",
+  "group": "layout-free-split",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 61,
+  "options": [
+    {
+      "gain": "Safe.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-58",
+      "key": "a",
+      "label": "Approve",
+      "lose": "Strict."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 58 of decision claude-picks",
+  "repo": "swlshiv/tile-windows",
+  "short": "Gap-fill builder",
+  "shown": [
+    {
+      "id": "keep-pick-58",
+      "key": "a",
+      "label": "Approve"
+    }
+  ],
+  "status": "open",
+  "title": "Gap-fill builder rules",
+  "why": "No alternative named."
+}

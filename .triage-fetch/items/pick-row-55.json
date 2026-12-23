@@ -1,0 +1,46 @@
+{
+  "added": "2026-12-03T12:27:03-06:00",
+  "context": "Goal: Small halves stay readable.\nProblem (goal): Halves under 40 px show a first-letter tag, a lock and a stay icon, not the full label.\nBased on (read): design notes split-cell-notes.\nDeparts from: main (full label) — short tag under 40 px.\nWaiting on: nothing stopped; the triage session records your answer in the cited record.",
+  "group": "layout-free-split",
+  "home": "decision claude-picks",
+  "kind": "decision",
+  "n": 58,
+  "options": [
+    {
+      "gain": "Fits.",
+      "how": "Keep the pick as built and record it as approved.",
+      "id": "keep-pick-55",
+      "key": "a",
+      "label": "Approve",
+      "lose": "Letters are cryptic."
+    },
+    {
+      "gain": "Clear.",
+      "how": "Switch to: The full label.",
+      "id": "alt-55",
+      "key": "b",
+      "label": "The full label",
+      "lose": "Overflows."
+    }
+  ],
+  "owner": "a1b557ff-7d09-47a3-ae93-ffed14272a40",
+  "recommended": "a",
+  "ref": "row 55 of decision claude-picks",
+  "repo": "swlshiv/tile-windows",
+  "short": "Tiny-half tags",
+  "shown": [
+    {
+      "id": "keep-pick-55",
+      "key": "a",
+      "label": "Approve"
+    },
+    {
+      "id": "alt-55",
+      "key": "b",
+      "label": "The full label"
+    }
+  ],
+  "status": "open",
+  "title": "Halves under 40 px show short tags",
+  "why": "Labels do not fit 40 px."
+}
