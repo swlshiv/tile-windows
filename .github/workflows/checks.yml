@@ -6,8 +6,9 @@ name: CI
 #
 # The stages are claude-settings' (decision child-ci-split). A draft runs `scope`, `static` and `audit`, and with a merge queue on
 # main also `queue-deferred`, `all-jobs-passed` and `ci-done`. A ready pull request
-# runs every job while main has no merge queue. With a queue, `suite`, `run-ps1` and `shard-count` wait for the queue's run,
-# and `static` and `audit` skip a head that its draft run passed. The queue run, a push to main and a manual run run every suite.
+# runs every check while main has no merge queue. With a queue, `suite`, `run-ps1` and `shard-count` wait for the queue's run.
+# There, the run that marks a pull request ready also skips `static` and `audit` when the draft run passed on that head.
+# The queue run, a push to main and a manual run run every suite.
 # queue-scope reads the draft run from a file named checks.yml, and the job names `scope` and `all-jobs-passed`.
 on:
   pull_request:
