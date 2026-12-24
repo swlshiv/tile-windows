@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tray Panel</title>
+<style>
+/* Page shell and panel: tokens copied from app.html :root, as run-undo.html does. No web fonts: the page opens from disk with no network.
+   The panel is product UI drawn by the tray (WPF), so it uses the system font (Segoe UI Variable) and the board's colour roles:
+   blue = act, ink = selected, amber = attention. The --win-* tokens draw Windows 11's own chrome (taskbar, jump list); Windows owns those. */
+:root{
+  --f:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif; --f-disp:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
+  --canvas:#ECEEE9; --panel:#FFFFFF; --ink:#1C211D; --muted:#4F574F; --line:#D2D6CD; --select:#1F6BFF; --select-ink:#FFFFFF; --screen:#F7F8F5; --bezel:#2B302C;
+  --hi:#E3A008; --hi-bg:#FDF3D7; --hi-ink:#1C211D; --bad:#B42318;
+  --ann-new:#C0267A; --ann-today:#4F574F;
+  --win-desk:#C7D3E3; --win-bar:#EEF0F3; --win-bar-line:rgba(0,0,0,.08); --win-surface:#F9F9F9; --win-text:#1A1A1A; --win-sub:#5C5C5C;
+  --win-line:rgba(0,0,0,.09); --win-hover:rgba(0,0,0,.05); --win-glyph:#1F6BFF;
+  --shadow:0 16px 40px -12px rgba(0,0,0,.32),0 2px 6px -2px rgba(0,0,0,.12);
+  color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --canvas:#141715; --panel:#1C201D; --ink:#E8ECE6; --muted:#A9B1A9; --line:#363D37; --select:#5B93FF; --select-ink:#0A1226; --screen:#232824; --bezel:#0B0D0B;
+  --hi:#F2C14E; --hi-bg:#3A3112; --hi-ink:#141715; --bad:#FF8A80;
+  --ann-new:#F58AC0; --ann-today:#A9B1A9;
+  --win-desk:#1D2430; --win-bar:#1C1C1C; --win-bar-line:rgba(255,255,255,.08); --win-surface:#2C2C2C; --win-text:#FFFFFF; --win-sub:#C8C8C8;
+  --win-line:rgba(255,255,255,.10); --win-hover:rgba(255,255,255,.06); --win-glyph:#5B93FF;
+  --shadow:0 16px 40px -12px rgba(0,0,0,.8),0 2px 6px -2px rgba(0,0,0,.5); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --canvas:#141715; --panel:#1C201D; --ink:#E8ECE6; --muted:#A9B1A9; --line:#363D37; --select:#5B93FF; --select-ink:#0A1226; --screen:#232824; --bezel:#0B0D0B;
+  --hi:#F2C14E; --hi-bg:#3A3112; --hi-ink:#141715; --bad:#FF8A80;
+  --ann-new:#F58AC0; --ann-today:#A9B1A9;
+  --win-desk:#1D2430; --win-bar:#1C1C1C; --win-bar-line:rgba(255,255,255,.08); --win-surface:#2C2C2C; --win-text:#FFFFFF; --win-sub:#C8C8C8;
+  --win-line:rgba(255,255,255,.10); --win-hover:rgba(255,255,255,.06); --win-glyph:#5B93FF;
+  --shadow:0 16px 40px -12px rgba(0,0,0,.8),0 2px 6px -2px rgba(0,0,0,.5); color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--canvas);color:var(--ink);font:13px/1.45 var(--f)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--select);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- Mockup shell (not product UI) ---------- */
+.mk{display:grid;gap:12px;padding:16px;max-width:1280px}
+.banner{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin:0;padding:8px 12px;border:2px dashed var(--ann-new);border-radius:8px;background:var(--panel)}
+.banner b{color:var(--ann-new)}
+.mkhead{display:grid;gap:4px}
+.mkhead h1{margin:0;font:700 22px var(--f-disp);letter-spacing:-.01em}
+.mkhead p{margin:0;color:var(--muted);max-width:80ch}
+.mkbar{display:grid;gap:8px}
+.mkgrp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.mkgrp>span{color:var(--muted);font-size:12px;min-width:44px}
+.mkseg{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--panel)}
+.mkseg button{min-height:32px;border:0;background:transparent;padding:5px 10px;font-size:12.5px;white-space:nowrap}
+.mkseg button+button{border-left:1px solid var(--line)}
+.mkseg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.mkopts{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center;font-size:12.5px}
+.mkopts label{display:inline-flex;gap:6px;align-items:center;min-height:32px;cursor:pointer}
+.mkopts input{accent-color:var(--ink);width:15px;height:15px;margin:0}
+.mkopts .sep{color:var(--muted);font-size:12px}
+.item{display:grid;gap:10px;padding-top:6px}
+.item>h2{margin:12px 0 0;font:700 19px var(--f-disp);letter-spacing:-.01em}
+.item>p{margin:0;color:var(--muted);max-width:90ch}
+.shots{display:flex;flex-wrap:wrap;gap:20px 24px;align-items:flex-start}
+.shot{display:grid;gap:6px;min-width:0;max-width:100%}
+.shot h3.cap{margin:0;font:700 15px var(--f-disp);letter-spacing:-.01em}
+.shot .capn{margin:0;color:var(--muted);max-width:62ch}
+.kind{font:600 11px var(--f);padding:1px 6px;border-radius:3px;border:1px dashed var(--ann-new);color:var(--ann-new);margin-left:6px;vertical-align:2px}
+.kind.today{border-color:var(--ann-today);color:var(--ann-today)}
+.kind.pick{border-style:solid}
+.kind.no{border-color:var(--muted);color:var(--muted)}
+.scroll{overflow-x:auto;max-width:100%;border:1px solid var(--line);border-radius:8px}
+.abox{position:relative;outline:1.5px dashed var(--ann-new);outline-offset:3px;border-radius:8px}
+.abox.today{outline-color:var(--ann-today)}
+.abox>em{position:absolute;top:-22px;left:-4px;font:600 10.5px/1 var(--f);font-style:normal;white-space:nowrap;padding:2px 5px;border-radius:3px;background:var(--panel);color:var(--ann-new);border:1px dashed var(--ann-new);z-index:3}
+.abox.today>em{color:var(--ann-today);border-color:var(--ann-today)}
+.nolabels .abox{outline:0}.nolabels .abox>em{display:none}
+
+/* ---------- Windows 11 desk: wallpaper, taskbar ---------- */
+.desk{position:relative;width:720px;background:var(--win-desk);font:14px/1.4 var(--f);color:var(--win-text);overflow:hidden}
+.desk .over{position:absolute;bottom:60px;z-index:2}
+.desk .over.r{right:12px}
+.bar{position:absolute;left:0;right:0;bottom:0;height:48px;background:var(--win-bar);border-top:1px solid var(--win-bar-line);display:flex;align-items:center;padding:0 10px;font-size:12px}
+.bar .mid{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:4px;align-items:center}
+.bar .tray{margin-left:auto;display:flex;gap:4px;align-items:center}
+.ti{position:relative;display:grid;place-items:center;width:28px;height:28px;border-radius:4px;color:var(--win-text)}
+.ti svg{width:16px;height:16px}
+.ti.big{width:40px;height:40px}
+.ti.big svg{width:22px;height:22px}
+.ti.press{background:var(--win-hover);box-shadow:inset 0 0 0 1px var(--win-line)}
+.ti.pin::after{content:"";position:absolute;bottom:1px;left:50%;width:6px;height:3px;margin-left:-3px;border-radius:2px;background:var(--win-sub)}
+.ti.pin.open::after{width:16px;margin-left:-8px;background:var(--win-glyph)}
+.ti .pz{position:absolute;right:2px;bottom:2px;width:9px;height:9px;border-radius:2px;background:var(--hi);display:grid;place-items:center}
+.ti .pz::before{content:"";width:5px;height:5px;border-left:1.5px solid var(--hi-ink);border-right:1.5px solid var(--hi-ink)}
+.clock{display:grid;justify-items:end;line-height:1.3;padding:0 6px;font-variant-numeric:tabular-nums}
+.tip{position:absolute;right:120px;bottom:54px;z-index:3;background:var(--win-surface);color:var(--win-text);border:1px solid var(--win-line);border-radius:6px;padding:5px 9px;font-size:12px;box-shadow:var(--shadow)}
+
+/* Today: the right-click menu (WinForms ContextMenuStrip) */
+.cms{width:200px;background:var(--win-surface);border:1px solid var(--win-line);border-radius:8px;box-shadow:var(--shadow);padding:4px;font-size:13px;color:var(--win-text)}
+.cms div{padding:6px 10px;border-radius:4px;display:flex;justify-content:space-between}
+.cms div.b{font-weight:600}
+.cms div.on{background:var(--win-hover)}
+.cms hr{border:0;border-top:1px solid var(--win-line);margin:4px 2px}
+.cms.sub{position:absolute;right:212px;bottom:30px;width:160px}
+
+/* ---------- The quick panel (product UI) ---------- */
+.tp{width:360px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);font:13px/1.4 var(--f);text-align:left;overflow:hidden;display:flex;flex-direction:column}
+.tp-h{display:flex;align-items:center;gap:8px;padding:12px 12px 8px 16px}
+.tp-h svg.app{width:18px;height:18px;flex:none}
+.tp-h h2{margin:0;font:600 15px var(--f-disp);flex:1;min-width:0}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 8px;border:1px solid var(--line);border-radius:999px;font-size:12px;color:var(--muted);white-space:nowrap}
+.chip svg{width:13px;height:13px}
+.chip b{color:var(--ink);font-weight:600}
+.strip{display:flex;align-items:center;gap:10px;padding:8px 12px 8px 16px;background:var(--hi-bg);border-bottom:2px solid var(--hi)}
+.strip svg{width:16px;height:16px;flex:none;color:var(--hi)}
+.strip p{margin:0;flex:1;min-width:0;font-weight:600}
+.strip p small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.sec{padding:8px 16px;display:grid;gap:8px}
+.sec+.sec{border-top:1px solid var(--line)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:32px;border:1px solid var(--line);background:var(--panel);padding:5px 12px;border-radius:6px;font-size:12.5px;line-height:1.2;white-space:nowrap;color:var(--ink)}
+.btn:hover:not(:disabled){border-color:color-mix(in srgb,var(--ink) 40%,var(--line))}
+.btn.pri{background:var(--select);color:var(--select-ink);border-color:var(--select);font-weight:600}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn:disabled{cursor:not-allowed;color:var(--muted);background:transparent;border-style:dashed}
+.btn svg{width:14px;height:14px}
+
+/* Setup map: the plugged-in monitors, the on-screen scene's cells */
+.map{position:relative;height:118px;border-radius:6px;background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.map .m{position:absolute;background:var(--screen);border:2px solid var(--bezel);border-radius:3px;display:grid;gap:2px;padding:2px}
+.map .m{box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 22%,transparent)}
+.map .m i{border-radius:1.5px;background:color-mix(in srgb,var(--ink) 13%,transparent)}
+.map.pv .m i{background:color-mix(in srgb,var(--select) 14%,transparent);outline:1px dashed color-mix(in srgb,var(--select) 75%,transparent);outline-offset:-1px}
+.map .ml{position:absolute;font-size:11px;color:var(--muted);transform:translateX(-50%);white-space:nowrap}
+.map .gone{position:absolute;border:1.5px dashed color-mix(in srgb,var(--muted) 70%,transparent);border-radius:3px}
+.map .pvl{position:absolute;left:8px;top:6px;font-size:11.5px;font-weight:600;color:var(--select)}
+.mapnote{margin:0;font-size:12px;color:var(--muted)}
+
+/* Last change row */
+.chg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center}
+.chg b{font-weight:600}
+.chg time{font-size:12px;color:var(--muted);margin-left:6px;font-weight:400}
+.chg span{grid-column:1;color:var(--muted);font-size:12px}
+.chg .btn{grid-column:2;grid-row:1/span 2}
+.chg.quiet b{font-weight:400;color:var(--muted)}
+
+/* Scenes: two columns of tiles */
+.sh{margin:0;font:600 12px var(--f);color:var(--muted)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tile{position:relative;display:grid;align-content:center;gap:2px;min-height:40px;padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);text-align:left}
+.tile:hover:not(:disabled){border-color:color-mix(in srgb,var(--ink) 40%,var(--line))}
+.tile b{font-weight:600;display:flex;gap:6px;align-items:center;min-width:0}
+.tile b span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile small{color:var(--muted);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.tile.pv{border-color:var(--select);box-shadow:inset 0 0 0 1px var(--select)}
+.tile:disabled{cursor:default;opacity:.55}
+.tile .sm{display:inline-grid;place-items:center;width:15px;height:15px;flex:none;color:var(--muted)}
+.tile .sm svg{width:13px;height:13px}
+.live{font:600 10.5px var(--f);padding:1px 6px;border-radius:3px;background:var(--hi);color:var(--hi-ink);white-space:nowrap}
+
+/* Next meeting */
+.meet{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px;align-items:start}
+.meet svg{width:16px;height:16px;margin-top:2px;color:var(--muted)}
+.meet b{font-weight:600}
+.meet span{color:var(--muted);font-size:12px}
+.meet .rel{font-weight:400;color:var(--muted)}
+
+/* Fill switch (option) */
+.switch{display:flex;align-items:center;gap:10px;min-height:32px;cursor:pointer}
+.switch input{appearance:none;width:30px;height:18px;border-radius:9px;background:var(--line);position:relative;margin:0;flex:none}
+.switch input::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--panel)}
+.switch input:checked{background:var(--ink)} .switch input:checked::after{left:14px}
+.switch small{display:block;color:var(--muted);font-size:12px}
+
+.foot{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;border-top:1px solid var(--line);background:color-mix(in srgb,var(--ink) 3%,var(--panel))}
+.pmenu{position:absolute;left:12px;bottom:52px;width:200px;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);padding:4px;z-index:4}
+.pmenu button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:7px 10px;border-radius:4px;font-size:13px;color:var(--ink)}
+.pmenu button.on{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.busy{display:flex;gap:10px;align-items:center}
+.busy i{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--select);flex:none}
+.alert{display:grid;gap:8px;padding:16px;border-top:1px solid var(--line)}
+.alert b{font-weight:600}
+.alert p{margin:0;color:var(--muted)}
+
+/* Jump list (Windows' own chrome) */
+.jl{width:280px;background:var(--win-surface);color:var(--win-text);border:1px solid var(--win-line);border-radius:8px;box-shadow:var(--shadow);padding:6px 4px;font-size:13px}
+.jl h4{margin:6px 10px 4px;font:600 12px var(--f);color:var(--win-sub)}
+.jl div{display:flex;gap:10px;align-items:center;padding:6px 10px;border-radius:4px}
+.jl div svg{width:16px;height:16px;flex:none}
+.jl hr{border:0;border-top:1px solid var(--win-line);margin:6px 4px}
+
+/* Board in its own window (option) */
+.aw{width:520px;height:300px;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);overflow:hidden;display:grid;grid-template-rows:32px 1fr}
+.aw .tb{display:flex;align-items:center;gap:8px;padding:0 10px;font-size:12px;border-bottom:1px solid var(--line)}
+.aw .tb svg{width:14px;height:14px}
+.aw .bd{display:grid;grid-template-columns:110px 1fr;gap:0}
+.aw .rl{border-right:1px solid var(--line);padding:8px;display:grid;gap:6px;align-content:start}
+.aw .rl i{height:26px;border:1px solid var(--line);border-radius:6px}
+.aw .cv{background:color-mix(in srgb,var(--ink) 5%,transparent);position:relative}
+
+@media (forced-colors:active){.tile.on,.tile.pv{border:2px solid Highlight}.switch input{border:1px solid ButtonText;forced-color-adjust:none}.live{border:1px solid CanvasText}}
+@media (max-width:760px){.mk{padding:12px 16px}}
+</style>
+</head>
+<body>
+<div class="mk">
+  <p class="banner" role="note"><b>Sample.</b><span>Every scene, setup, time, count and meeting on this page is invented. No figure here is real.</span></p>
+  <header class="mkhead">
+    <h1>Tray Panel</h1>
+    <p>A left click on the tray icon opens a quick panel above the taskbar: the plugged-in setup, the last change with Undo, every scene one press away, the next meeting and a pause for the triggers. The pinned taskbar button opens the same panel, and its right-click jump list lists the scenes. Dashed pink labels mark what is new; dashed grey labels mark what exists today. Each option has a switch below that hides it.</p>
+  </header>
+  <nav class="mkbar" aria-label="Mockup controls">
+    <div class="mkgrp"><span id="lblState">State</span><div class="mkseg" id="segState" role="group" aria-labelledby="lblState"></div></div>
+    <div class="mkgrp"><span id="lblT">Theme</span><div class="mkseg" id="segT" role="group" aria-labelledby="lblT"></div></div>
+    <div class="mkopts" role="group" aria-label="Show options">
+      <span class="sep">Options:</span>
+      <label><input type="checkbox" data-o="map" checked>Setup Map</label>
+      <label><input type="checkbox" data-o="preview" checked>Map Preview</label>
+      <label><input type="checkbox" data-o="setupmark" checked>Setup Mark</label>
+      <label><input type="checkbox" data-o="hints" checked>Trigger Hints</label>
+      <label><input type="checkbox" data-o="meeting" checked>Next Meeting</label>
+      <label><input type="checkbox" data-o="pause" checked>Pause Triggers</label>
+      <label><input type="checkbox" data-o="badge" checked>Paused Icon</label>
+      <label><input type="checkbox" data-o="fill" checked>Fill Switch</label>
+      <label><input type="checkbox" data-o="pinpanel" checked>Pinned Click Opens Panel</label>
+      <label><input type="checkbox" data-o="jump" checked>Jump List</label>
+      <label><input type="checkbox" data-o="appwin" checked>Board in Its Own Window</label>
+      <span class="sep">Overlays:</span>
+      <label><input type="checkbox" id="oLabels" checked>Today and New Labels</label>
+    </div>
+  </nav>
+  <div id="frames"></div>
+</div>
+<script>
+/* Icons: the tray glyph as tray.ps1 draws it (three panes), and small line icons. */
+const GLYPH=`<svg class="app" viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="2" width="6" height="5" fill="var(--win-glyph)"/><rect x="9" y="2" width="6" height="5" fill="var(--win-glyph)"/><rect x="1" y="9" width="14" height="5" fill="var(--win-glyph)"/></svg>`;
+const I={
+  wifi:`<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6.5a9 9 0 0 1 12 0M4.2 9a6 6 0 0 1 7.6 0M6.4 11.4a3 3 0 0 1 3.2 0" stroke="currentColor" stroke-width="1.2" fill="none"/></svg>`,
+  vol:`<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6h2l3-3v10l-3-3H3z" fill="currentColor"/><path d="M11 5.5a3.5 3.5 0 0 1 0 5" stroke="currentColor" stroke-width="1.2" fill="none"/></svg>`,
+  up:`<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10l4-4 4 4" stroke="currentColor" stroke-width="1.2" fill="none"/></svg>`,
+  start:`<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5.5" height="5.5" fill="#2F7DE1"/><rect x="8.5" y="2" width="5.5" height="5.5" fill="#2F7DE1"/><rect x="2" y="8.5" width="5.5" height="5.5" fill="#2F7DE1"/><rect x="8.5" y="8.5" width="5.5" height="5.5" fill="#2F7DE1"/></svg>`,
+  search:`<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.2" stroke="currentColor" stroke-width="1.3" fill="none"/><path d="M10.2 10.2L14 14" stroke="currentColor" stroke-width="1.3"/></svg>`,
+  folder:`<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4.5h5l1.5 1.5h6.5v7h-13z" fill="#E8B43A"/></svg>`,
+  web:`<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="#1F9E8F"/><path d="M2 8h12M8 2c2 2 2 10 0 12M8 2c-2 2-2 10 0 12" stroke="#fff" stroke-width=".9" fill="none"/></svg>`,
+  mail:`<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5" fill="#2A6FDB"/><path d="M2 4.5l6 4.5 6-4.5" fill="none" stroke="#fff"/></svg>`,
+  mon:`<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="8.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M5.5 13.5h5M8 11v2.5" stroke="currentColor" stroke-width="1.2"/></svg>`,
+  cal:`<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M2 6.5h12M5 1.5v3M11 1.5v3" stroke="currentColor" stroke-width="1.2"/></svg>`,
+  pause:`<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3v10M10.5 3v10" stroke="currentColor" stroke-width="2"/></svg>`,
+  chev:`<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10l4-4 4 4" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>`,
+  open:`<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9 2.5h4.5V7M13.5 2.5L7.5 8.5M11.5 9.5v4h-9v-9h4" stroke="currentColor" stroke-width="1.3" fill="none"/></svg>`,
+  undo:`<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3L2 6l3 3M2.5 6H10a3.5 3.5 0 0 1 0 7H6" stroke="currentColor" stroke-width="1.3" fill="none"/></svg>`,
+  warn:`<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8l6.6 11.7H1.4z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 6v3.5M8 11.2v.8" stroke="currentColor" stroke-width="1.4"/></svg>`};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ann=(html,label,today)=>`<div class="abox${today?" today":""}"><em>${label}</em>${html}</div>`;
+const off=k=>V.off.has(k);
+
+/* ---------- Sample data ---------- */
+/* Monitors in desktop pixels, as tile.ps1 -Monitors gives them. Names follow decision monitor-setups item 14. */
+const DESK=[{n:"Laptop",x:0,y:560,w:1920,h:1200},{n:"Ultrawide",x:1920,y:240,w:3440,h:1440},{n:"Portrait",x:5360,y:0,w:1080,h:1920}];
+const LAPTOP=[{n:"Laptop",x:0,y:0,w:1920,h:1200}];
+/* Grids per scene for the Desk setup: [cols,rows] per monitor, in DESK order. */
+const GRID={default:[[1,1],[3,1],[1,2]],focus:[[1,1],[2,1],[1,3]],meetings:[[1,2],[2,1],[1,2]],review:[[1,1],[4,1],[1,2]],
+  listen:[[1,1],[2,2],[1,2]],solo:[[2,1],[3,1],[1,1]],"thursday-prep":[[1,1],[2,1],[1,2]]};
+const SCENES=[["default","Default","Weekdays 8:30"],["focus","Focus","Gaps of an hour"],["meetings","Meetings","Calls under 25"],["review","Review","Fridays 2:00 PM"],
+  ["listen","Listen","Calls of 25 or more"],["solo","Solo","Laptop only"],["thursday-prep","Thursday Prep","Thursdays 2:30 PM"]];
+
+/* ---------- Panel parts ---------- */
+function map(mons,grid,o={}){
+  const W=328,H=118,pad=10,lab=14;
+  const minx=Math.min(...mons.map(m=>m.x)),miny=Math.min(...mons.map(m=>m.y)),maxx=Math.max(...mons.map(m=>m.x+m.w)),maxy=Math.max(...mons.map(m=>m.y+m.h));
+  const ghost=o.ghost||[];const all=[...mons,...ghost];
+  const gx0=Math.min(minx,...all.map(m=>m.x)),gx1=Math.max(maxx,...all.map(m=>m.x+m.w)),gy0=Math.min(miny,...all.map(m=>m.y)),gy1=Math.max(maxy,...all.map(m=>m.y+m.h));
+  const k=Math.min((W-2*pad)/(gx1-gx0),(H-2*pad-lab)/(gy1-gy0));const ox=(W-(gx1-gx0)*k)/2,oy=pad;
+  const box=m=>({l:ox+(m.x-gx0)*k,t:oy+(m.y-gy0)*k,w:m.w*k,h:m.h*k});
+  let h=mons.map((m,i)=>{const b=box(m),[c,r]=grid?grid[i]:[1,1];
+    return `<div class="m" style="left:${b.l}px;top:${b.t}px;width:${b.w}px;height:${b.h}px;grid-template-columns:repeat(${c},1fr);grid-template-rows:repeat(${r},1fr)">${"<i></i>".repeat(c*r)}</div><span class="ml" style="left:${b.l+b.w/2}px;top:${b.t+b.h+1}px">${m.n}</span>`}).join("");
+  h+=ghost.map(m=>{const b=box(m);return `<div class="gone" style="left:${b.l}px;top:${b.t}px;width:${b.w}px;height:${b.h}px" title="Ultrawide, unplugged"></div><span class="ml" style="left:${b.l+b.w/2}px;top:${b.t+b.h+1}px">${m.n}, unplugged</span>`}).join("");
+  if(o.pv)h+=`<span class="pvl">Preview of ${esc(o.pv)}</span>`;
+  return `<div class="map${o.pv?" pv":""}" id="${o.id||"panel-map"}" role="img" aria-label="${esc(o.aria||"")}">${h}</div>`}
+
+function tiles(P){
+  return `<div class="tiles" role="list">${SCENES.map(([id,name,hint])=>{const on=id===P.on,pv=id===P.pv,mark=!off("setupmark")&&id===P.setupScene;
+    return `<button type="button" role="listitem" class="tile${on?" on":""}${pv?" pv":""}"${P.busy?" disabled":""}${on?' aria-current="true"':""}>
+      <b><span>${esc(name)}</span>${mark?`<i class="sm" role="img" title="Set for this setup" aria-label="Set for this setup">${I.mon}</i>`:""}${on?'<span class="live">On screen</span>':""}</b>${off("hints")||!P.hints?"":`<small>${esc(hint)}</small>`}</button>`}).join("")}</div>`}
+
+function chg(c){
+  if(!c)return "";
+  if(c.quiet)return `<div class="sec"><div class="chg quiet" id="${c.id||"panel-undo"}"><b>${esc(c.title)}</b></div></div>`;
+  return `<div class="sec"><div class="chg" id="${c.id||"panel-undo"}"><b>${esc(c.title)}<time class="num">${c.time}</time></b><span>${esc(c.body)}</span>${c.btn?`<button type="button" class="btn">${I.undo}${esc(c.btn)}</button>`:""}</div></div>`}
+
+function meet(m){
+  if(!m||off("meeting"))return "";
+  return `<div class="sec"><div class="meet" id="${m.id||"panel-meeting"}">${I.cal}<div><b>${esc(m.title)}${m.rel?` <span class="rel num">${esc(m.rel)}</span>`:""}</b><br><span>${esc(m.body)}</span></div></div></div>`}
+
+function panel(P){
+  const strip=P.paused?`<div class="strip" id="panel-paused">${I.pause}<p>Triggers are paused until 3:15 PM.<small>Nothing applies on its own. A scene you press still applies.</small></p><button type="button" class="btn">Resume</button></div>`:"";
+  const head=`<div class="tp-h">${GLYPH}<h2>Tile Windows</h2><span class="chip" title="The plugged-in setup">${I.mon}<b>${esc(P.setup)}</b></span></div>`;
+  if(P.error)return `<div class="tp" id="${P.id||"panel"}" role="dialog" aria-label="Tile Windows">${head}<div class="alert" id="panel-error"><b>Tile Windows can't read its settings.</b><p>The scenes are missing until it can. The board says what went wrong.</p><div><button type="button" class="btn pri">${I.open}Open Tile Windows</button></div></div></div>`;
+  const mp=off("map")?"":`<div class="sec">${map(P.mons,P.pv&&!off("preview")?GRID[P.pv]:P.grid,{pv:off("preview")?"":P.pvName,ghost:P.ghost,aria:P.mapAria})}${P.mapNote?`<p class="mapnote">${esc(P.mapNote)}</p>`:""}</div>`;
+  const busy=P.busy?`<div class="sec"><div class="busy" id="panel-busy"><i aria-hidden="true"></i><div><b>Applying Meetings</b><br><span style="color:var(--muted);font-size:12px">The panel answers here when the windows have moved.</span></div></div></div>`:chg(P.chg);
+  const fill=off("fill")||!P.fill?"":`<div class="sec" data-opt="fill"><label class="switch" id="panel-fill"><input type="checkbox" role="switch" checked><span><b style="font-weight:600">Fill Empty Cells</b><small>On the Ultrawide, for Focus.</small></span></label></div>`;
+  const pm=P.pmenu?`<div class="pmenu" id="panel-pmenu" role="menu"><button type="button" role="menuitem">For 30 Minutes</button><button type="button" role="menuitem" class="on">For 1 Hour</button><button type="button" role="menuitem">For the Rest of Today</button></div>`:"";
+  const pause=off("pause")||P.paused?"<span></span>":`<button type="button" class="btn ghost" id="panel-pause" aria-haspopup="menu" aria-expanded="${!!P.pmenu}">${I.pause}Pause Triggers${I.chev}</button>`;
+  return `<div class="tp" id="${P.id||"panel"}" role="dialog" aria-label="Tile Windows" style="position:relative">${off("pause")?"":strip}${head}${mp}${busy}
+    <div class="sec"><p class="sh" id="sh-sc">Scenes</p>${tiles(P)}</div>${meet(P.meet)}${fill}
+    <div class="foot">${pause}<button type="button" class="btn">${I.open}Open Tile Windows</button></div>${pm}</div>`}
+
+/* ---------- Desk frames ---------- */
+function bar(o={}){
+  const mid=o.centre?`<div class="mid"><span class="ti big">${I.start}</span><span class="ti big">${I.search}</span><span class="ti big pin">${I.folder}</span><span class="ti big pin open">${I.web}</span><span class="ti big pin">${I.mail}</span><span class="ti big pin${o.pinPress?" press":""}" id="${o.pinId||""}" title="Tile Windows, pinned">${GLYPH}</span></div>`:"";
+  return `<div class="bar">${mid}<div class="tray"><span class="ti">${I.up}</span><span class="ti${o.press?" press":""}" title="Tile Windows tray icon">${GLYPH}${o.badge?'<span class="pz" aria-hidden="true"></span>':""}</span><span class="ti">${I.wifi}</span><span class="ti">${I.vol}</span><span class="clock"><span>${o.time||"2:05 PM"}</span><span>12/3/2026</span></span></div></div>`}
+const desk=(inner,h,o={})=>`<div class="scroll"><div class="desk" style="height:${h}px">${inner}${o.tip||""}${bar(o)}</div></div>`;
+const over=(html,label,o={})=>`<div class="over${o.left!=null?"":" r"}"${o.left!=null?` style="left:${o.left}px"`:""}>${label?ann(html,label,o.today):html}</div>`;
+
+/* The panel's normal state, and each state as a change to it. */
+const BASE={setup:"Desk",mons:DESK,grid:GRID.focus,on:"focus",setupScene:"default",mapAria:"Desk setup: Laptop, Ultrawide and Portrait, with Focus's cells.",
+  chg:{title:"Focus applied",time:"1:58 PM",body:"Because there is a gap before the next meeting. Moved 6 windows.",btn:"Undo"},
+  meet:{title:"Teams meeting at 2:30 PM",rel:"in 25 min",body:"31 people, so Listen applies when the call starts."}};
+const P=o=>panel({...BASE,...o});
+
+const ITEMS={
+  1:["Today","A right-click menu and a double-click. A single left click does nothing."],
+  2:["The quick panel","Opens on a left click on the tray icon, at the bottom right above the taskbar, like Windows' own flyouts. It closes on a click away or Esc. Every press answers inside the panel."],
+  3:["Last change and Undo","The row reads the same record the run toast's Undo uses, with the same words. Pressing Undo answers in the row."],
+  4:["Pause Triggers","New. Stops every scene trigger, gap fill and the meeting offer for a time you pick. A scene you press still applies."],
+  5:["Next meeting","From agenda.json, which the morning task writes. It has no meeting title, so the row shows the time, Teams, the head count and the scene that will apply. Shown only while a scene uses a meeting trigger."],
+  6:["Setup changes and trouble","A different setup, a running apply, and settings that cannot be read."],
+  7:["The pinned taskbar button","Today a click starts the tray with -Open, which opens the board in the browser."]};
+
+/* States: [key, item, option ("" core, "today", or an option key), name, caption, draw(), tag: "pick"|"no"|undefined] */
+const STATES=[
+  ["today",1,"today","Right-Click Menu","tray.ps1 builds a ContextMenuStrip: Open Tile Windows (bold), Apply Scene with the scenes, Quit. A double-click runs Open-App, which opens the board in the browser.",
+    ()=>desk(`<div class="over r" style="right:30px">${ann(`<div class="cms" id="today-menu"><div class="b">Open Tile Windows</div><div class="on">Apply Scene <span>›</span></div><hr><div>Quit</div></div>`,"Today: right-click menu",true)}</div>
+      <div class="cms sub" style="right:244px;bottom:96px"><div>Default</div><div>Focus</div><div>Meetings</div><div>Review</div><div>Listen</div><div>Solo</div><div>Thursday Prep</div></div>`,330,{press:true})],
+  ["panel",2,"","Quick Panel","Focus is on screen on the Desk setup. The tray applied it at 1:58 PM. Default is the scene set for this setup. A Teams meeting with 31 people starts at 2:30 PM.",
+    ()=>desk(over(P({}),"New: quick panel"),790,{press:true}),"pick"],
+  ["preview",2,"preview","Map Preview","Pointing at a scene, or moving focus to it with the keyboard, draws its cells on the map before you press. The cells come from config.json, so nothing runs.",
+    ()=>desk(over(P({pv:"meetings",pvName:"Meetings",id:"panel-preview"}),"New: preview on hover and focus"),790,{press:true}),"pick"],
+  ["hints",2,"hints","Trigger Hints","A line under each tile saying what applies it. Not picked: see the notes, item 8.",
+    ()=>desk(over(P({id:"panel-hints",hints:true}),"New: trigger hint per tile"),790,{press:true}),"no"],
+  ["fill",2,"fill","Fill Switch","The candidate switch for Fill Empty Cells on the on-screen scene. Not picked: see the notes, item 11.",
+    ()=>desk(over(P({id:"panel-fillopt",fill:true}),"New: Fill Empty Cells switch"),850,{press:true}),"no"],
+  ["undo-done",3,"","After Undo","The windows are back. The row says so and the button is gone, as the run toast does.",
+    ()=>desk(over(P({chg:{id:"undo-done",title:"Focus undone",time:"2:06 PM",body:"Put back 6 windows."},on:"default",grid:GRID.default}),"New: Undo answers in the row"),790,{press:true,time:"2:06 PM"}),"pick"],
+  ["undo-partial",3,"","Partly Undone","You moved Outlook after the run, so it stays where you put it.",
+    ()=>desk(over(P({chg:{id:"undo-partial",title:"Focus partly undone",time:"2:06 PM",body:"Put back 5 of 6 windows. You moved Outlook since, so it stays."},on:"default",grid:GRID.default}),"New: partial result"),790,{press:true,time:"2:06 PM"})],
+  ["undo-ended",3,"","Undo Ended","A later run moved nothing, which ends the older run's Undo. The button is gone; the row says why.",
+    ()=>desk(over(P({chg:{id:"undo-ended",title:"Focus can't be undone",time:"1:58 PM",body:"Default ran after it and moved no windows, so this Undo has ended."},on:"default",grid:GRID.default}),"New: ended"),790,{press:true})],
+  ["undo-none",3,"","Nothing to Undo","No run has moved windows since the tray started. One quiet line, no button.",
+    ()=>desk(over(P({chg:{id:"undo-none",quiet:true,title:"No change to undo since Tile Windows started."}}),"New: nothing to undo"),770,{press:true})],
+  ["pause-menu",4,"pause","Pause Menu","Pause Triggers opens a short menu. 1 Hour is the default the button remembers.",
+    ()=>desk(over(P({pmenu:true}),"New: Pause Triggers menu"),790,{press:true}),"pick"],
+  ["paused",4,"pause","Paused","An amber strip at the top says until when, with Resume. The pause button is gone while paused.",
+    ()=>desk(over(P({paused:true}),"New: paused strip"),850,{press:true,badge:!off("badge")}),"pick"],
+  ["badge",4,"badge","Paused Icon","While paused, the tray icon carries a small amber pause mark, and its tooltip says until when.",
+    ()=>desk(`<div class="tip" id="badge-tip">Tile Windows: triggers paused until 3:15 PM</div>`,160,{badge:true}),"pick"],
+  ["meet-call",5,"meeting","In a Call","The call trigger applied Listen. The row says so until the call ends.",
+    ()=>desk(over(P({on:"listen",grid:GRID.listen,chg:{title:"Listen applied",time:"2:30 PM",body:"Because a Teams call started. Moved 5 windows.",btn:"Undo"},meet:{id:"meet-call",title:"In a Teams call until 3:00 PM",body:"31 people. When it ends, Focus comes back."}}),"New: in a call"),790,{press:true,time:"2:41 PM"})],
+  ["meet-unknown",5,"meeting","No Agenda Today","agenda.json is missing or not for today. Today's meetings are unknown, so the row does not say there are none.",
+    ()=>desk(over(P({meet:{id:"meet-unknown",title:"Today's meetings are unknown",body:"No agenda for today. The morning task writes it."}}),"New: unknown, not empty"),790,{press:true})],
+  ["meet-none",5,"meeting","No More Meetings","Today's agenda is read and has nothing left.",
+    ()=>desk(over(P({meet:{id:"meet-none",title:"No more meetings today",body:"Focus in gaps can apply until the end of the day."}}),"New: none left"),790,{press:true,time:"4:40 PM"})],
+  ["laptop",6,"","Laptop Only","The ultrawide is unplugged. The map draws it dashed where it was. Its windows wait in Windows That Stay Put (decision monitor-setups, item 9).",
+    ()=>desk(over(P({setup:"Laptop",mons:LAPTOP,ghost:[{n:"Ultrawide",x:1920,y:-320,w:3440,h:1440}],grid:[[2,1]],on:"solo",setupScene:"solo",
+      mapAria:"Laptop setup: the laptop, with the ultrawide unplugged.",mapNote:"3 windows wait in Windows That Stay Put. Their screen is unplugged.",
+      chg:{title:"Solo applied",time:"5:12 PM",body:"Because the external monitors are gone. Moved 4 windows.",btn:"Undo"},meet:{title:"No more meetings today",body:"Focus in gaps can apply until the end of the day."}}),"New: setup changed"),810,{press:true,time:"5:14 PM"}),"pick"],
+  ["running",6,"","Applying","An apply runs tile.ps1 on the tray's own thread, so the panel cannot animate while it runs. The tiles are off until it ends.",
+    ()=>desk(over(P({busy:true,id:"panel-running"}),"New: applying"),790,{press:true})],
+  ["error",6,"","Settings Unreadable","config.json cannot be read. The panel says so and leads to the board, which shows the reason.",
+    ()=>desk(over(P({error:true,id:"panel-err"}),"New: cannot read settings"),300,{press:true})],
+  ["pinclick",7,"pinpanel","Pinned Click Opens the Panel","A click on the pinned button opens the same panel above it, in place of the browser. Open Tile Windows is one more press.",
+    ()=>desk(over(P({id:"panel-pinned"}),"New: panel from the pinned button",{left:232}),790,{centre:true,pinPress:true,pinId:"pin-btn"}),"pick"],
+  ["jump",7,"jump","Jump List","Right-click on the pinned button. Each scene applies with one press. Windows draws the list; the tray writes it.",
+    ()=>desk(over(`<div class="jl" id="jump-list"><h4>Scenes</h4>${SCENES.map(([,n])=>`<div>${GLYPH}${esc(n)}</div>`).join("")}<h4>Tasks</h4><div>${I.undo}Undo Last Change</div><div>${I.open}Open Tile Windows</div><hr><div>${GLYPH}Tile Windows</div><div>Unpin from taskbar</div></div>`,"New: jump list",{left:300}),520,{centre:true,pinPress:true}),"pick"],
+  ["appwin",7,"appwin","Board in Its Own Window","The board opens as a window with no browser bar. Not picked for this lane: see the notes, item 17.",
+    ()=>desk(over(`<div class="aw" id="app-window"><div class="tb">${GLYPH}<span>Tile Windows</span></div><div class="bd"><div class="rl"><i></i><i></i><i></i><i></i></div><div class="cv"></div></div></div>`,"New: board window",{left:100}),400,{centre:true}),"no"]];
+
+/* ---------- State, hash, render ---------- */
+const V={s:"all",t:"",off:new Set(),labels:true};
+function readHash(){const h=new URLSearchParams(location.hash.slice(1));V.s=h.get("s")||"all";V.t=h.get("t")||"";V.labels=h.get("labels")!=="0";V.off=new Set((h.get("hide")||"").split(",").filter(Boolean))}
+function writeHash(){const p=[`s=${V.s}`];if(V.t)p.push(`t=${V.t}`);if(!V.labels)p.push("labels=0");if(V.off.size)p.push(`hide=${[...V.off].join(",")}`);history.replaceState(null,"","#"+p.join("&"))}
+function visible(){return STATES.filter(s=>!s[2]||s[2]==="today"||!V.off.has(s[2]))}
+function render(){
+  if(V.t)document.documentElement.dataset.theme=V.t;else delete document.documentElement.dataset.theme;
+  document.body.classList.toggle("nolabels",!V.labels);
+  const vis=visible();if(V.s!=="all"&&!vis.some(s=>s[0]===V.s))V.s="all";
+  const segs=[["segState",[...vis.map(s=>[s[0],s[3]]),["all","All"]],"s"],["segT",[["","Match Windows"],["light","Light"],["dark","Dark"]],"t"]];
+  for(const [id,opts,k] of segs)document.getElementById(id).innerHTML=opts.map(([v,l])=>`<button type="button" data-k="${k}" data-v="${v}" aria-pressed="${V[k]===v}">${l}</button>`).join("");
+  for(const cb of document.querySelectorAll("[data-o]"))cb.checked=!V.off.has(cb.dataset.o);
+  document.getElementById("oLabels").checked=V.labels;
+  const list=V.s==="all"?vis:vis.filter(s=>s[0]===V.s);
+  let html="",cur=0;
+  for(const [k,item,o,name,cap,draw,tg] of list){
+    if(item!==cur){if(cur)html+="</div></section>";cur=item;html+=`<section class="item" aria-labelledby="i-${item}"><h2 id="i-${item}">${ITEMS[item][0]}</h2><p>${ITEMS[item][1]}</p><div class="shots">`}
+    const tag=o==="today"?`<span class="kind today">Today</span>`:tg==="no"?`<span class="kind no">Option, not picked</span>`:o?`<span class="kind${tg?" pick":""}">${tg?"Option, picked":"Option"}</span>`:`<span class="kind pick">New</span>`;
+    html+=`<section class="shot" id="f-${k}" aria-labelledby="h-${k}"><h3 class="cap" id="h-${k}">${name}${tag}</h3><p class="capn">${cap}</p>${draw()}</section>`}
+  if(cur)html+="</div></section>";
+  document.getElementById("frames").innerHTML=html;
+  wirePreview();
+  writeHash()}
+/* Live preview in the mockup: pointing at or focusing a tile redraws that panel's map with the tile's cells. */
+function wirePreview(){
+  if(off("preview")||off("map"))return;
+  for(const tp of document.querySelectorAll(".tp")){
+    const m=tp.querySelector(".map");if(!m)return;const keep=m.outerHTML;
+    tp.querySelectorAll(".tile").forEach((t,i)=>{const [id,name]=SCENES[i];
+      const show=()=>{const cur=tp.querySelector(".map");if(!cur||!DESKMAP(tp))return;cur.outerHTML=map(DESK,GRID[id],{pv:name,id:cur.id});tp.querySelectorAll(".tile").forEach(x=>x.classList.remove("pv"));t.classList.add("pv")};
+      const back=()=>{const cur=tp.querySelector(".map");if(cur)cur.outerHTML=keep;t.classList.remove("pv")};
+      t.addEventListener("mouseenter",show);t.addEventListener("focus",show);t.addEventListener("mouseleave",back);t.addEventListener("blur",back)})}}
+const DESKMAP=tp=>tp.querySelectorAll(".map .m").length===3;
+document.addEventListener("click",e=>{const b=e.target.closest(".mkseg button");if(!b)return;V[b.dataset.k]=b.dataset.v;render()});
+document.addEventListener("change",e=>{const t=e.target;
+  if(t.dataset.o){if(t.checked)V.off.delete(t.dataset.o);else V.off.add(t.dataset.o);render();return}
+  if(t.id==="oLabels"){V.labels=t.checked;render()}});
+addEventListener("hashchange",()=>{readHash();render()});
+readHash();render();
+</script>
+</body>
+</html>
