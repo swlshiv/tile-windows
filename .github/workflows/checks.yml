@@ -1,0 +1,249 @@
+name: CI
+
+# The checks that run on the owner's PC through test/run.ps1, run on a hosted Windows runner. The suites run as parallel jobs
+# (the same files and shards as test/run.ps1's queue, plus redproof.ps1, which only this matrix runs); `run-ps1` is test/run.ps1
+# -InlineOnly, its inline checks. Its shard-count checks read the shard jobs' output, so run-ps1 skips them with a SKIP line.
+#
+# The stages are claude-settings' (decision child-ci-split). A draft runs `scope`, `static` and `audit`, and with a merge queue on
+# main also `queue-deferred`, `all-jobs-passed` and `ci-done`. A ready pull request
+# runs every job while main has no merge queue. With a queue, `suite`, `run-ps1` and `shard-count` wait for the queue's run,
+# and `static` and `audit` skip a head that its draft run passed. The queue run, a push to main and a manual run run every suite.
+# queue-scope reads the draft run from a file named checks.yml, and the job names `scope` and `all-jobs-passed`.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  merge_group:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # Only a pull request run is cancelled. A queue, main or manual run gets its own group by run id, so it is never cancelled and
+  # never replaces a pending run. The PR draft state is in the group: a draft run must not cancel a ready run.
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('{0}-{1}', github.ref, github.event.pull_request.draft) || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# No time cap (claude-settings decision hang-stop). Each `run:` step goes through claude-settings' bin/hang-shell, which stops it
+# only on a hang. A Windows job names the `python` form of the line. GitHub downloads the repository of every `uses:` of a job
+# before its first step, so a job with a `run:` step and no claude-settings action of its own holds a download step.
+defaults:
+  run:
+    shell: python3 -I -c "import os,runpy,shutil,subprocess,sys; p=os.path.dirname(os.environ['RUNNER_WORKSPACE'])+'/_actions/swlshiv/claude-settings/stable/bin/hang-shell'; os.path.exists(p) and runpy.run_path(p,run_name='__main__'); print('::warning::bin/hang-shell is missing, this step has no hang stop',flush=True); s=sys.argv[-1]; h=sys.argv[-2]; q=chr(39); n=os.name=='nt'; n and shutil.copy(s,s+'.ps1'); sys.exit(subprocess.call(['powershell' if h=='powershell' else 'pwsh','-command','$ErrorActionPreference='+q+'stop'+q+'; . '+q+s+'.ps1'+q+'; exit $LASTEXITCODE'] if n else ['bash','--noprofile','--norc','-e','-o','pipefail',s] if h=='bash' else ['bash','-e',s]))" {0}
+
+jobs:
+  # Which stage is this run? `pr_full` is false on a draft, and on a ready run whose base has a merge queue.
+  scope:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read # draft_proven reads the earlier run of this head
+    outputs:
+      pr_full: ${{ steps.stage.outputs.pr_full }}
+      draft_unqueued: ${{ steps.stage.outputs.draft_unqueued }}
+      draft_proven: ${{ steps.stage.outputs.draft_proven }}
+    steps:
+      - id: stage
+        uses: swlshiv/claude-settings/actions/queue-scope@stable
+
+  # Cheap static checks first: a red one stops the suites from starting.
+  static:
+    needs: [scope]
+    if: ${{ !cancelled() && (github.event.action != 'ready_for_review' || needs.scope.outputs.draft_proven != 'true') }}
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: python -I -c "import os,runpy,shutil,subprocess,sys; p=os.path.dirname(os.environ['RUNNER_WORKSPACE'])+'/_actions/swlshiv/claude-settings/stable/bin/hang-shell'; os.path.exists(p) and runpy.run_path(p,run_name='__main__'); print('::warning::bin/hang-shell is missing, this step has no hang stop',flush=True); s=sys.argv[-1]; h=sys.argv[-2]; q=chr(39); n=os.name=='nt'; n and shutil.copy(s,s+'.ps1'); sys.exit(subprocess.call(['powershell' if h=='powershell' else 'pwsh','-command','$ErrorActionPreference='+q+'stop'+q+'; . '+q+s+'.ps1'+q+'; exit $LASTEXITCODE'] if n else ['bash','--noprofile','--norc','-e','-o','pipefail',s] if h=='bash' else ['bash','-e',s]))" powershell {0}
+    steps:
+      - name: Download hang-shell
+        if: false
+        uses: swlshiv/claude-settings/actions/push-skip@stable
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with: {persist-credentials: false}
+      - name: Every .ps1 parses
+        run: |
+          $files = @(Get-ChildItem -Recurse -File -Filter *.ps1 | Where-Object { $_.FullName -notmatch '[\\/]\.git[\\/]' })
+          $bad = 0
+          foreach ($f in $files) {
+            $tokens = $null; $errors = $null
+            [void][Management.Automation.Language.Parser]::ParseFile($f.FullName, [ref]$tokens, [ref]$errors)
+            foreach ($e in $errors) { $bad++; "FAIL  $($f.FullName):$($e.Extent.StartLineNumber)  $($e.Message)" }
+          }
+          if ($files.Count -eq 0) { 'FAIL  no .ps1 file found'; exit 1 }
+          if ($bad) { exit 1 }
+          "PASS  $($files.Count) .ps1 files parse"
+
+  audit:
+    needs: [scope]
+    if: ${{ !cancelled() && (github.event.action != 'ready_for_review' || needs.scope.outputs.draft_proven != 'true') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with: {persist-credentials: false}
+      - name: Audit the workflows (zizmor)
+        uses: swlshiv/claude-settings/actions/zizmor@stable
+        with:
+          paths: .github/
+
+  suite:
+    needs: [scope, static, audit]
+    if: ${{ !cancelled() && needs.static.result == 'success' && needs.audit.result == 'success' && needs.scope.outputs.pr_full != 'false' }}
+    name: suite ${{ matrix.name }}
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: python -I -c "import os,runpy,shutil,subprocess,sys; p=os.path.dirname(os.environ['RUNNER_WORKSPACE'])+'/_actions/swlshiv/claude-settings/stable/bin/hang-shell'; os.path.exists(p) and runpy.run_path(p,run_name='__main__'); print('::warning::bin/hang-shell is missing, this step has no hang stop',flush=True); s=sys.argv[-1]; h=sys.argv[-2]; q=chr(39); n=os.name=='nt'; n and shutil.copy(s,s+'.ps1'); sys.exit(subprocess.call(['powershell' if h=='powershell' else 'pwsh','-command','$ErrorActionPreference='+q+'stop'+q+'; . '+q+s+'.ps1'+q+'; exit $LASTEXITCODE'] if n else ['bash','--noprofile','--norc','-e','-o','pipefail',s] if h=='bash' else ['bash','-e',s]))" powershell {0}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: stack-lock-1, file: stack-lock.ps1, args: '-Shard 1 -Of 3'}
+          - {name: stack-lock-2, file: stack-lock.ps1, args: '-Shard 2 -Of 3'}
+          - {name: stack-lock-3, file: stack-lock.ps1, args: '-Shard 3 -Of 3'}
+          - {name: setup-page-1, file: setup-page.ps1, args: '-Shard 1 -Of 3'}
+          - {name: setup-page-2, file: setup-page.ps1, args: '-Shard 2 -Of 3'}
+          - {name: setup-page-3, file: setup-page.ps1, args: '-Shard 3 -Of 3'}
+          - {name: install-swap, file: install-swap.ps1, args: ''}
+          - {name: safe-moves, file: safe-moves.ps1, args: ''}
+          - {name: fresh-screens, file: fresh-screens.ps1, args: ''}
+          - {name: setup-plumbing, file: setup-plumbing.ps1, args: ''}
+          - {name: suite-kill, file: suite-kill.ps1, args: ''}
+          - {name: direct-run, file: direct-run.ps1, args: ''}
+          - {name: bay, file: bay.ps1, args: ''}
+          - {name: golden-layouts, file: golden-layouts.ps1, args: ''}
+          - {name: engine-layouts, file: engine-layouts.ps1, args: ''}
+          - {name: run-undo, file: run-undo.ps1, args: ''}
+          - {name: setup-config, file: setup-config.ps1, args: ''}
+          - {name: serve-empty, file: serve-empty.ps1, args: ''}
+          - {name: place-dryrun, file: place-dryrun.ps1, args: ''}
+          - {name: teams-call, file: teams-call.ps1, args: ''}
+          - {name: redproof, file: redproof.ps1, args: ''}
+    steps:
+      - name: Download hang-shell
+        if: false
+        uses: swlshiv/claude-settings/actions/push-skip@stable
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with: {fetch-depth: 0, persist-credentials: false}
+      - name: Give the tests the history they read (commits 5de673d and ed97406, and a local main)
+        shell: python -I -c "import os,runpy,shutil,subprocess,sys; p=os.path.dirname(os.environ['RUNNER_WORKSPACE'])+'/_actions/swlshiv/claude-settings/stable/bin/hang-shell'; os.path.exists(p) and runpy.run_path(p,run_name='__main__'); print('::warning::bin/hang-shell is missing, this step has no hang stop',flush=True); s=sys.argv[-1]; h=sys.argv[-2]; q=chr(39); n=os.name=='nt'; n and shutil.copy(s,s+'.ps1'); sys.exit(subprocess.call(['powershell' if h=='powershell' else 'pwsh','-command','$ErrorActionPreference='+q+'stop'+q+'; . '+q+s+'.ps1'+q+'; exit $LASTEXITCODE'] if n else ['bash','--noprofile','--norc','-e','-o','pipefail',s] if h=='bash' else ['bash','-e',s]))" bash {0}
+        run: git update-ref refs/heads/main refs/remotes/origin/main
+      - name: Run the suite file
+        env:
+          SUITE: ${{ matrix.name }}
+          FILE: ${{ matrix.file }}
+          ARGS: ${{ matrix.args }}
+        # The environment test/run.ps1 gives a child: a temp profile and the suite flag. cmd does the file redirection, as in
+        # Start-Suite there, because a process the child starts can hold a pipe open after the child exits.
+        run: |
+          $prof = Join-Path $env:RUNNER_TEMP "suite-$env:SUITE"
+          New-Item -ItemType Directory -Force (Join-Path $prof 'AppData\Roaming') | Out-Null
+          $env:USERPROFILE = $prof; $env:APPDATA = Join-Path $prof 'AppData\Roaming'
+          $env:TILE_TEST_SUITE = '1'
+          foreach ($k in 'TILE_HOME', 'TILE_SCREENS_FILE', 'TILE_DRY_START', 'TILE_TEST_ALLOW_LIVE', 'TILE_TEST_TITLE', 'TILE_TEST_MAIN', 'TILE_TEST_SWAP_FAIL', 'TILE_SOURCE', 'TILE_NO_REGISTRY', 'TILE_NO_STARTUP', 'TILE_NO_LAUNCH', 'CLAUDECODE') { Remove-Item "env:$k" -ErrorAction SilentlyContinue }
+          $out = Join-Path $env:RUNNER_TEMP "$env:SUITE.out"; $err = Join-Path $env:RUNNER_TEMP "$env:SUITE.err"
+          $started = Get-Date
+          & cmd /d /c "powershell -NoProfile -ExecutionPolicy Bypass -File test\$env:FILE $env:ARGS > `"$out`" 2> `"$err`""
+          $rc = $LASTEXITCODE
+          Get-Content -LiteralPath $out
+          if ((Test-Path $err) -and (Get-Item $err).Length) { '--- stderr ---'; Get-Content -LiteralPath $err }
+          $fails = @(Select-String -LiteralPath $out -Pattern '^FAIL').Count
+          "time  $env:SUITE  $([int]((Get-Date) - $started).TotalSeconds) s  exit $rc  FAIL lines $fails"
+          if ($rc -ne 0 -or $fails) { exit 1 }
+      - name: Upload the suite's output (the shard-count job reads it)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: suite-out-${{ matrix.name }}
+          path: ${{ runner.temp }}/${{ matrix.name }}.out
+          if-no-files-found: error
+          retention-days: 1
+
+  run-ps1:
+    needs: [scope, static, audit]
+    if: ${{ !cancelled() && needs.static.result == 'success' && needs.audit.result == 'success' && needs.scope.outputs.pr_full != 'false' }}
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: python -I -c "import os,runpy,shutil,subprocess,sys; p=os.path.dirname(os.environ['RUNNER_WORKSPACE'])+'/_actions/swlshiv/claude-settings/stable/bin/hang-shell'; os.path.exists(p) and runpy.run_path(p,run_name='__main__'); print('::warning::bin/hang-shell is missing, this step has no hang stop',flush=True); s=sys.argv[-1]; h=sys.argv[-2]; q=chr(39); n=os.name=='nt'; n and shutil.copy(s,s+'.ps1'); sys.exit(subprocess.call(['powershell' if h=='powershell' else 'pwsh','-command','$ErrorActionPreference='+q+'stop'+q+'; . '+q+s+'.ps1'+q+'; exit $LASTEXITCODE'] if n else ['bash','--noprofile','--norc','-e','-o','pipefail',s] if h=='bash' else ['bash','-e',s]))" powershell {0}
+    steps:
+      - name: Download hang-shell
+        if: false
+        uses: swlshiv/claude-settings/actions/push-skip@stable
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with: {fetch-depth: 0, persist-credentials: false}
+      - name: Give the tests the history they read (commits 5de673d and ed97406, and a local main)
+        shell: python -I -c "import os,runpy,shutil,subprocess,sys; p=os.path.dirname(os.environ['RUNNER_WORKSPACE'])+'/_actions/swlshiv/claude-settings/stable/bin/hang-shell'; os.path.exists(p) and runpy.run_path(p,run_name='__main__'); print('::warning::bin/hang-shell is missing, this step has no hang stop',flush=True); s=sys.argv[-1]; h=sys.argv[-2]; q=chr(39); n=os.name=='nt'; n and shutil.copy(s,s+'.ps1'); sys.exit(subprocess.call(['powershell' if h=='powershell' else 'pwsh','-command','$ErrorActionPreference='+q+'stop'+q+'; . '+q+s+'.ps1'+q+'; exit $LASTEXITCODE'] if n else ['bash','--noprofile','--norc','-e','-o','pipefail',s] if h=='bash' else ['bash','-e',s]))" bash {0}
+        run: git update-ref refs/heads/main refs/remotes/origin/main
+      - name: Run test/run.ps1 -InlineOnly
+        run: |
+          $out = Join-Path $env:RUNNER_TEMP 'run-ps1.out'
+          & cmd /d /c "powershell -NoProfile -ExecutionPolicy Bypass -File test\run.ps1 -InlineOnly > `"$out`" 2>&1"
+          $rc = $LASTEXITCODE
+          Get-Content -LiteralPath $out
+          "exit $rc"
+          if ($rc -ne 0) { exit 1 }
+
+  # Every case of a sharded file runs in exactly one shard: reads the suite jobs' uploaded output (test/run.ps1 -ShardCountFrom,
+  # the check in test/shard-count.ps1). It needs suite, so it runs only when every shard passed.
+  shard-count:
+    needs: [scope, suite]
+    if: ${{ !cancelled() && needs.suite.result == 'success' && needs.scope.outputs.pr_full != 'false' }}
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: python -I -c "import os,runpy,shutil,subprocess,sys; p=os.path.dirname(os.environ['RUNNER_WORKSPACE'])+'/_actions/swlshiv/claude-settings/stable/bin/hang-shell'; os.path.exists(p) and runpy.run_path(p,run_name='__main__'); print('::warning::bin/hang-shell is missing, this step has no hang stop',flush=True); s=sys.argv[-1]; h=sys.argv[-2]; q=chr(39); n=os.name=='nt'; n and shutil.copy(s,s+'.ps1'); sys.exit(subprocess.call(['powershell' if h=='powershell' else 'pwsh','-command','$ErrorActionPreference='+q+'stop'+q+'; . '+q+s+'.ps1'+q+'; exit $LASTEXITCODE'] if n else ['bash','--noprofile','--norc','-e','-o','pipefail',s] if h=='bash' else ['bash','-e',s]))" powershell {0}
+    steps:
+      - name: Download hang-shell
+        if: false
+        uses: swlshiv/claude-settings/actions/push-skip@stable
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          pattern: suite-out-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/suite-out
+      - name: Run test/run.ps1 -ShardCountFrom
+        env:
+          OUT_DIR: ${{ runner.temp }}/suite-out
+        run: |
+          & powershell -NoProfile -ExecutionPolicy Bypass -File test\run.ps1 -ShardCountFrom $env:OUT_DIR
+          $rc = $LASTEXITCODE
+          "exit $rc"
+          if ($rc -ne 0) { exit 1 }
+
+  # Says this head had no full run. The merge tool reads this job by name, and refuses a direct merge of such a head when the
+  # base has no queue. Keep the name. all-jobs-passed does not need it.
+  queue-deferred:
+    needs: [scope]
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.scope.outputs.pr_full == 'false' && needs.scope.outputs.draft_unqueued == 'false' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download hang-shell
+        if: false
+        uses: swlshiv/claude-settings/actions/push-skip@stable
+      - run: echo "queue-deferred - this head runs its full checks in the merge queue"
+
+  all-jobs-passed:
+    needs: [scope, static, audit, suite, run-ps1, shard-count]
+    if: ${{ always() && (github.event_name == 'merge_group' || (github.event_name == 'pull_request' && (!github.event.pull_request.draft || needs.scope.outputs.draft_unqueued == 'false'))) }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: swlshiv/claude-settings/actions/all-jobs-passed@stable
+        with:
+          needs: ${{ toJSON(needs) }}
+          scope-skips: '{"suite":["pr_full"],"run-ps1":["pr_full"],"shard-count":["pr_full"]}'
+
+  ci-done:
+    needs: [scope, static, audit, suite, run-ps1, shard-count, queue-deferred, all-jobs-passed]
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && (!github.event.pull_request.draft || needs.scope.outputs.draft_unqueued == 'false') }}
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - uses: swlshiv/claude-settings/actions/ci-done-comment@stable
+        with:
+          needs: ${{ toJSON(needs) }}
