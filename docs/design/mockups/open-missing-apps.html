@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open Missing Apps</title>
+<style>
+/* Tokens copied from app.html :root (lines 13-23), checked against main c28f6f0. No web fonts: this page opens from disk with no network, so the stacks fall back to Segoe UI.
+   The --win-* tokens draw Windows 11's own notification chrome, as run-undo.html does. Windows owns those colours; the app sets only text, buttons and attribution. */
+:root{
+  --f:"Sora","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif; --f-mono:"DM Mono",ui-monospace,Consolas,monospace; --f-disp:"Bricolage Grotesque","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
+  --f-win:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  --canvas:#ECEEE9; --dot:#C9CEC4; --panel:#FFFFFF; --ink:#1C211D; --muted:#4F574F; --line:#D2D6CD; --select:#1F6BFF; --select-ink:#FFFFFF; --screen:#F7F8F5; --bezel:#2B302C;
+  --comms:#7343E0; --code:#0B7A6D; --browse:#B84D0A; --other:#5E6A7D; --tmix:26%; --hi:#E3A008; --hi-bg:#FDF3D7; --hi-ink:#1C211D; --ok:#17754B; --bad:#B42318;
+  --win-desk:#C7D3E3; --win-bar:#EEF0F3; --win-bar-line:rgba(0,0,0,.08); --win-surface:#F9F9F9; --win-panel:#EEEEEE; --win-card:#FBFBFB;
+  --win-text:#1A1A1A; --win-sub:#5C5C5C; --win-line:rgba(0,0,0,.09); --win-btn:#FFFFFF; --win-btn-line:rgba(0,0,0,.10); --win-btn-edge:rgba(0,0,0,.18);
+  --win-shadow:0 8px 24px -6px rgba(0,0,0,.28); --win-glyph:#1F6BFF; --win-track:rgba(0,0,0,.14);
+  /* Mockup chrome only, never product UI: the dashed Today and New labels. */
+  --ann-new:#C0267A; --ann-today:#4F574F;
+  color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --canvas:#141715; --dot:#2B302C; --panel:#1C201D; --ink:#E8ECE6; --muted:#A9B1A9; --line:#363D37; --select:#5B93FF; --select-ink:#0A1226; --screen:#232824; --bezel:#0B0D0B;
+  --comms:#A98BFA; --code:#3CCBB8; --browse:#F58A45; --other:#94A3B8; --tmix:36%; --hi:#F2C14E; --hi-bg:#3A3112; --hi-ink:#141715; --ok:#4ADE9B; --bad:#FF8A80;
+  --win-desk:#1D2430; --win-bar:#1C1C1C; --win-bar-line:rgba(255,255,255,.08); --win-surface:#2C2C2C; --win-panel:#242424; --win-card:#2E2E2E;
+  --win-text:#FFFFFF; --win-sub:#C8C8C8; --win-line:rgba(255,255,255,.10); --win-btn:#3A3A3A; --win-btn-line:rgba(255,255,255,.09); --win-btn-edge:rgba(255,255,255,.06);
+  --win-shadow:0 8px 24px -6px rgba(0,0,0,.7); --win-glyph:#5B93FF; --win-track:rgba(255,255,255,.18);
+  --ann-new:#F58AC0; --ann-today:#A9B1A9; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --canvas:#141715; --dot:#2B302C; --panel:#1C201D; --ink:#E8ECE6; --muted:#A9B1A9; --line:#363D37; --select:#5B93FF; --select-ink:#0A1226; --screen:#232824; --bezel:#0B0D0B;
+  --comms:#A98BFA; --code:#3CCBB8; --browse:#F58A45; --other:#94A3B8; --tmix:36%; --hi:#F2C14E; --hi-bg:#3A3112; --hi-ink:#141715; --ok:#4ADE9B; --bad:#FF8A80;
+  --win-desk:#1D2430; --win-bar:#1C1C1C; --win-bar-line:rgba(255,255,255,.08); --win-surface:#2C2C2C; --win-panel:#242424; --win-card:#2E2E2E;
+  --win-text:#FFFFFF; --win-sub:#C8C8C8; --win-line:rgba(255,255,255,.10); --win-btn:#3A3A3A; --win-btn-line:rgba(255,255,255,.09); --win-btn-edge:rgba(255,255,255,.06);
+  --win-shadow:0 8px 24px -6px rgba(0,0,0,.7); --win-glyph:#5B93FF; --win-track:rgba(255,255,255,.18);
+  --ann-new:#F58AC0; --ann-today:#A9B1A9; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--canvas);color:var(--ink);font:13px/1.45 var(--f)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--select);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+code{font:11.5px var(--f-mono);overflow-wrap:anywhere}
+
+/* ---------- Mockup shell (not product UI), as monitor-setups.html ---------- */
+.mk{display:grid;gap:12px;padding:16px}
+.banner{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin:0;padding:8px 12px;border:2px dashed var(--ann-new);border-radius:8px;background:var(--panel)}
+.banner b{color:var(--ann-new)}
+.mkhead{display:grid;gap:4px}
+.mkhead h1{margin:0;font:700 20px var(--f-disp);letter-spacing:-.01em}
+.mkhead p{margin:0;color:var(--muted);max-width:80ch}
+.mkbar{display:grid;gap:8px}
+.mkrow{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+.mkgrp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.mkgrp>span{color:var(--muted);font-size:12px;min-width:44px}
+.mkseg{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--panel)}
+.mkseg button{min-height:32px;border:0;background:transparent;padding:5px 10px;font-size:12.5px;white-space:nowrap}
+.mkseg button+button{border-left:1px solid var(--line)}
+.mkseg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.mkopts{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center;font-size:12.5px}
+.mkopts label{display:inline-flex;gap:6px;align-items:center;min-height:32px;cursor:pointer}
+.mkopts input{accent-color:var(--ink);width:15px;height:15px;margin:0}
+.mkopts .sep{color:var(--muted);font-size:12px}
+.item{display:grid;gap:10px;padding-top:6px}
+.item>h2{margin:8px 0 0;font:700 18px var(--f-disp);letter-spacing:-.01em}
+.item>p{margin:0;color:var(--muted);max-width:90ch}
+.shot{display:grid;gap:6px}
+.shot h3.cap{margin:6px 0 0;font:700 15px var(--f-disp);letter-spacing:-.01em;color:var(--ink)}
+.shot h3.cap .note{font:12px var(--f);color:var(--muted)}
+.shot .capn{margin:0;color:var(--muted);max-width:90ch}
+.kind{font:600 11px var(--f);padding:1px 6px;border-radius:3px;border:1px dashed var(--ann-new);color:var(--ann-new);margin-left:6px;vertical-align:2px}
+.kind.today{border-color:var(--ann-today);color:var(--ann-today)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.art{position:relative}
+.art.w1440{width:1440px}.art.w1440 .app{height:900px}
+.art.w1024{width:1024px}.art.w1024 .app{height:768px}
+.ann{position:absolute;border:1.5px dashed var(--ann-new);border-radius:4px;pointer-events:none;z-index:40}
+.ann.today{border-color:var(--ann-today)}
+.ann>em,.abox>em{position:absolute;left:-2px;font:600 10.5px/1 var(--f);font-style:normal;white-space:nowrap;padding:2px 5px;border-radius:3px;background:var(--panel);color:var(--ann-new);border:1px dashed var(--ann-new)}
+.ann>em{top:calc(100% + 3px)}.ann.up>em{top:auto;bottom:calc(100% + 3px)}.ann.end>em{left:auto;right:-2px}
+.ann.today>em,.abox.today>em{color:var(--ann-today);border-color:var(--ann-today)}
+.abox{position:relative;outline:1.5px dashed var(--ann-new);outline-offset:3px;border-radius:2px;margin-top:14px}
+.abox.today{outline-color:var(--ann-today)}
+.abox>em{top:-19px;left:-4px;z-index:2}
+.abox.inl{margin-top:0;outline-offset:1px}
+.abox.below>em{top:auto;bottom:-19px}
+.nolabels .ann{display:none}.nolabels .abox{outline:0;margin-top:0}.nolabels .abox>em{display:none}
+
+/* ---------- Product UI: copied from app.html (through monitor-setups.html) ---------- */
+.app{position:relative;display:grid;grid-template-columns:232px minmax(0,1fr) 268px;grid-template-rows:auto minmax(0,1fr) auto;
+  grid-template-areas:"top top top" "rail canvas insp" "status status status";background:var(--panel);overflow:hidden}
+.top{grid-area:top;position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:9px 16px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:8px;font:700 15px var(--f-disp);letter-spacing:-.01em;margin:0}
+.brand svg{width:20px;height:20px;color:var(--select)}
+.crumb{color:var(--muted);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crumb b{color:var(--ink);font-weight:600}
+.tools{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:32px;border:1px solid var(--line);background:var(--panel);padding:5px 12px;border-radius:6px;font-size:12.5px;line-height:1.2;white-space:nowrap}
+.btn:hover:not(:disabled){border-color:color-mix(in srgb,var(--ink) 40%,var(--line))}
+.btn.pri{background:var(--select);color:var(--select-ink);border-color:var(--select);font-weight:600}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.danger{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 55%,var(--line))}
+.btn:disabled{cursor:not-allowed;color:var(--muted);background:transparent;border-style:dashed;border-color:var(--line)}
+.btn svg{width:15px;height:15px}
+.switch{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:0 6px;cursor:pointer;font-size:12.5px;white-space:nowrap}
+.switch input{appearance:none;width:30px;height:18px;border-radius:9px;background:var(--line);position:relative;margin:0;cursor:pointer;flex:none}
+.switch input::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--panel)}
+.switch input:checked{background:var(--ink)} .switch input:checked::after{left:14px}
+.rail,.insp{min-width:0;min-height:0;padding:12px;display:flex;flex-direction:column;gap:8px;overflow:auto}
+.rail{grid-area:rail;border-right:1px solid var(--line)}
+.insp{grid-area:insp;border-left:1px solid var(--line);gap:0;padding-top:4px}
+.isec{display:grid;gap:8px;padding:12px 0 16px;border-bottom:1px solid var(--line)}
+.isec:last-child{border-bottom:0}
+.app h2{font:600 11px var(--f);text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:10px 0 0;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.app h2:first-child{margin-top:0}
+.insp h2{margin:0;color:var(--ink);font-size:12px;font-weight:700;text-transform:none;letter-spacing:0}
+.cards{display:grid;gap:6px}
+.card{position:relative;display:grid;gap:4px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.card.sel{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.pick{display:grid;gap:5px;border:0;background:transparent;padding:0;text-align:left;min-width:0;border-radius:4px}
+.pick strong{font:700 15px var(--f-disp);letter-spacing:-.01em;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pick small{color:var(--muted);font-size:12px}
+.live{font:600 11px var(--f);text-transform:uppercase;letter-spacing:.08em;padding:1px 6px;border-radius:3px;background:var(--hi);color:var(--hi-ink)}
+.crow{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:3px}
+.chips i{font:normal 11px var(--f);border:1px solid var(--line);border-radius:10px;padding:0 6px;color:var(--ink)}
+.mini{position:relative;height:32px;border-radius:4px;background:var(--canvas);overflow:hidden;display:block}
+.mini i{position:absolute;background:var(--screen);border:1px solid var(--line);border-radius:1px}
+.mini b{position:absolute;background:color-mix(in srgb,var(--cat) 75%,var(--panel));border-radius:1px}
+.cat-comms{--cat:var(--comms)} .cat-code{--cat:var(--code)} .cat-browse{--cat:var(--browse)} .cat-other{--cat:var(--other)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--cat);flex:none}
+.legend{display:grid;gap:2px}
+.lg{display:flex;align-items:center;gap:8px;width:100%;min-height:30px;border:0;background:transparent;padding:4px 6px;border-radius:4px;text-align:left}
+.lg .ct{margin-left:auto;font:12px var(--f-mono);color:var(--muted)}
+.note{font-size:12px;color:var(--muted);margin:0}
+.why{font-size:12px;color:var(--muted);margin:0;display:grid;gap:2px}
+.canvas{grid-area:canvas;min-width:0;min-height:0;overflow:auto;padding:22px 18px;background-color:var(--canvas);background-image:radial-gradient(var(--dot) 1px,transparent 1.2px);background-size:16px 16px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.canvas>*{width:100%;flex:none}
+.canvas>.stage{width:auto}
+.stage{position:relative;user-select:none}
+.mon{position:absolute;background:var(--screen);border:3px solid var(--bezel);border-radius:5px;display:grid;padding:2px;gap:2px}
+.mon .cell{border:1px dashed color-mix(in srgb,var(--muted) 45%,transparent);background:color-mix(in srgb,var(--ink) 6%,transparent);border-radius:2px;position:relative;min-width:0;min-height:0}
+.mon .cell i{position:absolute;right:3px;bottom:1px;font:normal 11px var(--f-mono);color:var(--muted)}
+.mlab{position:absolute;display:flex;gap:6px;align-items:baseline;font-size:11px;color:var(--muted);white-space:nowrap;transform:translateY(-100%);padding-bottom:3px}
+.mlab button{border:0;background:transparent;padding:0;font-weight:600;color:var(--ink);font-size:11.5px}
+.tile{position:absolute;display:flex;flex-direction:column;align-items:flex-start;gap:2px;overflow:hidden;padding:3px 5px 3px 8px;border-radius:3px;
+  border:1px solid color-mix(in srgb,var(--cat) 70%,transparent);background:color-mix(in srgb,var(--cat) var(--tmix),var(--panel));color:var(--ink);font-size:12px;line-height:1.2;cursor:grab;contain:layout paint}
+.tile::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--cat)}
+.tile b{font:600 11px var(--f);padding:1px 5px;border-radius:2px;background:var(--cat);color:var(--panel);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;max-width:100%}
+.tile .pinmark{position:absolute;top:22px;right:5px;width:12px;height:12px;color:var(--cat)}
+.tile.pin{border-width:2px;border-color:var(--cat);background:color-mix(in srgb,var(--cat) 34%,var(--panel));z-index:2}
+.tile.sel{outline:2px solid var(--ink);outline-offset:1px;z-index:5}
+.hint{font-size:12px;color:var(--muted);margin:0}
+.boardbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;width:100%}
+.boardbar .hint{margin:0;flex:1 1 300px}
+.over{font-size:12px;color:var(--muted);margin:0}
+.over b{color:var(--ink);font-weight:600}
+.over.warn{background:var(--hi-bg);border-left:3px solid var(--hi);padding:8px 10px;border-radius:4px;color:var(--ink)}
+.status{grid-area:status;display:flex;flex-wrap:wrap;gap:4px 18px;padding:7px 16px;border-top:1px solid var(--line);font:12px var(--f-mono);color:var(--muted);align-items:center}
+.status .msg{color:var(--ink)}
+select,input[type=text],input[type=search],input[type=number]{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:5px 7px;min-height:32px;min-width:0;max-width:100%}
+input[type=text],input[type=search]{width:100%}
+input[type=number]{width:64px;font-variant-numeric:tabular-nums}
+.seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{flex:1;min-height:30px;border:0;background:transparent;padding:5px 2px;font-size:12px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.field{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px}
+.field>label,.field>span:first-child{color:var(--muted)}
+.field.stack{flex-direction:column;align-items:stretch;gap:4px}
+.step{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.step button{border:0;background:transparent;width:30px;height:30px;font-size:15px}
+.step span{min-width:26px;text-align:center;font:500 12.5px var(--f-mono)}
+.acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;background:var(--panel);padding:8px 0;border-top:1px solid var(--line)}
+.callout{display:grid;font-size:12px;color:var(--muted);margin:0;padding:8px 10px;border-left:3px solid var(--line);border-radius:4px}
+.callout b{color:var(--ink);font-weight:600}
+.callout.warn{background:var(--hi-bg);border-left-color:var(--hi);color:var(--ink)}
+.callout.bad{background:color-mix(in srgb,var(--bad) 10%,var(--panel));border-left-color:var(--bad);color:var(--ink)}
+details.xtras{border-top:1px solid var(--line);margin-top:6px}
+details.xtras>summary{display:flex;align-items:center;gap:8px;min-height:36px;cursor:pointer;list-style:none;font-size:12.5px;white-space:nowrap}
+details.xtras>summary::-webkit-details-marker{display:none}
+details.xtras>summary::before{content:"";width:6px;height:6px;border:solid var(--ink);border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);margin:0 4px 0 2px;flex:none}
+details.xtras[open]>summary::before{transform:rotate(45deg)}
+.xsum{margin-left:auto;display:inline-flex;align-items:center;gap:5px;color:var(--muted);font-size:12px}
+h3.grp{font:600 11px var(--f);text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:12px 0 2px}
+.xrow{display:grid;gap:2px;padding:4px 0;border-top:1px solid var(--line)}
+.xrow .switch{align-items:flex-start;white-space:normal;min-height:36px;padding:4px 0;gap:10px;width:100%}
+.xrow .switch input{margin-top:2px;box-shadow:inset 0 0 0 1px var(--muted)}
+.xrow .switch input:checked{box-shadow:none}
+.xt{display:grid;flex:1;min-width:0}
+.xt small{color:var(--muted);font-size:12px}
+.xon{font:600 11px var(--f);text-transform:uppercase;letter-spacing:.08em;color:var(--ink);align-self:center}
+.xopt{display:grid;gap:6px;padding:0 0 6px 40px;font-size:12px;color:var(--ink)}
+.xopt label{display:grid;gap:3px;line-height:1.5}
+.xopt label.inl{display:flex;align-items:center;gap:6px}
+.xopt select{width:100%}
+.xopt input[type=checkbox]{accent-color:var(--ink);width:15px;height:15px;margin:0}
+fieldset.trig{border:0;margin:0;padding:0;display:grid;gap:2px}
+fieldset.trig legend{padding:0;margin-bottom:4px;color:var(--muted)}
+.ropt label{display:flex;gap:10px;align-items:flex-start;min-height:32px;padding:3px 0}
+.ropt label span{display:grid}
+.ropt small{color:var(--muted);font-size:12px}
+.trig input[type=radio]{appearance:none;width:16px;height:16px;margin:2px 0 0;flex:none;border:1.5px solid var(--muted);border-radius:50%;background:var(--panel)}
+.trig input[type=radio]:checked{border-color:var(--ink);background:var(--ink);box-shadow:inset 0 0 0 3px var(--panel)}
+.win .t{font-weight:600}
+.win .m{font-size:12px;color:var(--muted)}
+.lockrow{align-items:flex-start;white-space:normal;padding:4px 0;gap:10px;width:100%}
+.lockrow input{margin-top:2px;box-shadow:inset 0 0 0 1px var(--muted)}
+.lockrow input:checked{box-shadow:none}
+/* The setup strip (monitor-setups.html .setbar), one line here. */
+.setbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.smap{position:relative;flex:none;width:58px;height:30px;border-radius:4px;background:var(--canvas)}
+.smap i{position:absolute;background:var(--screen);border:1.5px solid color-mix(in srgb,var(--ink) 70%,var(--canvas));border-radius:2px}
+.sid{display:grid;gap:0;min-width:0;flex:1 1 260px}
+.sid b{font:700 14px var(--f-disp);letter-spacing:-.01em}
+.sid span{font-size:12px;color:var(--muted)}
+/* Dialog look of app.html, drawn in place. */
+.backdrop{position:absolute;inset:0;z-index:60;display:grid;place-items:center;background:color-mix(in srgb,#000 40%,transparent)}
+.dlg{border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);padding:16px;width:min(560px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;display:grid;gap:10px}
+.dlg>h2{font:700 18px var(--f-disp);text-transform:none;letter-spacing:0;color:var(--ink);margin:0}
+.dlg .row{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.abox.dlgbox{position:absolute;inset:0;z-index:60;outline-offset:-3px}
+.abox.dlgbox>em{top:8px;left:8px;z-index:61}
+
+/* 1024: app.html's @media (max-width:1180px) rules, keyed on the artboard. */
+.w1024 .app{grid-template-columns:minmax(0,1fr) 252px;grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"top top" "rail rail" "canvas insp" "status status"}
+.w1024 .rail{flex-direction:row;align-items:stretch;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto;padding:8px 12px;gap:12px}
+.w1024 .rail>section{display:flex;flex-direction:column;gap:6px;flex:none}
+.w1024 .cards{grid-auto-flow:column;grid-auto-columns:176px}
+.w1024 .card .pick small,.w1024 .legend+.note{display:none}
+.w1024 .legend{grid-template-columns:repeat(2,auto);column-gap:6px}
+.w1024 .canvas{padding:18px 14px}
+.w1024 .acts .btn{padding:5px 8px}
+
+/* ---------- New: a pinned app that is not open, drawn in its cell ---------- */
+/* A ghost: the pin's cell, outlined dashed in the app's category colour, with no fill. It reads as "a place kept for a window", not a window. */
+.ghost{position:absolute;display:flex;flex-direction:column;align-items:flex-start;gap:3px;overflow:hidden;padding:4px 6px 4px 8px;border-radius:3px;border:1.5px dashed color-mix(in srgb,var(--cat) 80%,var(--panel));background:color-mix(in srgb,var(--cat) 7%,var(--screen));color:var(--ink);font-size:12px;line-height:1.25;z-index:2;text-align:left}
+.ghost b{font:600 11px var(--f);padding:0 5px;border-radius:2px;border:1px solid var(--cat);color:var(--ink);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ghost .gs{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:12px}
+.ghost .gs svg{width:12px;height:12px;flex:none}
+.ghost.on .gs{color:var(--ink)}
+.ghost.sel{outline:2px solid var(--ink);outline-offset:1px;z-index:5}
+/* Starting: the outline turns solid; a thin bar along the foot fills with the wait (static in the mockup; the product steps it once a second). */
+.ghost.starting{border-style:solid}
+.ghost .bar2{position:absolute;left:0;right:0;bottom:0;height:3px;background:color-mix(in srgb,var(--cat) 20%,transparent)}
+.ghost .bar2 i{display:block;height:100%;background:var(--cat)}
+.ghost.slow{border-color:var(--hi);background:var(--hi-bg)}
+.ghost.fail{border:1.5px solid var(--bad);background:color-mix(in srgb,var(--bad) 9%,var(--panel))}
+.ghost.fail .gs{color:var(--bad);font-weight:600}
+@media (forced-colors:active){.ghost{border-color:CanvasText}.ghost.fail{border-color:Mark}}
+/* The program row in the Window section. */
+.prog{display:grid;gap:4px;padding:8px 10px;border:1px solid var(--line);border-radius:6px}
+.prog .pn{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.prog .pn b{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prog .btn{min-height:28px;padding:3px 10px;font-size:12px}
+.prog details{font-size:12px;color:var(--muted)}
+.prog details summary{width:max-content}
+.subh{font-size:12px;color:var(--muted);margin:2px 0 -2px}
+/* Option: the scene's own list of apps to open. */
+.olist{list-style:none;margin:0;padding:0;display:grid}
+.olist li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.olist li:first-child{border-top:0}
+.olist input{accent-color:var(--ink);width:15px;height:15px;margin:0}
+.olist label{display:grid;cursor:pointer}
+.olist small{color:var(--muted);font-size:12px}
+/* Choose a Program: one radio row per Start menu entry. */
+.plist{list-style:none;margin:0;padding:0;display:grid;border:1px solid var(--line);border-radius:6px;max-height:300px;overflow:auto}
+.plist li+li{border-top:1px solid var(--line)}
+.plist label{display:grid;grid-template-columns:auto 22px minmax(0,1fr);gap:2px 10px;align-items:center;padding:8px 10px;cursor:pointer}
+.plist input{appearance:none;width:16px;height:16px;margin:0;border:1.5px solid var(--muted);border-radius:50%;background:var(--panel)}
+.plist input:checked{border-color:var(--ink);background:var(--ink);box-shadow:inset 0 0 0 3px var(--panel)}
+.plist .ic{width:22px;height:22px;border-radius:5px;display:grid;place-items:center;font:700 11px var(--f);color:var(--panel);background:var(--cat)}
+.plist .pt{display:grid;min-width:0}
+.plist .pt b{font-weight:600}
+.plist .pt small{font-size:12px;color:var(--muted)}
+.plist .best{font:600 11px var(--f);color:var(--ok)}
+.plist li.sel{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.dlg .lead{display:grid;gap:6px}
+
+/* ---------- Windows 11 notifications (from run-undo.html) ---------- */
+.toast{width:364px;background:var(--win-surface);border:1px solid var(--win-line);border-radius:8px;box-shadow:var(--win-shadow);font:14px/1.4 var(--f-win);color:var(--win-text);text-align:left}
+.th{display:flex;align-items:center;gap:8px;padding:10px 8px 0 16px;font-size:12px;color:var(--win-sub)}
+.th svg.app{width:16px;height:16px;flex:none}
+.th .nm{flex:1;min-width:0}
+.th .ic{display:grid;place-items:center;width:28px;height:24px;border-radius:4px;color:var(--win-sub)}
+.th .ic svg{width:12px;height:12px}
+.tb{padding:10px 16px 12px;display:grid;gap:2px}
+.tb b{font-weight:600}
+.tb span{color:var(--win-sub)}
+/* The toast's progress bar: Windows' own <progress> binding (title, value, value string, status). */
+.tp{padding:0 16px 14px;display:grid;gap:4px;font-size:12px;color:var(--win-sub)}
+.tp .tr{display:flex;justify-content:space-between;gap:8px}
+.tp .trk{height:4px;border-radius:2px;background:var(--win-track);overflow:hidden}
+.tp .trk i{display:block;height:100%;background:var(--win-glyph);border-radius:2px}
+.tbtn{display:flex;gap:8px;padding:0 16px 16px}
+.tbtn button{flex:1;min-height:32px;border-radius:4px;border:1px solid var(--win-btn-line);border-bottom-color:var(--win-btn-edge);background:var(--win-btn);font-size:14px;color:var(--win-text);padding:4px 10px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(364px,1fr));gap:34px 24px;padding:30px 16px 18px;background:var(--win-desk)}
+.gal figure{margin:0;display:grid;gap:8px;justify-items:start;align-content:start}
+.gal figcaption{font:12px/1.45 var(--f);color:var(--ink);background:var(--panel);padding:6px 8px;border-radius:6px;max-width:364px}
+.gal figcaption b{font-weight:600}
+</style>
+</head>
+<body>
+<div class="mk">
+  <p class="banner" role="note"><b>Sample.</b><span>Every window, title, time, count and scene on this page is invented. No figure here is real. The Start menu names and ids for Teams, Outlook, Claude and Chrome were read from Get-StartApps on one PC on 2026-12-03; Spotify's is invented.</span></p>
+  <header class="mkhead">
+    <h1>Open Missing Apps</h1>
+    <p>A scene can open the apps it pins when they are not running, then place them: by hand, from Apply, or at sign-in on the setup that is plugged in. Pins live per setup, so each set of monitors gets its own apps and cells. Undo puts the windows back and closes what the run opened. Designer kind: informed. Dashed pink labels mark what is new; dashed grey labels mark what exists today. Each option has a switch below that hides it.</p>
+  </header>
+  <nav class="mkbar" aria-label="Mockup controls">
+    <div class="mkgrp"><span id="lblState">State</span><div class="mkseg" id="segState" role="group" aria-labelledby="lblState"></div></div>
+    <div class="mkrow">
+      <div class="mkgrp"><span id="lblW">Width</span><div class="mkseg" id="segW" role="group" aria-labelledby="lblW"></div></div>
+      <div class="mkgrp"><span id="lblT">Theme</span><div class="mkseg" id="segT" role="group" aria-labelledby="lblT"></div></div>
+    </div>
+    <div class="mkopts" role="group" aria-label="Show options">
+      <span class="sep">Options:</span>
+      <label><input type="checkbox" data-o="list" checked>Scene List of Apps</label>
+      <label><input type="checkbox" data-o="withsetup" checked>Sign-In on the Setup Trigger</label>
+      <label><input type="checkbox" data-o="keep" checked>Undo, Keep Apps Open</label>
+      <span class="sep">Overlays:</span>
+      <label><input type="checkbox" id="oLabels" checked>Today and New Labels</label>
+    </div>
+  </nav>
+  <div id="frames"></div>
+</div>
+<script>
+"use strict";
+/* ---------- Sample (invented, except the Start menu entries) ---------- */
+const I={
+  logo:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="3" width="7" height="6" rx="1"/><rect x="11" y="3" width="7" height="6" rx="1"/><rect x="2" y="11" width="16" height="6" rx="1"/></svg>',
+  pin:'<svg class="pinmark" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M4 1h4l-.6 3.2L9.5 6v1H6.6L6 11.5 5.4 7H2.5V6l2.1-1.8z"/></svg>',
+  // Opens: an arrow leaving a box. One meaning everywhere: "this pin opens its app when it is closed".
+  opens:'<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 1.5h3.5V5M10.5 1.5 6 6M5 2H2.5a1 1 0 0 0-1 1v6.5a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1V7"/></svg>',
+  warn:'<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M6 1.5 11 10.5H1zM6 5v2.5M6 9v.01"/></svg>',
+  clock:'<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="6" r="4.6"/><path d="M6 3.4V6l1.8 1.2"/></svg>'};
+const GEO={lap:[-1536,769,1536,912],uw:[0,0,4096,1680],por:[4096,-1354,1200,1872]};
+const MONN={lap:"Laptop",uw:"Ultrawide",por:"Portrait"};
+const GRID={lap:[1,1],uw:[4,2],por:[1,2]};
+// The Morning scene's pins on Desk: [key, app, cat, mon, col, row, colspan, rowspan, open?]. The owner's ask, as a layout.
+const PINS=[
+  ["olk","Outlook (new)","comms","por",0,0,1,1,true],
+  ["tm","Teams","comms","por",0,1,1,1,true],
+  ["ch","Chrome","browse","uw",0,0,1,2,true],
+  ["cl","Claude","code","uw",1,0,1,2,true],
+  ["sp","Spotify","other","lap",0,0,1,1,false]];
+const TITLE={olk:"Inbox",tm:"Chat",ch:"Quarterly roadmap",cl:"Open missing apps",sp:"Focus playlist"};
+// Windows that are open and fill the free cells: [app, cat, title, col, row].
+const FILL=[["VS Code","code","tile.ps1",2,0],["Terminal","code","pwsh - tiler",3,0],["Excel","other","Budget FY27.xlsx",2,1],["File Explorer","other","Projects",3,1]];
+// Start menu entries (Get-StartApps, 2026-12-03). The id is machine text: only in a closed disclosure.
+const START=[
+  {n:"Microsoft Teams",id:"MSTeams_8wekyb3d8bbwe!MSTeams",c:"comms",l:"T"},
+  {n:"Microsoft Teams classic (work or school)",id:"com.squirrel.Teams.Teams",c:"comms",l:"T"},
+  {n:"Outlook",id:"Microsoft.OutlookForWindows_8wekyb3d8bbwe!Microsoft.OutlookforWindows",c:"comms",l:"O"},
+  {n:"Outlook (classic)",id:"Microsoft.Office.OUTLOOK.EXE.15",c:"comms",l:"O"},
+  {n:"Claude",id:"Claude_pzs8sxrjxfjjc!Claude",c:"code",l:"C"},
+  {n:"Google Chrome",id:"Chrome",c:"browse",l:"G"}];
+
+/* ---------- States: [key, item, option ("" pick, "today", or an option key), name, caption] ---------- */
+const OPTS=["list","withsetup","keep"];
+const STATES=[
+  ["op-today",1,"today","Today: a Closed Pin Leaves Its Cell Empty","Morning pins Outlook (new) and Teams to the portrait and Spotify to the laptop. None of them is running, so their cells are empty and the line under the board lists them. Nothing can start them."],
+  ["op-pin",1,"","A Closed Pin Shows in Its Cell, With Open When Closed","Each pin whose app is not running draws as a dashed outline in its cell. Select it and the Window section shows Open When Closed and the program it starts. Outlook (new) and Teams have it on (the arrow mark, “Opens with the scene”); Spotify does not, so it reads Closed. The line under the board gains Open 2 Apps."],
+  ["op-list",1,"list","Option: the Scene Lists Its Apps to Open","The same switch as a checklist in the Scene section, one row per pin. It shows every app at once, but it sits away from the cells it fills."],
+  ["pg-pick",2,"","Choose the Program, When the Start Menu Has Two","Change on the program row, or a first switch-on that finds two Start menu entries, opens this. The best match is first and says why. Browse for a Program File is the last way."],
+  ["rn-run",3,"","While Apps Start","Apply was pressed with five pinned apps closed. Programs start two seconds apart; each window is placed when it shows. Apply becomes Stop Opening until the run ends."],
+  ["rn-done",3,"","A Slow App and a Failed One","The run ended. Three apps were placed. Claude is past its 60 seconds and still starting: its cell waits and it is placed when its window shows. Spotify did not open, and the Window section says why and how to fix it."],
+  ["si-trig",4,"","Run at Sign-In, as an Extra Trigger","A new Sign-In group in Extra Triggers. Morning runs at sign-in on Desk; a second scene, Solo, can run at sign-in on Laptop Only. The scene card's chip says Sign-In."],
+  ["si-setup",4,"withsetup","Option: Sign-In as a Box on the Setup Trigger","No new switch: Use This Scene on This Setup gains Also at Sign-In. Fewer controls, but sign-in then needs a setup trigger, which also moves windows on every plug-in."],
+  ["nt-toasts",5,"","The Notification, From Start to Undo","One toast per run that changes in place: progress with Stop while apps start, then the result with Undo. The figures run in time order."]];
+const ITEMS={1:["1. Where You Say “Open This App if It Is Not Running”","On the board, at the pin, so the switch sits beside the cell it fills."],
+  2:["2. How Tile Windows Finds the Program","Learned from the app's own window, else the Start menu, else the owner picks."],
+  3:["3. Order, Waiting, Slow and Failed Starts","Start in pin order, place each window as it shows, give each app 60 seconds."],
+  4:["4. Run at Sign-In","A trigger that fires once after sign-in, on the setup that is plugged in."],
+  5:["5. The Notification and Undo","Every automated act ships with Undo (decision run-undo). For an app the run opened, Undo closes its window."]};
+const V={s:"op-pin",w:"1440",t:"",labels:true,off:new Set()};
+function readHash(){const h=new URLSearchParams(location.hash.slice(1));
+  V.s=[...STATES.map(s=>s[0]),"all"].includes(h.get("s"))?h.get("s"):"op-pin";
+  V.w=["1440","1024"].includes(h.get("w"))?h.get("w"):"1440";
+  V.t=["light","dark"].includes(h.get("t"))?h.get("t"):"";
+  V.labels=h.get("labels")!=="0";
+  V.off=new Set((h.get("hide")||"").split(",").filter(o=>OPTS.includes(o)))}
+function writeHash(){const p=[`s=${V.s}`];if(V.w!=="1440")p.push(`w=${V.w}`);if(V.t)p.push(`t=${V.t}`);if(!V.labels)p.push("labels=0");if(V.off.size)p.push(`hide=${[...V.off].join(",")}`);history.replaceState(null,"","#"+p.join("&"))}
+
+/* ---------- Helpers ---------- */
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const css=b=>`left:${b.l.toFixed(1)}px;top:${b.t.toFixed(1)}px;width:${b.w.toFixed(1)}px;height:${b.h.toFixed(1)}px`;
+const ann=(b,text,o={})=>`<div class="ann${o.today?" today":""}${o.up?" up":""}${o.end?" end":""}" style="${css({l:b.l-3,t:b.t-3,w:b.w+6,h:b.h+6})}"><em>${o.today?"Today":"New"}: ${esc(text)}</em></div>`;
+const abox=(html,text,o={})=>`<div class="abox${o.today?" today":""}${o.inl?" inl":""}"${o.id?` id="${o.id}"`:""}><em>${o.today?"Today":"New"}: ${esc(text)}</em>${html}</div>`;
+const plural=(n,w)=>`${n} ${w}${n===1?"":"s"}`;
+
+/* ---------- Per state: what each pin shows ---------- */
+// Status per pin: "win" (open, a normal pinned tile), "gone" (closed, Today: nothing drawn), "closed" (ghost), "starting" (ghost, n s), "slow", "fail".
+function pinState(st){
+  const s={olk:"closed",tm:"closed",ch:"win",cl:"win",sp:"closed"};
+  if(st==="op-today")return {olk:"gone",tm:"gone",ch:"win",cl:"win",sp:"gone"};
+  if(st==="rn-run")return {olk:["starting",14],tm:"win",ch:"win",cl:["starting",8],sp:["starting",2]};
+  if(st==="rn-done")return {olk:"win",tm:"win",ch:"win",cl:"slow",sp:"fail"};
+  return s}
+// In the run states Spotify's Open When Closed is on, so the run tries it.
+const openOn=(st,k)=>k==="sp"?st.startsWith("rn-"):PINS.find(p=>p[0]===k)[8];
+function selOf(st){return st==="op-pin"||st==="pg-pick"?"tm":st==="rn-done"?"sp":""}
+
+/* ---------- Board ---------- */
+function scaleFor(w){const g=Object.values(GEO),x0=Math.min(...g.map(r=>r[0])),y0=Math.min(...g.map(r=>r[1])),x1=Math.max(...g.map(r=>r[0]+r[2])),y1=Math.max(...g.map(r=>r[1]+r[3]));
+  const maxW=w==="1440"?880:700,maxH=w==="1440"?380:300;return{S:Math.min(maxW/(x1-x0),maxH/(y1-y0)),x0,y0,bw:x1-x0,bh:y1-y0}}
+const TOP=22;
+function board(st,F,w){
+  const {S,x0,y0,bw,bh}=scaleFor(w);
+  const mb=k=>{const r=GEO[k];return{l:(r[0]-x0)*S+3,t:(r[1]-y0)*S+TOP,w:r[2]*S-6,h:r[3]*S}};
+  const cb=(k,c,r,cs=1,rs=1)=>{const b=mb(k),[gc,gr]=GRID[k],iw=b.w-10,ih=b.h-10,cw=(iw-(gc-1)*2)/gc,ch=(ih-(gr-1)*2)/gr;
+    return{l:b.l+5+c*(cw+2)+1,t:b.t+5+r*(ch+2)+1,w:cs*cw+(cs-1)*2-2,h:rs*ch+(rs-1)*2-2}};
+  let mons="",tiles="",anns="";
+  for(const k of Object.keys(GEO)){const b=mb(k),[gc,gr]=GRID[k];let cells="";for(let i=0;i<gc*gr;i++)cells+=`<div class="cell"><i>${i+1}</i></div>`;
+    mons+=`<div class="mon" style="${css(b)};grid-template-columns:repeat(${gc},minmax(0,1fr));grid-template-rows:repeat(${gr},minmax(0,1fr))">${cells}</div><div class="mlab" style="left:${b.l}px;top:${b.t}px"><button type="button">${MONN[k]}</button><span class="num">${gc}×${gr}${k==="uw"?" · fills":""}</span></div>`}
+  for(const [app,cat,title,c,r] of FILL){const b=cb("uw",c,r);tiles+=`<div class="tile cat-${cat}" style="${css(b)}" tabindex="0" aria-label="${esc(title)}, ${esc(app)}"><b>${esc(app)}</b><span>${esc(title)}</span></div>`}
+  const ps=pinState(st),sel=selOf(st),boxes={};
+  for(const [k,app,cat,mon,c,r,cs,rs] of PINS){const b=cb(mon,c,r,cs,rs),s=ps[k];boxes[k]=b;
+    if(s==="gone")continue;
+    if(s==="win"){tiles+=`<div class="tile pin cat-${cat}${sel===k?" sel":""}" style="${css(b)}" tabindex="0" aria-label="${esc(TITLE[k])}, ${esc(app)}, pinned"><b>${esc(app)}</b><span>${esc(TITLE[k])}</span>${I.pin}</div>`;continue}
+    const on=openOn(st,k),kind=Array.isArray(s)?s[0]:s,secs=Array.isArray(s)?s[1]:0;
+    let line,extra="",cls="";
+    if(kind==="closed"){line=on?`${I.opens}<span>Opens with the scene</span>`:`<span>Closed</span>`;cls=on?" on":""}
+    if(kind==="starting"){line=`${I.clock}<span class="num">Starting · ${secs} s</span>`;cls=" on starting";extra=`<span class="bar2" aria-hidden="true"><i style="width:${Math.round(secs/60*100)}%"></i></span>`}
+    if(kind==="slow"){line=`${I.clock}<span>Still starting</span>`;cls=" slow"}
+    if(kind==="fail"){line=`${I.warn}<span>Did not open</span>`;cls=" fail"}
+    const idA=(st==="op-pin"&&k==="tm")?` id="${F}-ghost"`:(st==="rn-done"&&k==="sp")?` id="${F}-fail"`:"";
+    tiles+=`<button type="button" class="ghost cat-${cat}${cls}${sel===k?" sel":""}"${idA} style="${css(b)}" aria-label="${esc(app)}, pinned, ${kind==="closed"?(on?"not open, opens with the scene":"not open, stays closed"):kind==="starting"?`starting, ${secs} seconds`:kind==="slow"?"still starting":"did not open"}"><b>${esc(app)}</b><span class="gs">${line}</span>${extra}</button>`}
+  if(st==="op-today")anns+=ann(boxes.tm,"Empty Cell: Teams Is Not Running",{today:true,end:true});
+  if(st==="op-pin"){anns+=ann(boxes.tm,"Closed Pin Drawn in Its Cell",{end:true});anns+=ann(boxes.sp,"Open When Closed Off",{})}
+  if(st==="rn-run")anns+=ann(boxes.cl,"Starting: Placed When Its Window Shows",{});
+  if(st==="rn-done"){anns+=ann(boxes.cl,"Slow: Its Cell Waits",{});anns+=ann(boxes.sp,"Failed: Says Why",{})}
+  return `<div class="stage" style="width:${(bw*S).toFixed(0)}px;height:${(bh*S+TOP).toFixed(0)}px">${mons}${tiles}${anns}</div>`}
+
+/* ---------- The line under the board (app.html #over, from the engine's P.missing) ---------- */
+function overLine(st,F){
+  if(st==="op-today")return abox(`<p class="over warn"><b>Not open:</b> Outlook (new), Teams, Spotify.</p>`,"Not Open Line, No Way to Start Them",{today:true});
+  if(st==="rn-run")return `<p class="over warn" role="status"><b>Opening 5 apps for Morning:</b> 2 placed, 3 starting. Each window goes to its cell when it shows.</p>`;
+  if(st==="rn-done")return `<p class="over warn"><b>Not open:</b> Claude is still starting; it goes to its cell when its window shows. Spotify did not open.</p>`;
+  const html=`<p class="over warn" style="display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center"><span><b>Not open:</b> Outlook (new), Teams, Spotify.</span><button type="button" class="btn" id="${F}-openbtn" title="Opens Outlook (new) and Teams, then places them. Spotify's Open When Closed is off.">Open 2 Apps</button></p>`;
+  return st==="op-pin"?abox(html,"Open 2 Apps: Starts the Pins With Open When Closed On"):html}
+
+/* ---------- Rail ---------- */
+function mini(blocks){const BW=196,BH=28,g=Object.values(GEO),x0=Math.min(...g.map(r=>r[0])),y0=Math.min(...g.map(r=>r[1])),x1=Math.max(...g.map(r=>r[0]+r[2])),y1=Math.max(...g.map(r=>r[1]+r[3]));
+  const S=Math.min(BW/(x1-x0),BH/(y1-y0)),ox=(BW-(x1-x0)*S)/2+3,oy=(BH-(y1-y0)*S)/2+2,bx=(x,y,w,h)=>`left:${ox+(x-x0)*S}px;top:${oy+(y-y0)*S}px;width:${Math.max(w*S-1,2)}px;height:${Math.max(h*S-1,2)}px`;
+  let h=Object.values(GEO).map(r=>`<i style="${bx(...r)}"></i>`).join("");
+  for(const [k,c,r,cs,rs,cat] of blocks){const m=GEO[k],[gc,gr]=GRID[k],cw=m[2]/gc,ch=m[3]/gr;h+=`<b class="cat-${cat}" style="${bx(m[0]+c*cw,m[1]+r*ch,cs*cw,rs*ch)}"></b>`}
+  return `<span class="mini" aria-hidden="true">${h}</span>`}
+function rail(st,F){
+  const chip=st==="si-trig"?`<span class="chips" aria-label="Extra triggers on"><i title="Open and Place at Sign-In, on Desk">Sign-In</i></span>`:st==="si-setup"?`<span class="chips" aria-label="Extra triggers on"><i title="Use This Scene on This Setup, also at sign-in">Desk</i></span>`:"";
+  const cards=[["default","Default","Claude and Chrome fill the big screen.",[["por",0,0,1,1,"comms"],["por",0,1,1,1,"comms"],["uw",0,0,2,2,"code"],["uw",2,0,2,2,"browse"]],true],
+    ["morning","Morning","Mail and Teams upright, Chrome and Claude wide.",PINS.map(p=>[p[3],p[4],p[5],p[6],p[7],p[2]]),false],
+    ["meetings","Meetings","Teams big, mail beside it.",[["uw",0,0,3,2,"comms"],["uw",3,0,1,2,"comms"]],false]];
+  const card=([id,n,blurb,bl,built])=>{const sel=id==="morning";
+    return `<article class="card${sel?" sel":""}"><button type="button" class="pick" aria-pressed="${sel}">${mini(bl)}<strong>${n}${id==="default"?'<span class="live">On screen</span>':""}</strong><small>${blurb}</small>${sel?chip:""}</button><div class="crow"><span class="tag">${built?"Built-in":"Custom"}</span><button type="button" class="btn">Apply</button></div></article>`};
+  let html=`<div class="cards">${cards.map(card).join("")}</div>`;
+  return `<aside class="rail" aria-label="Scenes and categories"><section><h2>Scenes</h2>${html}</section><section><h2>Categories</h2><div class="legend">${[["code","Code",4],["browse","Browse",1],["comms","Comms",2],["other","Other",3]].map(([c,l,n])=>`<button type="button" class="lg cat-${c}" aria-pressed="true"><i class="sw"></i>${l}<span class="ct">${n}</span></button>`).join("")}</div><p class="note">Click a category to fade it on the board.</p></section></aside>`}
+
+/* ---------- Inspector ---------- */
+const stepper=(lbl,val)=>`<span class="step"><button type="button" aria-label="Fewer ${lbl}">−</button><span class="num" aria-label="${lbl}">${val}</span><button type="button" aria-label="More ${lbl}">+</button></span>`;
+const TRIG=[["manual","Only When I Click Apply","I apply it myself."],["time","On a Schedule","On set days at a set time."],["display","When the Monitors Change","When a monitor is added or removed."],["call","When a Teams Call Starts","When Teams starts using the microphone."]];
+const xrow=(on,l,h,opt,id)=>`<div class="xrow"${id?` id="${id}"`:""}><label class="switch"><input type="checkbox" ${on?"checked":""}><span class="xt"><b>${l}</b><small>${h}</small></span>${on?'<span class="xon">On</span>':""}</label>${on&&opt?`<div class="xopt">${opt}</div>`:""}</div>`;
+function sceneBox(st,F){
+  const name=`<div class="field stack"><label for="${F}-sn">Name</label><input type="text" id="${F}-sn" value="Morning" maxlength="40"></div>`;
+  const acts=`<div class="acts"><button type="button" class="btn pri"${st.startsWith("si-")?"":' disabled title="No name or trigger changes to save."'}>Save</button><button type="button" class="btn">Save As New</button><button type="button" class="btn danger">Delete</button></div>`;
+  let body=`<p class="note">Triggers sit here as today.</p>`;
+  if(st==="op-list"){
+    const rows=PINS.map(([k,app,cat,mon,c,r,cs,rs,on])=>`<li><input type="checkbox" id="${F}-o-${k}" ${on?"checked":""}><label for="${F}-o-${k}"><span>${esc(app)}</span><small>${MONN[mon]}, cell ${r*GRID[mon][0]+c+1}${cs>1||rs>1?"+"+((r+rs-1)*GRID[mon][0]+c+cs):""}</small></label></li>`).join("");
+    body=abox(`<div class="xrow" style="border-top:0"><b>Open When Closed</b><p class="note">Tile Windows starts these when you apply and at sign-in, if they are not running.</p><ul class="olist" id="${F}-list">${rows}</ul></div>`,"Scene List of Pinned Apps")}
+  if(st==="si-trig"){
+    const opt=`<label>On <select aria-label="Open and Place at Sign-In: which setup"><option selected>Desk</option><option>Any Setup</option><option>Laptop Only</option><option>Laptop + Portrait</option></select></label><label class="inl">Wait <input type="number" value="30" min="0" max="300" aria-label="Seconds to wait after sign-in"> s first.</label><p class="note">Apps that start themselves, such as Teams, get that head start, so they are not started twice.</p>`;
+    body=`<h2>Triggers</h2><p class="callout warn"><span><b>Triggers that are on move your windows without asking.</b> They run once you Save, and only while the tray agent runs. Applying by hand always works.</span></p>
+      <fieldset class="trig"><legend>Main Trigger (Pick One)</legend>${TRIG.map(([v,l,h])=>`<div class="ropt"><label><input type="radio" name="${F}-trig" ${v==="manual"?"checked":""}><span>${l}<small>${h}</small></span></label></div>`).join("")}</fieldset>
+      <details class="xtras" open><summary><b>Extra Triggers</b><span class="xsum">1 on</span></summary><p class="note">Other groups as today.</p><h3 class="grp">Sign-In</h3>${abox(xrow(true,"Open and Place at Sign-In","Once after you sign in: opens this scene's apps that are not running, then places every window.",opt,`${F}-trig`),"New Sign-In Trigger")}<h3 class="grp">Monitors</h3>${xrow(false,"Use This Scene on This Setup","When this setup is plugged in. A rearranged setup is the same setup.")}${xrow(false,"Use This Scene When the External Monitors Go","When only the laptop screen has been left for a while.")}</details>`}
+  if(st==="si-setup"){
+    const opt=`<label>Setup <select aria-label="Use This Scene on This Setup: which setup"><option selected>Desk</option><option>Laptop Only</option><option>Laptop + Portrait</option></select></label><label class="inl"><input type="checkbox" checked> Also at Sign-In</label><p class="note">At sign-in on Desk, opens this scene's apps that are not running, after 30 s.</p>`;
+    body=`<h2>Triggers</h2><details class="xtras" open><summary><b>Extra Triggers</b><span class="xsum">1 on</span></summary><h3 class="grp">Monitors</h3>${abox(xrow(true,"Use This Scene on This Setup","When this setup is plugged in. A rearranged setup is the same setup.",opt,`${F}-trig`),"Also at Sign-In Box")}${xrow(false,"Use This Scene When the External Monitors Go","When only the laptop screen has been left for a while.")}</details>`}
+  return `<section class="isec" aria-label="Scene"><h2>Scene</h2>${name}${body}${acts}</section>`}
+function progRow(F,k,st){
+  const P={tm:{n:"Microsoft Teams",from:"From the Start menu. It is the program behind the Teams window seen on Nov 30.",id:START[0].id},
+    sp:{n:"Spotify",from:"From the Start menu, found on Nov 12.",id:"SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify"}}[k];
+  return `<div class="prog"${st==="op-pin"?` id="${F}-prog"`:""}><span class="subh">Starts</span><div class="pn"><b>${esc(P.n)}</b><button type="button" class="btn">Change</button></div><p class="note">${esc(P.from)}</p><details><summary>What Windows calls it</summary><code>${esc(P.id)}</code></details></div>`}
+function winBox(st,F){
+  const k=selOf(st);
+  if(!k)return `<section class="isec"><h2>Window</h2><p class="note">Click a window on the board to change it here.</p></section>`;
+  const p=PINS.find(x=>x[0]===k),[,app,cat,mon,c,r]=p,cell=r*GRID[mon][0]+c+1;
+  const sw=on=>`<label class="switch lockrow"${st==="op-pin"?` id="${F}-open"`:""}><input type="checkbox" role="switch" ${on?"checked":""}><span class="xt"><b>Open When Closed</b><small>On Apply, Open Apps and the sign-in trigger. Never on other triggers.</small></span></label>`;
+  let m,body;
+  if(st==="rn-done"){
+    m=`Pinned · ${MONN[mon]} · cell ${cell}. Not open.`;
+    body=`<p class="callout bad"><span><b>Spotify did not open.</b> Windows could not find the program. It may have been uninstalled or moved.</span></p><div class="acts"><button type="button" class="btn pri">Choose a Program</button><button type="button" class="btn">Try Again</button></div>${sw(true)}${progRow(F,k,st)}`}
+  else{
+    m=`Pinned · ${MONN[mon]} · cell ${cell}. Not open: its cell waits for it.`;
+    body=(st==="op-pin"?abox(sw(true),"Open When Closed"):sw(true))+(st==="op-pin"?abox(progRow(F,k,st),"The Program It Starts"):progRow(F,k,st))}
+  return `<section class="isec"><h2>Window</h2><div class="win cat-${cat}" style="display:grid;gap:8px"><div class="field" style="min-height:0"><span style="display:flex;gap:6px;align-items:center;color:var(--ink)"><i class="sw"></i>${esc(app)}</span></div><div class="m">${m}</div>${body}<div class="field stack"><label for="${F}-match">Title contains</label><input type="text" id="${F}-match" value="" placeholder="Any ${esc(app)} window…" spellcheck="false"></div><button type="button" class="btn">Unpin and Let It Fill</button></div></section>`}
+function insp(st,F){
+  const mon=`<section class="isec"><h2>Monitor</h2><div class="seg" role="group" aria-label="Monitor"><button type="button" aria-pressed="false">Laptop</button><button type="button" aria-pressed="false">Ultrawide</button><button type="button" aria-pressed="true">Portrait</button></div><div class="field"><span>Columns</span>${stepper("columns",1)}</div><div class="field"><span>Rows</span>${stepper("rows",2)}</div></section>`;
+  const sel=!!selOf(st);
+  // A selected window's section comes first, as app.html scrolls it into view.
+  return sel?`${winBox(st,F)}${sceneBox(st,F)}${mon}`:`${sceneBox(st,F)}${mon}${winBox(st,F)}`}
+
+/* ---------- Choose a Program dialog ---------- */
+function dialog(F){
+  const rows=[[0,"Best match: it is the program behind the Teams window seen on Nov 30.",true],[1,"Older Teams. Its windows belong to a different program.",false]].map(([i,why,on])=>{const e=START[i];
+    return `<li${on?' class="sel"':""}><label><input type="radio" name="${F}-prog" ${on?"checked":""}><span class="ic cat-${e.c}" aria-hidden="true">${e.l}</span><span class="pt"><b>${esc(e.n)}</b><small>${on?`<span class="best">${esc(why)}</span>`:esc(why)}</small></span></label></li>`}).join("");
+  const others=[2,3,4,5].map(i=>{const e=START[i];return `<li><label><input type="radio" name="${F}-prog"><span class="ic cat-${e.c}" aria-hidden="true">${e.l}</span><span class="pt"><b>${esc(e.n)}</b></span></label></li>`}).join("");
+  const dlg=`<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="${F}-dh" id="${F}-dlg"><h2 id="${F}-dh">Choose the Program for Teams</h2>
+    <div class="lead"><p class="note">The Start menu has two programs named Teams. Tile Windows starts the one you pick when the Teams pin is not open.</p>
+    <input type="search" placeholder="Search the Start menu" aria-label="Search the Start menu" value=""></div>
+    <ul class="plist" aria-label="Start menu programs">${rows}<li style="padding:6px 10px 2px"><span class="note">Other Start menu programs</span></li>${others}</ul>
+    <details class="note"><summary>What Windows calls the picked one</summary><code>${esc(START[0].id)}</code></details>
+    <div class="row" style="justify-content:space-between"><button type="button" class="btn ghost">Browse for a Program File…</button><span style="display:flex;gap:6px"><button type="button" class="btn">Cancel</button><button type="button" class="btn pri">Use Microsoft Teams</button></span></div></div>`;
+  return `<div class="backdrop">${dlg}</div>`}
+
+/* ---------- Whole app frame ---------- */
+function frame(st,w){const F=st;
+  const running=st==="rn-run";
+  const apply=running?`<button class="btn danger" type="button" id="${F}-stop" title="Starts no more apps. Windows that have shown keep their cells.">Stop Opening</button>`:`<button class="btn pri" type="button">Apply</button>`;
+  const undo=st==="rn-done"?`<button class="btn" type="button" title="Puts the windows back and closes the 3 apps this Apply opened.">Undo</button>`:`<button class="btn" type="button" disabled title="${running?"Undo is ready when the run ends.":"Nothing to undo yet."}">Undo</button>`;
+  const tools=`<label class="switch"><input type="checkbox" checked>Grid Lines</label>${undo}${running?abox(apply,"Apply Becomes Stop",{inl:true}).replace('class="abox inl"','class="abox inl below"'):apply}`;
+  const strip=`<div class="setbar"><span class="smap" aria-hidden="true"><i style="left:5px;top:17px;width:13px;height:8px"></i><i style="left:18px;top:9px;width:28px;height:12px"></i><i style="left:46px;top:3px;width:8px;height:14px"></i></span><span class="sid"><b>Desk</b><span>Morning has its own layout here. Board changes save as you make them.</span></span></div>`;
+  const msg={"op-today":"Read 9 windows on Desk.","op-pin":"Read 9 windows on Desk.","op-list":"Read 9 windows on Desk.","pg-pick":"Read 9 windows on Desk.","rn-run":"Opening Outlook (new), Claude and Spotify. Teams and Chrome are placed.","rn-done":"Morning applied. Opened 3 of 5 apps. Moved 9 windows. Spotify did not open; Claude is still starting.","si-trig":"Read 9 windows on Desk.","si-setup":"Read 9 windows on Desk."}[st];
+  const dlg=st==="pg-pick"?abox(dialog(F),"Choose a Program",{inl:true}).replace('class="abox inl"','class="abox inl dlgbox"'):"";
+  return `<div class="art w${w}${V.labels?"":" nolabels"}" data-state="${st}"><div class="app">
+    <header class="top"><p class="brand">${I.logo}Tile Windows</p><span class="crumb">Scene: <b>Morning</b></span><div class="tools">${tools}</div></header>
+    ${rail(st,F)}
+    <main class="canvas">${strip}${board(st,F,w)}<div class="boardbar"><p class="hint">Drag to a cell to pin, or to the list to keep put. On a taken cell, the circle swaps and the rest puts it behind.</p><button type="button" class="btn">Draw Zone</button><button type="button" class="btn">Clear Board</button></div>${overLine(st,F)}</main>
+    <aside class="insp" aria-label="Inspector">${insp(st,F)}</aside>
+    <footer class="status"><span class="msg" role="status">${esc(msg)}</span></footer>${dlg}</div></div>`}
+
+/* ---------- Notifications (run-undo.html's toast, plus Windows' progress binding) ---------- */
+const GLYPH=`<svg class="app" viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="2" width="6" height="5" fill="var(--win-glyph)"/><rect x="9" y="2" width="6" height="5" fill="var(--win-glyph)"/><rect x="1" y="9" width="14" height="5" fill="var(--win-glyph)"/></svg>`;
+const MORE=`<svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="2" cy="6" r="1" fill="currentColor"/><circle cx="6" cy="6" r="1" fill="currentColor"/><circle cx="10" cy="6" r="1" fill="currentColor"/></svg>`;
+const X=`<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.2"/></svg>`;
+function toast(o){
+  const btns=(o.btns||[]).length?`<div class="tbtn">${o.btns.map(b=>`<button type="button">${esc(b)}</button>`).join("")}</div>`:"";
+  const prog=o.prog?`<div class="tp"><div class="tr"><span>${esc(o.prog.status)}</span><span class="num">${esc(o.prog.value)}</span></div><div class="trk" role="progressbar" aria-valuenow="${o.prog.pct}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(o.prog.status)}"><i style="width:${o.prog.pct}%"></i></div></div>`:"";
+  return `<div class="toast"${o.id?` id="${o.id}"`:""} role="group" aria-label="Notification: ${esc(o.title)}"><div class="th">${GLYPH}<span class="nm">Tile Windows</span><span class="ic">${MORE}</span><span class="ic">${X}</span></div>
+    <div class="tb"><b>${esc(o.title)}</b>${o.body.map(l=>`<span>${esc(l)}</span>`).join("")}</div>${prog}${btns}</div>`}
+const fig=(t,cap,label,opt)=>`<figure${opt?` data-opt="${opt}"`:""}>${abox(toast(t),label)}<figcaption>${cap}</figcaption></figure>`;
+function toasts(){
+  const F="nt-toasts";
+  const list=[
+    [{id:`${F}-progress`,title:"Morning: opening 5 apps",body:["At sign-in on Desk."],prog:{status:"Starting Claude",value:"2 of 5 placed",pct:40},btns:["Stop"]},"<b>08:02:40, while apps start.</b> The same toast updates in place each time a window is placed. Stop starts no more programs and keeps what has shown.","Progress With Stop"],
+    [{id:`${F}-done`,title:"Morning applied",body:["At sign-in on Desk. Opened Outlook (new), Chrome, Claude and Spotify; Teams had started itself. Moved 9 windows."],btns:["Undo"]},"<b>08:03:20, the result.</b> The progress toast becomes the run toast of decision run-undo, with Undo. Teams was running already, so it was waited for, not started twice.","Result With Undo"],
+    [{id:`${F}-partial`,title:"Morning applied, 2 apps not placed",body:["At sign-in on Desk. Spotify did not open: Windows could not find it. Claude is still starting; it goes to its cell when it shows. Moved 7 windows."],btns:["Undo","Open Tile Windows"]},"<b>A slow app and a failed one.</b> Open Tile Windows shows the board with Spotify selected, where Choose a Program fixes it. Claude's late move joins this run's Undo.","Partial Result"],
+    [{id:`${F}-stopped`,title:"Morning stopped",body:["You pressed Stop. Opened Outlook (new) and Chrome; Claude and Spotify were not started. Moved 5 windows."],btns:["Undo"]},"<b>After Stop.</b> What started stays open, and Undo can still close it.","Stopped"],
+    [{id:`${F}-undone`,title:"Morning undone",body:["Put back 9 windows. Closed the windows of Outlook (new), Chrome, Claude and Spotify, which this run opened."]},"<b>After Undo.</b> Each window the run opened gets the close the X button sends, never a forced quit. An app that stays in the tray when you close it keeps running there, so the toast says windows, not apps. Teams started itself, not by this run, so it stays open.","Undo Closes What It Opened"],
+    [{id:`${F}-undone-part`,title:"Morning partly undone",body:["Put back 8 windows. Closed Outlook (new), Chrome and Spotify. Claude stays open: you used it since."]},"<b>Undo after you used an app.</b> A window you moved or brought to the front since the run is left alone, as run-undo leaves a window you moved.","Used Since: Left Open"],
+    [{id:`${F}-keep`,title:"Morning applied",body:["At sign-in on Desk. Opened Outlook (new), Chrome, Claude and Spotify; Teams had started itself. Moved 9 windows."],btns:["Undo","Undo, Keep Apps Open"]},"<b>Option.</b> A second button puts the windows back but closes nothing. One more choice on every run toast that opened an app.","Option: Two Undo Buttons","keep"]];
+  const vis=list.filter(x=>!x[3]||!V.off.has(x[3]));
+  return `<div class="scroll"><div class="gal">${vis.map(x=>fig(...x)).join("")}</div></div>`}
+
+/* ---------- Render ---------- */
+function visible(){return STATES.filter(s=>!OPTS.includes(s[2])||!V.off.has(s[2]))}
+function render(){
+  if(V.t)document.documentElement.dataset.theme=V.t;else delete document.documentElement.dataset.theme;
+  const vis=visible();if(V.s!=="all"&&!vis.some(s=>s[0]===V.s))V.s=vis[0][0];
+  const segs=[["segState",[...vis.map(s=>[s[0],s[3].replace(/^(Today|Option): /,"$1: ").split(",")[0]]),["all","All"]],"s"],["segW",[["1440","1440"],["1024","1024"]],"w"],["segT",[["","Match Windows"],["light","Light"],["dark","Dark"]],"t"]];
+  for(const [id,opts,k] of segs)document.getElementById(id).innerHTML=opts.map(([v,l])=>`<button type="button" data-k="${k}" data-v="${v}" aria-pressed="${V[k]===v}">${esc(l)}</button>`).join("");
+  for(const cb of document.querySelectorAll("[data-o]"))cb.checked=!V.off.has(cb.dataset.o);
+  document.getElementById("oLabels").checked=V.labels;
+  const list=V.s==="all"?vis:vis.filter(s=>s[0]===V.s);
+  let html="",cur=0;
+  for(const [k,item,o,name,cap] of list){
+    if(item!==cur){if(cur)html+="</section>";cur=item;html+=`<section class="item" aria-labelledby="i-${item}"><h2 id="i-${item}">${ITEMS[item][0]}</h2><p>${ITEMS[item][1]}</p>`}
+    const kind=o==="today"?"Today":OPTS.includes(o)?"Option":"Pick";
+    const body=k==="nt-toasts"?`<div class="${V.labels?"":"nolabels"}">${toasts()}</div>`:`<div class="scroll">${frame(k,V.w)}</div>`;
+    html+=`<section class="shot" id="f-${k}" aria-labelledby="h-${k}"><h3 class="cap" id="h-${k}">${esc(name.replace(/^(Today|Option): /,""))}<span class="kind${o==="today"?" today":""}">${kind}</span> <span class="note">${k==="nt-toasts"?"Windows 11 toast":"at "+V.w}</span></h3><p class="capn">${cap}</p>${body}</section>`}
+  if(cur)html+="</section>";
+  document.getElementById("frames").innerHTML=html;
+  writeHash()}
+document.addEventListener("click",e=>{const b=e.target.closest(".mkseg button");if(!b)return;V[b.dataset.k]=b.dataset.v;render()});
+document.addEventListener("change",e=>{const t=e.target;
+  if(t.dataset.o){if(t.checked)V.off.delete(t.dataset.o);else V.off.add(t.dataset.o);render();return}
+  if(t.id==="oLabels"){V.labels=t.checked;render()}});
+addEventListener("hashchange",()=>{readHash();render()});
+readHash();render();
+</script>
+</body>
+</html>
