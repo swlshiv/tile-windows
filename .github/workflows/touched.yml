@@ -1,0 +1,30 @@
+name: Edited tests
+
+# A draft pull request runs only the test files it edits (claude-settings decision child-ci-split). checks.yml runs every suite,
+# in the merge queue. The types leave out ready_for_review, so a ready pull request does not run the edited tests again.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, converted_to_draft]
+
+permissions:
+  contents: read
+
+concurrency:
+  # The draft state is in the group: a run on a ready pull request cancels no draft run.
+  group: ${{ github.workflow }}-${{ format('{0}-{1}', github.ref, github.event.pull_request.draft) }}
+  cancel-in-progress: true
+
+jobs:
+  touched:
+    if: ${{ github.event.pull_request.draft }}
+    runs-on: windows-latest
+    env:
+      TILE_TEST_SUITE: '1' # as test/run.ps1 sets it for a suite
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with: {fetch-depth: 0, persist-credentials: false} # fresh-screens.ps1 and setup-config.ps1 read old commits
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c # v6.0.0
+        with: {python-version: '3.15'}
+      - uses: swlshiv/claude-settings/actions/touched-tests@stable
+        with:
+          profile: tile_windows
