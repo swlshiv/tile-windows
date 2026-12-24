@@ -24,4 +24,5 @@ foreach ($c in $cases) {
   $got = [bool](Test-TeamsCall $c.mic $c.wins -Agenda $c.agenda -Now $now)
   Check "tray: call detection: $($c.case)" ($got -eq [bool]$c.call) "call: $got, expected $([bool]$c.call)"
 }
+Check 'planted: this check always fails' $false
 if ($script:fail) { "$($script:fail) check(s) failed."; exit 1 } else { 'All teams-call checks passed.'; exit 0 }
