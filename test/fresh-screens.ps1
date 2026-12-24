@@ -518,3 +518,4 @@ $Error.Clear()
   Remove-Item -LiteralPath $run -Recurse -Force -ErrorAction SilentlyContinue
 }
 if ($script:fail) { "$($script:fail) check(s) failed."; exit 1 } else { 'All checks passed.' }
+# proof run of the edited-tests job

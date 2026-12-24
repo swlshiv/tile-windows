@@ -102,3 +102,4 @@ try {
   try { Remove-RunFolder $runDir } catch { Remove-Item -LiteralPath $runDir -Recurse -Force -ErrorAction SilentlyContinue }
 }
 if ($script:fail) { "$($script:fail) check(s) failed."; exit 1 } else { 'All place-dryrun checks passed.'; exit 0 }
+# proof run of the edited-tests job

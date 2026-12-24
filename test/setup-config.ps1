@@ -861,3 +861,4 @@ Use-TileLock { [void]$ready.Set(); [void]$release.WaitOne(120000) }
   Remove-Item -LiteralPath $runDir -Recurse -Force -ErrorAction SilentlyContinue
 }
 if ($script:fail) { "$($script:fail) check(s) failed."; exit 1 } else { 'All setup-config checks passed.' }
+# proof run of the edited-tests job

@@ -25,3 +25,4 @@ foreach ($c in $cases) {
   Check "tray: call detection: $($c.case)" ($got -eq [bool]$c.call) "call: $got, expected $([bool]$c.call)"
 }
 if ($script:fail) { "$($script:fail) check(s) failed."; exit 1 } else { 'All teams-call checks passed.'; exit 0 }
+# proof run of the edited-tests job

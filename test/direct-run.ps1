@@ -171,3 +171,4 @@ try {
   try { Remove-RunFolder $run } catch { $script:fail++; "FAIL  teardown could not remove the run folder  $($_.Exception.Message)" }
 }
 if ($script:fail) { "$($script:fail) check(s) failed."; exit 1 } else { 'All direct-run checks passed.'; exit 0 }
+# proof run of the edited-tests job

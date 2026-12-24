@@ -635,3 +635,4 @@ try {
 if ($standalone) {
   if ($script:fail) { "$($script:fail) check(s) failed."; exit 1 } else { 'All checks passed.' }
 }
+# proof run of the edited-tests job

@@ -199,3 +199,4 @@ public static class W {
   Check 'move: a minimized window is restored before its first move' (($mv.Log.Count -gt 0) -and ($mv.Log[0] -eq 'show 9')) "calls $($mv.Log -join ' > ')"
 }
 if ($standalone) { if ($script:fail) { "$script:fail check(s) failed"; exit 1 } else { 'all pass' } }
+# proof run of the edited-tests job

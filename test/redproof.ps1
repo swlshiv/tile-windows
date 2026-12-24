@@ -91,3 +91,4 @@ try {
   }
 } finally { Remove-Item -Recurse -Force $scratch -ErrorAction SilentlyContinue }
 if ($bad) { "$bad guard(s) did not go red."; exit 1 } else { 'Every guard goes red when broken.' }
+# proof run of the edited-tests job

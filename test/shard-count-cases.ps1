@@ -30,3 +30,4 @@ Case 'skipped' 0 @($pageOk, $lockOk, $pageSkip)
 $lockEmpty = 'FAIL  every stack-lock case runs in exactly one shard  shards reporting: 2 of 3; ran 174 + skipped 0 of total 291; shards that ran or skipped none: 0'
 Case 'empty' 1 @($pageOk, $lockEmpty)
 if ($fails) { "$fails shard-count case(s) failed."; exit 1 } else { 'All shard-count cases passed.'; exit 0 }
+# proof run of the edited-tests job

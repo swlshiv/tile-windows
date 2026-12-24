@@ -940,3 +940,4 @@ $script:TileHome = $homeNever
 Check 'the run wrote no profile folder (TILE_HOME was named, never made)' (-not (Test-Path -LiteralPath $homeNever)) $homeNever
 Remove-Item -LiteralPath $runDir -Recurse -Force -ErrorAction SilentlyContinue
 if ($script:fail) { "$($script:fail) check(s) failed."; exit 1 } else { 'All run-undo checks passed.' }
+# proof run of the edited-tests job

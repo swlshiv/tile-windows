@@ -662,3 +662,4 @@ Check 'gap-watch mode: with no mode, AUO1 keeps the own layout''s grid (control)
 Remove-Item -Recurse -Force $runDir -ErrorAction SilentlyContinue
 
 if ($standalone) { if ($script:fail) { "$($script:fail) check(s) failed."; exit 1 } else { 'All trigger checks passed.' } }
+# proof run of the edited-tests job

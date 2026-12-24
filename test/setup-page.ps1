@@ -5620,3 +5620,4 @@ const q = getComputedStyle(p), c = getComputedStyle(z), out = { ink: q.backgroun
 }
 Shard-Report 'setup-page'
 if ($script:fail) { "$($script:fail) check(s) failed."; exit 1 } else { 'All checks passed.' }
+# proof run of the edited-tests job
