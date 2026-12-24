@@ -2,7 +2,7 @@
 # windows (every place call is a dry run, except safe-moves.ps1 case 9, which starts one throwaway window, moves only that one, and closes it)
 # and touches no real profile (servers, tray and installer get a temp one).
 # Run: powershell -NoProfile -ExecutionPolicy Bypass -File test\run.ps1
-# -InlineOnly runs the inline checks and not the suite files, which CI runs as their own jobs (.github/workflows/ci.yml, run-ps1).
+# -InlineOnly runs the inline checks and not the suite files, which CI runs as their own jobs (.github/workflows/checks.yml, run-ps1).
 param([switch]$InlineOnly, [string]$ShardCountFrom)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
@@ -190,7 +190,7 @@ try {
 
   # The child files start here, after the snapshot and title checks (they read the real windows), and run at once. Their output is
   # collected after the in-process sections below. The order of their starts is the order of the list.
-  if ($InlineOnly) { "SKIP  suite files: $($queueList.Count) not run under -InlineOnly; the suite jobs in .github/workflows/ci.yml run them" }
+  if ($InlineOnly) { "SKIP  suite files: $($queueList.Count) not run under -InlineOnly; the suite jobs in .github/workflows/checks.yml run them" }
   else { foreach ($q in $queueList) { $queue.Enqueue($q) } }
   Start-Ready
 
@@ -575,7 +575,7 @@ while (-not (Test-Path -LiteralPath '$wgo')) { Start-Sleep -Milliseconds 10 }
   }
   # Every case of a sharded file runs in exactly one shard (test\shard.ps1). The check is in test\shard-count.ps1, the one home it shares
   # with -ShardCountFrom. Under -InlineOnly the CI shard-count job runs it over the suite jobs' uploaded output instead.
-  if ($InlineOnly) { foreach ($fam in 'setup-page', 'stack-lock') { "SKIP  ${fam}: shard count not checked under -InlineOnly; the shard-count job in .github/workflows/ci.yml reads the shard files' output" } }
+  if ($InlineOnly) { foreach ($fam in 'setup-page', 'stack-lock') { "SKIP  ${fam}: shard count not checked under -InlineOnly; the shard-count job in .github/workflows/checks.yml reads the shard files' output" } }
   else {
     $kids = @($suites | % { [pscustomobject]@{ Name = $_.Name; Text = (Read-SuiteFile $_.Out) } })
     foreach ($r in Get-ShardCountResults $kids $queueList) { if ($r.Skip) { $r.Skip }; Check $r.Name $r.Ok $r.Detail }

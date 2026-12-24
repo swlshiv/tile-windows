@@ -12,4 +12,6 @@
 - Local-only checks still run locally before a merge that changes the code they cover.
 - Green is a passing PR run once CI lands on main. Until then it is a passing `test/run.ps1` on the merge head.
 
+**With a merge queue on main (session default, 2026-12-24).** The suites run in the queue's run, so green also needs that run to pass.
+
 **Why.** The owner gave the word in session. It removes the wait for a merge word on reviewed, green changes.
